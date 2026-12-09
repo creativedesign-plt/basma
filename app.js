@@ -221,7 +221,7 @@ async function drawCard(cv, p, code, set){
   g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = cf('700 42px', AM); g.fillText(fit(g, set.org || 'المؤسسة', 520), W - 40 - 96 - 22, 72);
   g.fillStyle = 'rgba(255,255,255,.82)'; g.font = cf('400 23px', NK); g.fillText(fit(g, set.sub || 'بطاقة الحضور', 520), W - 40 - 96 - 22, 112);
   if (p.cat) cdChip(g, p.cat, 44, HH / 2, 46, cf('700 25px', NK), '#0B2A2C', acc, 240, true);
-  const spI = await spItems(set), FH = spI.length ? 128 : 64, ft = H - FH;
+  const spI = await spItems(set), FH = spI.length ? 146 : 64, ft = H - FH;
   // الصورة
   const pw = 186, ph = 232, px = W - 48 - pw, py = HH + 44;
   await cdPhoto(g, p, px, py, pw, ph, 28, col);
@@ -237,7 +237,7 @@ async function drawCard(cv, p, code, set){
   g.textAlign = 'center'; g.fillStyle = '#7b8a8b'; g.font = cf('500 19px', NK); g.fillText('امسح للتسجيل', qx + qt / 2, qy + qt + 30);
   // التذييل
   g.fillStyle = '#F2EEE5'; g.fillRect(0, ft, W, FH); g.fillStyle = 'rgba(15,59,58,.10)'; g.fillRect(0, ft, W, 1.5);
-  if (spI.length) { cdSponsors(g, spI, 190, W - 52, ft + 10, H - 10, col); cdBrand(g, 52, H - 26, 'left', 26); }
+  if (spI.length) { cdSponsors(g, spI, 190, W - 52, ft + 10, H - 22, col); cdBrand(g, 52, H - 26, 'left', 26); }
   else { g.textAlign = 'right'; g.fillStyle = '#5b6b6c'; g.font = cf('400 20px', NK); g.fillText('بطاقة شخصية مؤمّنة بتوقيع رقمي، لا يجوز إعارتها', W - 52, H - 26); cdBrand(g, 52, H - 24, 'left', 28); }
   cdFrame(g, W, H, acc); g.restore();
 }
@@ -255,7 +255,7 @@ async function drawCardP(cv, p, code, set){
   const pw = 150, ph = 176, px = (W - pw) / 2, py = HH + 30;
   await cdPhoto(g, p, px, py, pw, ph, 26, col);
   let y = py + ph + 58; g.textAlign = 'center'; g.fillStyle = '#0B2A2C'; g.font = cf('700 44px', AM);
-  const nm = wrap(g, p.name || '', 520).slice(0, 2); nm.forEach((l, i) => g.fillText(fit(g, l, 540), W / 2, y + i * 50)); y += (nm.length - 1) * 50 + 34;
+  const nm = wrap(g, p.name || '', 520).slice(0, 2); nm.forEach((l, i) => g.fillText(fit(g, l, 540), W / 2, y + i * 50)); y += (nm.length - 1) * 50 + 44;
   if (p.cat) { cdChip(g, p.cat, W / 2, y, 42, cf('700 23px', NK), '#0B2A2C', acc, 400); y += 40; }
   const ln = [p.dept, p.emp ? 'رقم ' + p.emp : ''].filter(Boolean).join('   ·   ');
   if (ln) { g.fillStyle = '#4a5c5e'; g.font = cf('500 22px', NK); g.fillText(fit(g, ln, 540), W / 2, y + 18); y += 34; }
