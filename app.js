@@ -183,7 +183,7 @@ async function drawCard(cv, p, code, set){
   drawQR(g, code, 58, 218, 266, shade(col,-.45));
   g.textAlign = 'center'; g.fillStyle = '#8B9A9B'; g.font = cf('400 19px','Readex Pro'); g.fillText('امسح للتسجيل', 191, 528);
   // التذييل
-  const spI = await spItems(set), FH = spI.length ? 92 : 62;
+  const spI = await spItems(set), FH = spI.length ? 100 : 62;
   g.fillStyle = '#F1EEE6'; g.fillRect(0, H-FH, W, FH);
   if (spI.length) { const hs = spI.some(x => x.k > 0); if (hs) { g.textAlign = 'right'; g.fillStyle = col; g.font = cf('700 19px','Readex Pro'); g.fillText('برعاية', W-40, H-FH/2+7); }
     drawSp(g, spI, 130, hs ? W-120 : W-40, H-FH+8, H-8); }
@@ -196,7 +196,7 @@ async function spItems(set){ const strip = (set && set.strip) || [], spn = (set 
   for (let k = 0; k < 5; k++) { const u = strip[k], name = k ? (spn[k-1] || '') : ''; if (!u && !name) continue; let im = null; if (u) { try { im = await loadImg(u); } catch(e){} } if (im || name) out.push({k, im, name}); }
   return out; }
 function drawSp(g, items, x0, x1, yTop, yBot){
-  const named = items.some(i => i.name), nameH = named ? 24 : 0, LH = Math.max(18, Math.min(50, yBot - yTop - nameH));
+  const named = items.some(i => i.name), nameH = named ? 24 : 0, LH = Math.max(18, Math.min(58, yBot - yTop - nameH));
   g.save(); g.font = cf('500 17px','Readex Pro');
   const rows = items.map(i => ({i, lw: i.im ? Math.min(140, i.im.width * LH / i.im.height) : 0, nw: i.name ? Math.min(170, g.measureText(i.name).width) : 0}));
   rows.forEach(r => r.w = Math.max(r.lw, r.nw, 40));
@@ -233,13 +233,13 @@ async function drawCardP(cv, p, code, set){
   let y = py + ph + 52 + (nm.length - 1) * 46 + 42;
   g.fillStyle = col; g.font = cf('600 24px','Readex Pro'); g.fillText(fit(g, [p.cat, p.dept].filter(Boolean).join(' · '), 560), W/2, y); y += 36;
   if (p.emp) { g.fillStyle = '#56686A'; g.font = cf('400 22px','Readex Pro'); g.fillText('الرقم: ' + p.emp, W/2, y); }
-  const spI = await spItems(set), FH = spI.length ? 104 : 66, top = H - FH, qS = 196, qC = qS + 24, qy = top - 44 - qC;
+  const spI = await spItems(set), FH = spI.length ? 112 : 66, top = H - FH, qS = 196, qC = qS + 24, qy = top - 44 - qC;
   g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.12)'; g.shadowBlur = 18; g.beginPath(); g.roundRect((W-qC)/2, qy, qC, qC, 24); g.fill(); g.shadowBlur = 0;
   drawQR(g, code, (W-qC)/2 + 12, qy + 12, qS, shade(col,-.45));
   g.textAlign = 'center'; g.fillStyle = '#8B9A9B'; g.font = cf('400 18px','Readex Pro'); g.fillText('امسح للتسجيل', W/2, top - 16);
   g.fillStyle = '#F1EEE6'; g.fillRect(0, top, W, FH);
   if (spI.length) { const hs = spI.some(x => x.k > 0); let x1 = W - 40; if (hs) { g.textAlign = 'right'; g.fillStyle = col; g.font = cf('700 18px','Readex Pro'); g.fillText('برعاية', W-36, top + 28); x1 = W - 110; }
-    drawSp(g, spI, 40, x1, top + 10, H - 30); g.textAlign = 'center'; g.fillStyle = '#2F7A76'; g.font = cf('700 17px','El Messiri'); g.fillText('بصمة', W/2, H - 12); }
+    drawSp(g, spI, 40, x1, top + 8, H - 36); g.textAlign = 'center'; g.fillStyle = '#2F7A76'; g.font = cf('700 16px','El Messiri'); g.fillText('بصمة', W/2, H - 12); }
   else { g.fillStyle = '#56686A'; g.font = cf('400 17px','Readex Pro'); g.fillText('بطاقة شخصية ومؤمّنة بتوقيع رقمي', W/2, H - 38); g.fillStyle = '#2F7A76'; g.font = cf('700 19px','El Messiri'); g.fillText('بصمة', W/2, H - 14); }
   g.strokeStyle = acc; g.globalAlpha = .85; g.lineWidth = 5; g.beginPath(); g.roundRect(9, 9, W-18, H-18, 26); g.stroke(); g.globalAlpha = 1;
   g.restore();
@@ -645,7 +645,7 @@ async function savePerson(e){
 }
 let cardP = null, cardCode = '';
 async function openCard(p, code){
-  cardP = p; cardCode = code || ''; { const cc = $('cardCanvas'); cc.width = S.portrait ? 638 : 1012; cc.height = S.portrait ? 1012 : 638; } if ($('cardOri')) $('cardOri').textContent = S.portrait ? 'اتجاه: رأسي ⟲ أفقي' : 'اتجاه: أفقي ⟲ رأسي';
+  cardP = p; cardCode = code || ''; { const cc = $('cardCanvas'); cc.width = S.portrait ? 638 : 1012; cc.height = S.portrait ? 1012 : 638; cc.classList.toggle('por', !!S.portrait); } if ($('cardOri')) $('cardOri').textContent = S.portrait ? 'اتجاه: رأسي ⟲ أفقي' : 'اتجاه: أفقي ⟲ رأسي';
   if (!cardCode) { try { cardCode = (await api('cardCodes', {ids: [p.id]})).codes[p.id]; } catch(e){ return toast(e.message, true); } }
   { const rg = String(p.reg || '').split(',').filter(Boolean), last = rg[rg.length-1]; await drawCard($('cardCanvas'), p, cardCode, Object.assign({}, S.set, await evSetFor(p))); } openModal('mCard');
 }
