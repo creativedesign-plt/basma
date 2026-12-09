@@ -784,3 +784,13 @@ header.top .logo img{height:54px!important;width:auto!important;max-width:150px!
 header.top .brand b,.top .brand b{max-width:none!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap}
 header.top .brand,.top .brand{flex-shrink:0}
 :root[data-theme="dark"] #printBtn{color:var(--ink)!important;border-color:rgba(255,255,255,.28)!important;background:rgba(255,255,255,.07)!important}
+
+/* theme toggle outside + dark welcome */
+#gateTheme{z-index:100000!important;top:7px!important;left:134px!important;width:32px!important;height:32px!important;color:#fff!important}
+#gateTheme svg{width:17px;height:17px}
+:root[data-theme="dark"] #welcome{background:radial-gradient(900px 500px at 80% -10%,rgba(60,198,160,.12),transparent 70%),#081A1B!important}
+:root[data-theme="dark"] #welcome h1{color:#ECF3F2}
+:root[data-theme="dark"] #welcome .w-sub{color:#A6B9B8}
+:root[data-theme="dark"] #welcome .w-chips span{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:#CFE3E0}
+:root[data-theme="dark"] #welcome .w-by{color:#8FA5A5}
+:root[data-theme="dark"] #welcome .w-by img{background:#fff;border-radius:10px;padding:4px}
