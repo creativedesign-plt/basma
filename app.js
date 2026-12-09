@@ -354,10 +354,10 @@ async function startApp(){
 }
 async function boot(date){
   const r = await api('bootstrap', {date: date || undefined});
-  S.set = r.settings || {}; if (!S.set.logo && window.BASMA_ORGLOGO) S.set.logo = window.BASMA_ORGLOGO; S.people = r.people || []; S.att = r.att || []; S.events = r.events || []; S.today = r.today; S.cats = ['مدرب','مدربة','متدرب','متدربة','إداري','منسق','منظم','مسيّر','مشرف']; S.roles = r.roles || {};
+  S.set = r.settings || {}; if (!S.set.logo && window.BASMA_ORGLOGO) S.set.logo = window.BASMA_ORGLOGO; S.people = r.people || []; { const _h = new Set((S.set && S.set.hiddenIds) || []); S.hiddenSet = _h; S.hidden = S.people.filter(x => _h.has(x.id)); S.people = S.people.filter(x => !_h.has(x.id)); } S.att = r.att || []; S.events = r.events || []; S.today = r.today; S.cats = ['مدرب','مدربة','متدرب','متدربة','إداري','منسق','منظم','مسيّر','مشرف']; S.roles = r.roles || {};
   S.skew = r.serverTime - Date.now(); index(); brand(); fillCats(); fillEvents(); renderAll();
 }
-function index(){ S.byId = {}; S.people.forEach(p => S.byId[p.id] = p); }
+function index(){ S.byId = {}; S.people.forEach(p => S.byId[p.id] = p); (S.hidden || []).forEach(p => S.byId[p.id] = p); }
 function brand(){
   const st = S.set; window.basmaApplyFonts && window.basmaApplyFonts(st); if (CFG.org) st.org = CFG.org; $('brandName').textContent = st.org || 'بصمة'; $('brandSub').textContent = st.sub || 'منصة الحضور الذكي';
   $('brandLogo').innerHTML = st.logo ? `<img src="${esc(st.logo)}" alt="">` : '<svg><use href="#i-finger"/></svg>';
@@ -522,17 +522,18 @@ async function flushQueue(){
 let editId = '', fPhoto = null, peopleLimit = 120;
 function renderPeople(){
   const q = $('peopleSearch').value.trim(), cat = $('peopleCat').value;
-  const list = filt(S.people, cat, '', q).sort((a,b) => a.name.localeCompare(b.name,'ar'));
+  const list = filt(S.showHidden ? S.people.concat(S.hidden || []) : S.people, cat, '', q).sort((a,b) => a.name.localeCompare(b.name,'ar'));
   $('peopleCount').textContent = list.length + ' شخص';
   fillDept($('bulkDept'), $('bulkCat').value);
-  $('peopleList').innerHTML = list.slice(0, peopleLimit).map(p => `<div class="item" data-id="${esc(p.id)}">${av(p)}<div class="meta"><b>${esc(p.name)}</b><small>${esc([p.cat, p.dept, p.emp].filter(Boolean).join(' · '))}${p.hasPin ? ' · 🔑' : ''}${p.hasCert ? ' · 📜' : ''}</small></div>
-    <div class="acts"><button class="icon-btn" data-a="card" title="البطاقة"><svg><use href="#i-card"/></svg></button><button class="icon-btn" data-a="pin" title="رمز دخول البوابة"><svg><use href="#i-key"/></svg></button><button class="icon-btn" data-a="cert" title="الشهادة"><svg><use href="#i-file"/></svg></button><button class="icon-btn" data-a="edit" title="تعديل"><svg><use href="#i-edit"/></svg></button>${can(4) ? '<button class="icon-btn danger" data-a="del" title="حذف"><svg><use href="#i-del"/></svg></button>' : ''}</div></div>`).join('')
+  $('peopleList').innerHTML = list.slice(0, peopleLimit).map(p => `<div class="item" data-id="${esc(p.id)}">${av(p)}<div class="meta"><b>${esc(p.name)}</b><small>${esc([p.cat, p.dept, p.emp].filter(Boolean).join(' · '))}${S.hiddenSet && S.hiddenSet.has(p.id) ? ' · مخفي' : ''}${p.hasPin ? ' · 🔑' : ''}${p.hasCert ? ' · 📜' : ''}</small></div>
+    <div class="acts"><button class="icon-btn" data-a="hide" title="${S.hiddenSet && S.hiddenSet.has(p.id) ? 'إظهار الاسم' : 'إخفاء الاسم'}" style="font-size:15px">${S.hiddenSet && S.hiddenSet.has(p.id) ? '👁' : '🙈'}</button><button class="icon-btn" data-a="card" title="البطاقة"><svg><use href="#i-card"/></svg></button><button class="icon-btn" data-a="pin" title="رمز دخول البوابة"><svg><use href="#i-key"/></svg></button><button class="icon-btn" data-a="cert" title="الشهادة"><svg><use href="#i-file"/></svg></button><button class="icon-btn" data-a="edit" title="تعديل"><svg><use href="#i-edit"/></svg></button>${can(4) ? '<button class="icon-btn danger" data-a="del" title="حذف"><svg><use href="#i-del"/></svg></button>' : ''}</div></div>`).join('')
     + (list.length > peopleLimit ? `<button class="btn" id="moreP">عرض المزيد (${list.length - peopleLimit})</button>` : '')
     || `<div class="empty"><svg><use href="#i-users"/></svg><p>لا يوجد أشخاص بعد. ارفع الجدول أو أضف يدويًا.</p></div>`;
   if ($('moreP')) $('moreP').onclick = () => { peopleLimit += 300; renderPeople(); };
 }
 function personAct(id, a){
   const p = S.byId[id]; if (!p) return;
+  if (a === 'hide') return api('peopleHide', {id, hide: S.hiddenSet && S.hiddenSet.has(id) ? 0 : 1}).then(r => { toast(S.hiddenSet && S.hiddenSet.has(id) ? 'أُظهر الاسم' : 'أُخفي الاسم (لا يظهر في اللوحة والبطاقات ويبقى محفوظًا)'); return boot(); }).catch(x => toast(x.message, true));
   if (a === 'card') return openCard(p);
   if (a === 'edit') return editPerson(p);
   if (a === 'pin') return issuePin(p);
@@ -694,12 +695,14 @@ function renderEvents(){
   const reg = {}; S.people.forEach(p => String(p.reg || '').split(',').forEach(e => e && (reg[e] = (reg[e] || 0) + 1)));
   $('eventList').innerHTML = evs.map(e => `<div class="item" data-id="${esc(e.id)}"><span class="ev-date"><b>${esc(String(e.date).slice(8,10))}</b><small>${esc(String(e.date).slice(5,7))}/${esc(String(e.date).slice(0,4))}</small></span>
     <div class="meta"><b>${exOf(e).c ? '<i style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;background:' + exOf(e).c + '"></i>' : ''}${esc(e.name)}</b><small>${esc([e.place, exOf(e).sp && ('برعاية ' + exOf(e).sp), rangeTxt(e), 'المسجلون ' + (reg[e.id] || 0) + (+e.cap ? '/' + e.cap : ''), +e.open ? 'التسجيل مفتوح' : 'التسجيل مغلق'].filter(Boolean).join(' · '))}</small></div>
-    <div class="acts"><button class="icon-btn" data-a="qr" title="رابط وQR التسجيل"><svg><use href="#i-mark"/></svg></button><button class="icon-btn" data-a="scan" title="تسجيل الحضور"><svg><use href="#i-finger"/></svg></button><button class="icon-btn" data-a="log" title="السجل"><svg><use href="#i-chart"/></svg></button><button class="icon-btn" data-a="edit" title="تعديل"><svg><use href="#i-edit"/></svg></button>${can(4) ? '<button class="icon-btn danger" data-a="del" title="حذف"><svg><use href="#i-del"/></svg></button>' : ''}</div></div>`).join('')
+    <div class="acts"><button class="icon-btn" data-a="qr" title="رابط وQR التسجيل"><svg><use href="#i-mark"/></svg></button><button class="icon-btn" data-a="scan" title="تسجيل الحضور"><svg><use href="#i-finger"/></svg></button><button class="icon-btn" data-a="log" title="السجل"><svg><use href="#i-chart"/></svg></button><button class="icon-btn" data-a="rep" title="تقرير الدورة والشهادات"><svg><use href="#i-card"/></svg></button><button class="icon-btn" data-a="edit" title="تعديل"><svg><use href="#i-edit"/></svg></button>${can(4) ? '<button class="icon-btn danger" data-a="del" title="حذف"><svg><use href="#i-del"/></svg></button>' : ''}</div></div>`).join('')
     || `<div class="empty"><svg><use href="#i-event"/></svg><h3>لا توجد فعاليات</h3><p>أنشئ فعالية، وشارك رابطها أو الـQR مع الجمهور ليسجلوا ويستلموا تذاكرهم.</p></div>`;
   if (!evEdit && !$('evDate').value) $('evDate').value = S.today;
 }
+window.__bs = {api: (...a) => api(...a), S: () => S, toast: (...a) => toast(...a)};
 function evAct(id, a){
   const e = S.events.find(x => x.id === id); if (!e) return;
+  if (a === 'rep') return window.basmaEvReport && window.basmaEvReport(e);
   if (a === 'scan') { go('scan'); $('scanEvent').value = id; return; }
   if (a === 'log') { go('reports'); repTab('day'); $('logEvent').value = id; $('logDate').value = String(e.date).slice(0,10); loadDay(); return; }
   if (a === 'qr') { const url = orgLink() + '#ev-' + id; return ask(e.name, 'رابط تسجيل الجمهور في هذه الفعالية', [], {info: `<div class="linkbox"><canvas id="evQr" width="240" height="240"></canvas><div style="min-width:0;flex:1"><code class="num">${esc(url)}</code><div class="row" style="margin-top:10px"><button type="button" class="btn sm" id="evCopy">نسخ</button><button type="button" class="btn sm" id="evQrSave">حفظ QR</button></div></div></div>`, okText: 'إغلاق', after(){ qrCanvas($('evQr'), url); $('evCopy').onclick = () => copy(url); $('evQrSave').onclick = () => qrPoster(url, e.name, 'سجّل حضورك واستلم تذكرتك'); }}); }
@@ -917,7 +920,7 @@ function wire(){
   document.addEventListener('keydown', e => { if (S.view !== 'scan' || $('app').hidden) return; const t = e.target; if (t && /INPUT|SELECT|TEXTAREA/.test(t.tagName)) return; const now = Date.now();
     if (e.key === 'Enter') { if (kbuf.length > 5) onCode(kbuf); kbuf = ''; return; } if (e.key.length === 1) { kbuf = now - kat > 80 ? e.key : kbuf + e.key; kat = now; } });
   // people
-  $('peopleSearch').oninput = debounce(() => { peopleLimit = 120; renderPeople(); }, 150); $('peopleCat').onchange = renderPeople;
+  $('peopleSearch').oninput = debounce(() => { peopleLimit = 120; renderPeople(); }, 150); $('peopleCat').onchange = renderPeople; if ($('showHid')) $('showHid').onchange = () => { S.showHidden = $('showHid').checked; renderPeople(); };
   $('bulkCat').onchange = () => fillDept($('bulkDept'), $('bulkCat').value);
   $('peopleList').onclick = e => { const b = e.target.closest('[data-a]'); if (b) personAct(b.closest('[data-id]').dataset.id, b.dataset.a); };
   $('personForm').onsubmit = savePerson; $('formNew').onclick = () => editPerson(null); $('fCancel').onclick = () => editPerson(null);
@@ -1309,4 +1312,95 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
   new MutationObserver(build).observe(document.documentElement,{childList:true,subtree:true}); build();
   window.basmaFontsFill=function(set){ build(); var h=document.getElementById('fontPick'); if(h&&h.fill)h.fill(set); };
   window.basmaFontsRead=function(){ var o={}; AREAS.forEach(function(a){ var s=document.getElementById(a[0]+'Sel'); o[a[0]]=s?s.value:''; }); return o; };
+})();
+
+/* ===== تقرير الدورة + شهادة حضور مولَّدة (المرحلة 4-6) ===== */
+(function(){
+  var B = function(){ return window.__bs; };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var hrs = function(m){ var h = Math.round((m || 0) / 6) / 10; return String(h).replace(/\.0$/, ''); };
+  function ensureCss(){
+    if (document.getElementById('evrepCss')) return;
+    var s = document.createElement('style'); s.id = 'evrepCss';
+    s.textContent = '#evrep{position:fixed;inset:0;z-index:9000;background:rgba(6,20,22,.55);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px}' +
+      '#evrep .box{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 70px -30px rgba(0,0,0,.6);width:min(980px,100%);max-height:88vh;display:flex;flex-direction:column;overflow:hidden}' +
+      '#evrep header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start;justify-content:space-between}' +
+      '#evrep header h3{margin:0;font-family:var(--display);font-size:20px}#evrep header small{display:block;color:var(--ink2);margin-top:4px}' +
+      '#evrep .kp{display:flex;gap:10px;flex-wrap:wrap;padding:14px 22px 0}#evrep .kp div{flex:1;min-width:120px;background:var(--soft);border-radius:14px;padding:10px 14px}' +
+      '#evrep .kp b{display:block;font-family:var(--num,var(--display));font-size:24px}#evrep .kp small{color:var(--ink2)}' +
+      '#evrep .tw{overflow:auto;padding:14px 22px 20px}#evrep table{width:100%;border-collapse:collapse;font-size:14px}' +
+      '#evrep th,#evrep td{padding:9px 8px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}#evrep th{color:var(--ink2);font-weight:600;font-size:12.5px}' +
+      '#evrep .bar{height:7px;border-radius:99px;background:var(--soft);overflow:hidden;min-width:70px}#evrep .bar i{display:block;height:100%;background:linear-gradient(90deg,#2f7a76,#c9a227)}' +
+      '#evrep .late{color:#c0662b;font-weight:600}#evrep .note2{padding:0 22px 12px;color:var(--ink2);font-size:12.5px}';
+    document.head.appendChild(s);
+  }
+  window.basmaEvReport = async function(e){
+    var bs = B(); if (!bs) return; ensureCss();
+    var old = document.getElementById('evrep'); if (old) old.remove();
+    var w = document.createElement('div'); w.id = 'evrep';
+    w.innerHTML = '<div class="box" role="dialog" aria-modal="true"><header><div><h3>' + esc(e.name) + '</h3><small>جارٍ التحميل...</small></div><button type="button" class="btn sm" id="evrepX">إغلاق</button></header></div>';
+    document.body.appendChild(w);
+    var close = function(){ w.remove(); };
+    w.addEventListener('click', function(ev){ if (ev.target === w || ev.target.id === 'evrepX') close(); });
+    var r; try { r = await bs.api('evReport', {id: e.id}); } catch (x) { bs.toast(x.message, true); close(); return; }
+    var ev = r.event, hd = ev.start && ev.end ? (hrs(r.perDay) + ' ساعة/يوم') : 'لم تُحدَّد ساعات البداية والنهاية';
+    var rows = r.list.map(function(p, i){
+      var pct = r.days ? Math.min(100, Math.round(p.days * 100 / r.days)) : 0;
+      return '<tr><td>' + esc(p.name) + '</td><td class="num">' + p.days + ' / ' + r.days + '<div class="bar"><i style="width:' + pct + '%"></i></div></td><td class="num">' + hrs(p.mins) + ' / ' + hrs(r.total) + '</td><td class="num ' + (p.late ? 'late' : '') + '">' + (p.late ? p.late + ' (' + p.lateMins + ' د)' : '0') + '</td><td class="num">' + (p.noOut || 0) + '</td><td><button type="button" class="btn sm" data-i="' + i + '">شهادة حضور</button></td></tr>';
+    }).join('');
+    w.querySelector('.box').innerHTML = '<header><div><h3>' + esc(ev.name) + '</h3><small>' + esc(ev.date) + (ev.endDate > ev.date ? ' إلى ' + esc(ev.endDate) : '') + ' · ' + esc(hd) + (ev.ex ? ' · ما عدا: ' + esc(ev.ex) : '') + '</small></div><button type="button" class="btn sm" id="evrepX">إغلاق</button></header>' +
+      '<div class="kp"><div><b>' + r.days + '</b><small>أيام الدورة الفعلية</small></div><div><b>' + hrs(r.total) + '</b><small>ساعات الدورة</small></div><div><b>' + r.list.length + '</b><small>مسجّلون</small></div></div>' +
+      '<div class="tw">' + (r.list.length ? '<table><thead><tr><th>الاسم</th><th>الأيام</th><th>ساعات الحضور / الدورة</th><th>التأخر</th><th>بلا انصراف</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty" style="padding:28px;text-align:center">لا يوجد حضور مسجَّل بعد لهذه الدورة</div>') + '</div>' +
+      '<div class="note2">الشهادة لا تُصدر تلقائيًا: القرار لك، اضغط «شهادة حضور» لمن تراه مستحقًا.</div>';
+    w.querySelectorAll('button[data-i]').forEach(function(b){ b.onclick = function(){ certFor(r, r.list[+b.dataset.i]); }; });
+  };
+  function wrap(ctx, text, maxW){ var words = String(text).split(' '), lines = [], cur = ''; words.forEach(function(t){ var n = cur ? cur + ' ' + t : t; if (ctx.measureText(n).width > maxW && cur) { lines.push(cur); cur = t; } else cur = n; }); if (cur) lines.push(cur); return lines; }
+  async function certFor(r, p){
+    var bs = B(), set = (bs.S() || {}).settings || {}, ev = r.event, W = 2100, H = 1485;
+    var fam = '"' + (window.BASMA_CARD_FONT || 'Cairo') + '", Cairo, Tahoma, sans-serif';
+    try { await document.fonts.load('700 60px ' + fam); await document.fonts.load('400 30px ' + fam); } catch (x) {}
+    var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'); g.direction = 'rtl'; g.textAlign = 'center';
+    var gold = '#c9a227', teal = '#0f5f58', ink = '#12303a';
+    g.fillStyle = '#fffdf8'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = teal; g.lineWidth = 14; g.strokeRect(50, 50, W - 100, H - 100);
+    g.strokeStyle = gold; g.lineWidth = 4; g.strokeRect(78, 78, W - 156, H - 156);
+    g.fillStyle = 'rgba(15,95,88,.05)'; g.beginPath(); g.arc(W / 2, H / 2 + 40, 420, 0, 7); g.fill();
+    var logo = window.BASMA_ORGLOGO || window.BASMA_LOGO;
+    if (logo) { try { var im = new Image(); im.src = logo; await im.decode(); var s = Math.min(190 / im.height, 380 / im.width); g.drawImage(im, W / 2 - im.width * s / 2, 120, im.width * s, im.height * s); } catch (x) {} }
+    g.fillStyle = teal; g.font = '700 44px ' + fam; g.fillText(set.org || '', W / 2, 370);
+    g.fillStyle = gold; g.font = '800 120px ' + fam; g.fillText(set.certTitle || 'شهادة حضور', W / 2, 520);
+    g.fillStyle = ink; g.font = '400 42px ' + fam; g.fillText('تشهد ' + (set.org || 'الإدارة') + ' بأن', W / 2, 620);
+    g.fillStyle = teal; g.font = '800 104px ' + fam; g.fillText(p.name, W / 2, 770);
+    g.strokeStyle = gold; g.lineWidth = 3; g.beginPath(); g.moveTo(W / 2 - 420, 805); g.lineTo(W / 2 + 420, 805); g.stroke();
+    g.fillStyle = ink; g.font = '400 46px ' + fam; g.fillText('قد حضر الدورة التدريبية', W / 2, 900);
+    g.fillStyle = teal; g.font = '700 70px ' + fam; var y = 990; wrap(g, ev.name, W - 460).slice(0, 2).forEach(function(l){ g.fillText(l, W / 2, y); y += 84; });
+    g.fillStyle = ink; g.font = '400 44px ' + fam;
+    var line = 'بحضور ' + p.days + ' ' + (p.days > 10 ? 'يومًا' : 'أيام') + ' من أصل ' + r.days + (r.total ? '، بإجمالي ' + hrs(p.mins) + ' ساعة تدريبية من ' + hrs(r.total) + ' ساعة' : '');
+    g.fillText(line, W / 2, y + 30);
+    g.fillStyle = '#5a6b70'; g.font = '400 34px ' + fam;
+    g.fillText('الفترة: ' + ev.date + (ev.endDate > ev.date ? ' إلى ' + ev.endDate : '') + (ev.place ? ' · ' + ev.place : ''), W / 2, y + 100);
+    g.fillStyle = ink; g.font = '400 36px ' + fam; g.textAlign = 'center';
+    g.fillText('مدير المركز', W - 420, H - 190); g.fillText('التاريخ: ' + (bs.S().today || ''), 420, H - 190);
+    g.strokeStyle = '#9aa7aa'; g.lineWidth = 2; [[W - 420], [420]].forEach(function(a){ g.beginPath(); g.moveTo(a[0] - 200, H - 230); g.lineTo(a[0] + 200, H - 230); g.stroke(); });
+    g.fillStyle = '#9aa7aa'; g.font = '400 26px ' + fam; g.fillText('Creative Design · بصمة', W / 2, H - 100);
+    c.toBlob(function(b){ var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'شهادة-' + p.name.replace(/\s+/g, '-') + '.png'; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); URL.revokeObjectURL(a.href); }, 4000); bs.toast('تم إنشاء الشهادة'); }, 'image/png');
+    window.__lastCert = c;
+  }
+})();
+
+/* ===== زر الوضع الليلي/النهاري خارج المنصة (بوابة الدخول والصفحات العامة) ===== */
+(function(){
+  function build(){
+    if (document.getElementById('gateTheme')) return;
+    var src = document.getElementById('themeBtn'); if (!src) return;
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'gateTheme'; b.className = 'ibtn'; b.setAttribute('aria-label', 'تبديل الوضع الليلي والنهاري'); b.title = 'الوضع الليلي / النهاري';
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+    b.onclick = function(){ var t = document.getElementById('themeBtn'); if (t && t.onclick) t.onclick(); };
+    document.body.appendChild(b);
+  }
+  var st = document.createElement('style'); st.textContent = '#gateTheme{position:fixed;top:max(10px,env(safe-area-inset-top));inset-inline-start:auto;left:148px;z-index:60;width:40px;height:40px;border-radius:50%;display:none;align-items:center;justify-content:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;cursor:pointer;backdrop-filter:blur(8px);transition:transform .2s,background-color .2s}#gateTheme:hover{transform:translateY(-1px) scale(1.06);background:rgba(255,255,255,.24)}#gateTheme.on{display:inline-flex}';
+  document.head.appendChild(st);
+  function sync(){ build(); var g = document.getElementById('gateTheme'), t = document.getElementById('themeBtn'); if (!g || !t) return; var inside = t.offsetParent !== null && getComputedStyle(t).visibility !== 'hidden'; g.classList.toggle('on', !inside); }
+  new MutationObserver(sync).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'style']});
+  setInterval(sync, 800); sync();
 })();
