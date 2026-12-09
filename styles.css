@@ -774,3 +774,6 @@ header.top .logo svg{color:#0f5f58}
 :root[data-theme="dark"] .nav button[aria-current="page"]{background:color-mix(in srgb,var(--acc) 22%,var(--surface));color:var(--ink)}
 :root[data-theme="dark"] .kiosk-tools button{background:var(--soft);color:var(--ink);border-color:var(--line)}
 :root[data-theme="dark"] .logo img{background:none}
+:root[data-theme="dark"] .in{background:var(--soft);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .btn.glass{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18);color:var(--ink)}
+:root[data-theme="dark"] select.in option{background:var(--surface);color:var(--ink)}
