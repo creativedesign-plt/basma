@@ -559,7 +559,7 @@ function editPerson(p){
   $('formTitle').textContent = p ? 'تعديل: ' + p.name : 'إضافة شخص'; $('fCancel').hidden = !p;
   $('fName').value = p ? p.name : ''; $('fCat').value = p ? p.cat : (S.cats[0] || 'طالب'); $('fDept').value = p ? p.dept || '' : '';
   $('fEmp').value = p ? p.emp || '' : ''; $('fNid').value = p ? p.nid || '' : ''; $('fPhone').value = p ? String(p.phone || '').replace(/^966/, '0') : '';
-  $('fMail').value = p ? p.email || '' : ''; $('fNote').value = p ? p.note || '' : '';
+  $('fMail').value = p ? p.email || '' : ''; $('fPlace').value = p ? p.place || '' : ''; $('fCountry').value = p ? p.country || '' : ''; $('fNote').value = p ? p.note || '' : '';
   $('fNid').pattern = p && /•/.test(p.nid || '') ? '.*' : '[0-9]{10}';
   setPhotoPrev(p && p.photo); $('fSave').textContent = p ? 'حفظ التعديل' : 'حفظ وإصدار البطاقة';
   if (p) $('personForm').scrollIntoView({behavior:'smooth', block:'start'}); $('fName').focus();
@@ -568,7 +568,7 @@ function setPhotoPrev(src){ $('fPhotoPrev').innerHTML = src ? `<img src="${esc(s
 async function onPhoto(f){ if (!f) return; try { fPhoto = await shrinkImg(f, 260, 44000); setPhotoPrev(fPhoto); } catch(e){ toast(e.message, true); } }
 async function savePerson(e){
   e.preventDefault(); const p = editId ? S.byId[editId] : null, nid = $('fNid').value.trim();
-  const d = {id: editId || undefined, name: $('fName').value.trim(), cat: $('fCat').value, dept: $('fDept').value.trim(), emp: $('fEmp').value.trim(), phone: $('fPhone').value.trim(), email: $('fMail').value.trim(), note: $('fNote').value.trim()};
+  const d = {id: editId || undefined, name: $('fName').value.trim(), cat: $('fCat').value, dept: $('fDept').value.trim(), emp: $('fEmp').value.trim(), phone: $('fPhone').value.trim(), email: $('fMail').value.trim(), note: $('fNote').value.trim(), place: $('fPlace').value.trim(), country: $('fCountry').value.trim()};
   if (/•/.test(nid)) d.keepNid = 1; else d.nid = nid;
   if (fPhoto !== null) d.photo = fPhoto; else if (p) d.keepPhoto = 1;
   busy($('fSave'), true);
