@@ -695,6 +695,6 @@ body{background-image:radial-gradient(520px 520px at 100% -8%,color-mix(in srgb,
 @media(max-width:820px){.gate-card{grid-template-columns:1fr!important;border-radius:26px!important;width:min(460px,94vw)!important}.gside{display:none!important}}
 /* ===== الدخول v5: تصغير الشاشة كلها كوحدة ===== */
 .gate{padding:40px!important}
-.gate-card{zoom:.66;width:min(820px,130vw)!important;max-height:none!important;border-radius:34px!important;box-shadow:0 24px 60px rgba(15,50,55,.2)!important}
-@media(max-width:820px){.gate-card{zoom:.8;width:min(460px,115vw)!important}}
+.gate-card{zoom:.75;width:min(820px,130vw)!important;max-height:none!important;border-radius:34px!important;box-shadow:0 24px 60px rgba(15,50,55,.2)!important}
+@media(max-width:820px){.gate-card{zoom:.88;width:min(460px,108vw)!important}}
 @media(max-width:480px){.gate-card{zoom:.9;width:min(420px,105vw)!important}}
