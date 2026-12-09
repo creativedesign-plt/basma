@@ -359,7 +359,7 @@ async function boot(date){
 }
 function index(){ S.byId = {}; S.people.forEach(p => S.byId[p.id] = p); (S.hidden || []).forEach(p => S.byId[p.id] = p); }
 function brand(){
-  const st = S.set; window.basmaApplyFonts && window.basmaApplyFonts(st); if (CFG.org) st.org = CFG.org; $('brandName').textContent = st.org || 'بصمة'; $('brandSub').textContent = st.sub || 'منصة الحضور الذكي';
+  const st = S.set; window.basmaApplyFonts && window.basmaApplyFonts(st); if (CFG.org) st.org = CFG.org; $('brandName').textContent = st.hdrName || st.org || 'بصمة'; $('brandSub').textContent = st.sub || 'منصة الحضور الذكي';
   $('brandLogo').innerHTML = st.logo ? `<img src="${esc(st.logo)}" alt="">` : '<svg><use href="#i-finger"/></svg>';
   $('homeOrg').textContent = $('scanOrg').textContent = st.org || '';
   ls.set('basma_org', st.org || ''); document.title = (st.org ? st.org + ' | ' : '') + 'بصمة';
@@ -1356,7 +1356,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
   };
   function wrap(ctx, text, maxW){ var words = String(text).split(' '), lines = [], cur = ''; words.forEach(function(t){ var n = cur ? cur + ' ' + t : t; if (ctx.measureText(n).width > maxW && cur) { lines.push(cur); cur = t; } else cur = n; }); if (cur) lines.push(cur); return lines; }
   async function certFor(r, p){
-    var bs = B(), set = (bs.S() || {}).settings || {}, ev = r.event, W = 2100, H = 1485;
+    var bs = B(), set = (bs.S() || {}).set || {}, ev = r.event, W = 2100, H = 1485;
     var fam = '"' + (window.BASMA_CARD_FONT || 'Cairo') + '", Cairo, Tahoma, sans-serif';
     try { await document.fonts.load('700 60px ' + fam); await document.fonts.load('400 30px ' + fam); } catch (x) {}
     var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'); g.direction = 'rtl'; g.textAlign = 'center';
@@ -1375,7 +1375,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
     g.fillStyle = ink; g.font = '400 46px ' + fam; g.fillText('قد حضر الدورة التدريبية', W / 2, 900);
     g.fillStyle = teal; g.font = '700 70px ' + fam; var y = 990; wrap(g, ev.name, W - 460).slice(0, 2).forEach(function(l){ g.fillText(l, W / 2, y); y += 84; });
     g.fillStyle = ink; g.font = '400 44px ' + fam;
-    var line = 'بحضور ' + p.days + ' ' + (p.days > 10 ? 'يومًا' : 'أيام') + ' من أصل ' + r.days + (r.total ? '، بإجمالي ' + hrs(p.mins) + ' ساعة تدريبية من ' + hrs(r.total) + ' ساعة' : '');
+    var line = 'بحضور ' + p.days + ' ' + (p.days === 1 ? 'يوم' : p.days === 2 ? 'يومين' : p.days <= 10 ? 'أيام' : 'يومًا') + ' من أصل ' + r.days + (r.total ? '، بإجمالي ' + hrs(p.mins) + ' ساعة تدريبية من ' + hrs(r.total) + ' ساعة' : '');
     g.fillText(line, W / 2, y + 30);
     g.fillStyle = '#5a6b70'; g.font = '400 34px ' + fam;
     g.fillText('الفترة: ' + ev.date + (ev.endDate > ev.date ? ' إلى ' + ev.endDate : '') + (ev.place ? ' · ' + ev.place : ''), W / 2, y + 100);
