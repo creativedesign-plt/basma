@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600&family=Aref+Ruqaa:wght@700&family=Readex+Pro:wght@300;400;500;600;700&family=El+Messiri:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=25">
+<link rel="stylesheet" href="styles.css?v=26">
 </head>
 <body data-view="login">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -403,6 +403,7 @@
         <div class="grid2"><label class="f">لون الهوية (البطاقات)<input class="in" type="color" id="sColor" style="height:46px;padding:4px"></label>
         <label class="f">القفل التلقائي بعد خمول<select class="in" id="sIdle"><option value="10">10 دقائق</option><option value="20">20 دقيقة</option><option value="30">30 دقيقة</option><option value="60">ساعة</option><option value="120">ساعتان</option></select></label></div>
         <label class="f">رقم الهوية في الشاشات<select class="in" id="sMask"><option value="1">مخفي جزئيًا (موصى به)</option><option value="0">ظاهر كاملًا</option></select></label>
+        <div class="f">الخطوط<div class="stack" id="fontPick" style="gap:12px;margin-top:8px"></div></div>
         <label class="f">نص رسالة الإشعار الافتراضي<textarea class="in" id="sMsg" rows="3" maxlength="600"></textarea></label>
       </div>
       <div class="row" style="margin-top:18px"><button class="btn primary">حفظ الإعدادات</button></div>
@@ -486,6 +487,6 @@
 <script src="config.js"></script>
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/qrgen.js"></script>
-<script src="app.js?v=28"></script>
+<script src="app.js?v=29"></script>
 </body>
-        </html>
+</html>
