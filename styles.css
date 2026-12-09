@@ -830,3 +830,13 @@ th{font-size:14.5px;font-weight:700}
 :root[data-theme="dark"] .gate-card img:not(.sig-logo),
 :root[data-theme="dark"] .cb-brand img{filter:invert(1) hue-rotate(180deg) brightness(1.2) saturate(1.15)!important;background:none!important;border-radius:0!important;box-shadow:none!important}
 :root[data-theme="dark"] .cb-brand,:root[data-theme="dark"] .gate-card .logo,:root[data-theme="dark"] .gate-card .gate-logo{background:none!important;box-shadow:none!important}
+/* v4: أحجام صغيرة أوضح مع خط النسخ + شعار البوابة */
+small,.small{font-size:14.5px}
+.gs-hello{font-size:15.5px}.gs-tip{font-size:14.5px}
+.gs-steps li{font-size:15px}.gs-steps li small{font-size:13.5px}
+.gs-name{font-size:30px}
+.gate-card .seal img,.seal img{background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important}
+.gate-card .seal{background:none!important;border:0!important;box-shadow:none!important}
+.chip,.badge,.pill{font-size:14px}
+#cardCanvas.por{width:auto!important;height:auto!important;max-width:100%;max-height:62vh;display:block;margin:0 auto}
+.btn.sm{font-size:14.5px}
