@@ -698,3 +698,23 @@ body{background-image:radial-gradient(520px 520px at 100% -8%,color-mix(in srgb,
 .gate-card{zoom:.75;width:min(820px,130vw)!important;max-height:none!important;border-radius:34px!important;box-shadow:0 24px 60px rgba(15,50,55,.2)!important}
 @media(max-width:820px){.gate-card{zoom:.88;width:min(460px,108vw)!important}}
 @media(max-width:480px){.gate-card{zoom:.9;width:min(420px,105vw)!important}}
+
+/* a11y / interaction quick wins */
+:focus-visible{outline:2px solid #c9a24a;outline-offset:2px}
+button,a,[role=button],select,input[type=checkbox],input[type=radio],label{touch-action:manipulation}
+.modal,.modal-body,[class*=modal]{overscroll-behavior:contain}
+table td,table th,.num,.stat b{font-variant-numeric:tabular-nums}
+h1,h2,h3{text-wrap:balance}
+td,.card-name{overflow-wrap:anywhere}
+img{max-width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* scanner kiosk mode */
+.kiosk-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.kiosk-tools button{font:inherit;font-weight:700;padding:9px 16px;border-radius:12px;border:1px solid rgba(15,118,110,.35);background:#fff;color:#0f5f58;cursor:pointer;transition:background-color .2s,box-shadow .2s}
+.kiosk-tools button:hover{background:#e8f5f3;box-shadow:0 2px 10px rgba(15,118,110,.15)}
+body.kiosk header.top,body.kiosk footer.foot,body.kiosk .dock,body.kiosk .fab{display:none!important}
+body.kiosk .clock{font-size:clamp(84px,14vw,170px)}
+body.kiosk #scanClock{line-height:1}
+#kioskExit{display:none;position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;z-index:9999;font:inherit;padding:8px 14px;border-radius:999px;border:0;background:rgba(15,40,50,.75);color:#fff;cursor:pointer}
+body.kiosk #kioskExit{display:block}
