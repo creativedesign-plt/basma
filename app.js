@@ -123,18 +123,30 @@ async function getLogo(src){ if (!src) return null; if (src === logoSrc) return 
 function shade(hex, k){ const n = parseInt(String(hex||'#0F3B3A').slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255; const f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1+k) : v + (255 - v) * k))); return '#' + [f(r),f(g),f(b)].map(v => v.toString(16).padStart(2,'0')).join(''); }
 
 /* حقول الفعالية الإضافية: تُخزَّن داخل حقل الوصف: وصف||EX:لون|لون2|الجهات */
-function exOf(e){ const raw = String((e && e.desc) || ''), i = raw.indexOf('||EX:'); if (i < 0) return {desc: raw, c: '', c2: '', sp: '', ed: '', ex: ''}; const p = raw.slice(i + 5).split('|'); return {desc: raw.slice(0, i), c: /^#[0-9a-fA-F]{6}$/.test(p[0] || '') ? p[0] : '', c2: /^#[0-9a-fA-F]{6}$/.test(p[1] || '') ? p[1] : '', sp: p[2] || '', ed: /^\d{4}-\d{2}-\d{2}$/.test(p[3] || '') ? p[3] : '', ex: String(p[4] || '').slice(0, 80)}; }
+function spNames(raw){ const a = String(raw || '').split('؛'); return [0,1,2,3].map(i => (a[i] || '').trim()); }
+function spDisp(raw){ return spNames(raw).filter(Boolean).join('، '); }
+function spJoin(){ const n = Array.from(document.querySelectorAll('[data-spn]')).sort((a,b) => a.dataset.spn - b.dataset.spn).map(i => String(i.value || '').replace(/[|؛]/g, ' ').trim().slice(0, 26)); while (n.length && !n[n.length-1]) n.pop(); return n.join('؛'); }
+function spFill(raw){ const n = spNames(raw); document.querySelectorAll('[data-spn]').forEach(i => { i.value = n[i.dataset.spn - 1] || ''; }); }
+async function evSetFor(p){ const rg = String(p && p.reg || '').split(',').filter(Boolean), last = rg[rg.length-1]; if (!last) return {}; const e = (S.events || []).find(x => x.id === last); return {strip: await evMedia(last), spn: spNames(e ? exOf(e).spr : '')}; }
+function exOf(e){ const raw = String((e && e.desc) || ''), i = raw.indexOf('||EX:'); if (i < 0) return {desc: raw, c: '', c2: '', sp: '', spr: '', ed: '', ex: ''}; const p = raw.slice(i + 5).split('|'); return {desc: raw.slice(0, i), c: /^#[0-9a-fA-F]{6}$/.test(p[0] || '') ? p[0] : '', c2: /^#[0-9a-fA-F]{6}$/.test(p[1] || '') ? p[1] : '', sp: spDisp(p[2] || ''), spr: p[2] || '', ed: /^\d{4}-\d{2}-\d{2}$/.test(p[3] || '') ? p[3] : '', ex: String(p[4] || '').slice(0, 80)}; }
 function exPack(desc, c, c2, sp, ed, ex){ ex = String(ex || '').replace(/[|]/g, ' ').trim().slice(0, 70); sp = String(sp || '').replace(/\|/g, '/').trim().slice(0, 110); ed = /^\d{4}-\d{2}-\d{2}$/.test(ed || '') ? ed : ''; if (!c && !c2 && !sp && !ed && !ex) return String(desc || '').slice(0, 300); const tail = '||EX:' + (c || '') + '|' + (c2 || '') + '|' + sp + '|' + ed + '|' + ex; return String(desc || '').slice(0, Math.max(0, 300 - tail.length)) + tail; }
 function rangeTxt(e){ const X = exOf(e), d = String(e.date || '').slice(0,10), st = e.start ? t12(String(e.start).slice(0,5)) : '', en = e.end ? t12(String(e.end).slice(0,5)) : ''; const xs = X.ex ? ' · ما عدا: ' + X.ex : ''; if (X.ed && X.ed > d) return 'من ' + [dDate(d), st].filter(Boolean).join(' ') + ' إلى ' + [dDate(X.ed), en].filter(Boolean).join(' ') + xs; return [st, en].filter(Boolean).join(' - ') + xs; }
 const EVM = {};
 async function evMedia(id){ if (!id) return []; if (EVM[id]) return EVM[id]; try { const r = await api('pubEvMedia', {id}, {noTok: true}); EVM[id] = r.m || []; } catch(e){ EVM[id] = []; } return EVM[id]; }
+function knockWhite(c, g){ try { const w = c.width, h = c.height, d = g.getImageData(0, 0, w, h), px = d.data, seen = new Uint8Array(w * h), st = [];
+  const bg = i => { const o = i * 4; return px[o+3] < 24 || (px[o] > 228 && px[o+1] > 228 && px[o+2] > 228); };
+  for (let x = 0; x < w; x++) { st.push(x, (h-1) * w + x); } for (let y = 0; y < h; y++) { st.push(y * w, y * w + w - 1); }
+  while (st.length) { const i = st.pop(); if (seen[i] || !bg(i)) continue; seen[i] = 1; const x = i % w, y = (i - x) / w; if (x > 0) st.push(i-1); if (x < w-1) st.push(i+1); if (y > 0) st.push(i-w); if (y < h-1) st.push(i+w); }
+  let n = 0; for (let i = 0; i < w * h; i++) if (seen[i]) { px[i*4+3] = 0; n++; }
+  if (n) g.putImageData(d, 0, 0); } catch(e){} }
 async function shrinkImg(file){ const url = URL.createObjectURL(file), im = await loadImg(url); const c = document.createElement('canvas'), g = c.getContext('2d');
-  for (const sz of [120, 96, 72, 56]) { const k = Math.min(sz / im.width, sz / im.height, 1); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); g.clearRect(0,0,c.width,c.height); g.drawImage(im, 0, 0, c.width, c.height); const u = c.toDataURL('image/png'); if (u.length <= 8500) return u; }
+  for (const sz of [120, 96, 72, 56]) { const k = Math.min(sz / im.width, sz / im.height, 1); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); g.clearRect(0,0,c.width,c.height); g.drawImage(im, 0, 0, c.width, c.height); knockWhite(c, g); const u = c.toDataURL('image/png'); if (u.length <= 8500) return u; }
   g.fillStyle = '#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .8); }
 const evNew = [null, null, null, null, null];
 document.addEventListener('change', async function(e){ const t = e.target; if (!t || !t.dataset || t.dataset.evm == null) return; const k = +t.dataset.evm; if (!t.files[0]) { evNew[k] = null; return; } try { evNew[k] = await shrinkImg(t.files[0]); toast('تم تجهيز الشعار'); } catch(x){ evNew[k] = null; toast('تعذّر قراءة الصورة', true); } });
-async function evUploadMedia(id){ let n = 0; for (let k = 0; k < 5; k++) if (evNew[k]) { await api('evMediaSave', {id, k, data: evNew[k]}); evNew[k] = null; n++; } delete EVM[id]; document.querySelectorAll('[data-evm]').forEach(x => x.value = ''); return n; }
+async function evUploadMedia(id){ let n = 0; for (let k = 0; k < 5; k++) if (evNew[k]) { await api('evMediaSave', {id, k, data: evNew[k]}); evNew[k] = null; n++; } delete EVM[id]; document.querySelectorAll('[data-evm]').forEach(x => x.value = ''); document.querySelectorAll('[data-spn]').forEach(x => x.value = ''); return n; }
 async function drawCard(cv, p, code, set){
+  if (cv.height > cv.width) return drawCardP(cv, p, code, set);
   await fonts(); set = set || S.set;
   const g = cv.getContext('2d'), W = cv.width, H = cv.height, col = set.color || '#0F3B3A';
   g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,W,H); g.direction = 'rtl';
@@ -171,11 +183,64 @@ async function drawCard(cv, p, code, set){
   drawQR(g, code, 58, 218, 266, shade(col,-.45));
   g.textAlign = 'center'; g.fillStyle = '#8B9A9B'; g.font = cf('400 19px','Readex Pro'); g.fillText('امسح للتسجيل', 191, 528);
   // التذييل
-  g.fillStyle = '#F1EEE6'; g.fillRect(0, H-62, W, 62);
-  const strip = (set.strip || []).filter(Boolean); let drawn = false;
-  if (strip.length) { const ims = []; for (const u of strip) { try { ims.push(await loadImg(u)); } catch(e){} } if (ims.length) { const hh = 44, ws = ims.map(im => Math.min(120, im.width * hh / im.height)), gap = 22, tot = ws.reduce((a,b) => a + b, 0) + gap * (ims.length - 1); let x = W/2 - tot/2; ims.forEach((im, i) => { g.drawImage(im, x, H-62+9, ws[i], hh); x += ws[i] + gap; }); drawn = true; } }
-  if (!drawn) { g.textAlign = 'right'; g.fillStyle = '#56686A'; g.font = cf('400 19px','Readex Pro'); g.fillText('هذه البطاقة شخصية ومؤمّنة بتوقيع رقمي — لا يجوز إعارتها', W-40, H-24); }
+  const spI = await spItems(set), FH = spI.length ? 92 : 62;
+  g.fillStyle = '#F1EEE6'; g.fillRect(0, H-FH, W, FH);
+  if (spI.length) { const hs = spI.some(x => x.k > 0); if (hs) { g.textAlign = 'right'; g.fillStyle = col; g.font = cf('700 19px','Readex Pro'); g.fillText('برعاية', W-40, H-FH/2+7); }
+    drawSp(g, spI, 130, hs ? W-120 : W-40, H-FH+8, H-8); }
+  else { g.textAlign = 'right'; g.fillStyle = '#56686A'; g.font = cf('400 19px','Readex Pro'); g.fillText('هذه البطاقة شخصية ومؤمّنة بتوقيع رقمي — لا يجوز إعارتها', W-40, H-24); }
   g.textAlign = 'left'; g.fillStyle = '#2F7A76'; g.font = cf('700 22px','El Messiri'); g.fillText('بصمة', 40, H-23);
+  g.strokeStyle = acc; g.globalAlpha = .85; g.lineWidth = 5; g.beginPath(); g.roundRect(9, 9, W-18, H-18, 26); g.stroke(); g.globalAlpha = 1;
+  g.restore();
+}
+async function spItems(set){ const strip = (set && set.strip) || [], spn = (set && set.spn) || [], out = [];
+  for (let k = 0; k < 5; k++) { const u = strip[k], name = k ? (spn[k-1] || '') : ''; if (!u && !name) continue; let im = null; if (u) { try { im = await loadImg(u); } catch(e){} } if (im || name) out.push({k, im, name}); }
+  return out; }
+function drawSp(g, items, x0, x1, yTop, yBot){
+  const named = items.some(i => i.name), nameH = named ? 24 : 0, LH = Math.max(18, Math.min(50, yBot - yTop - nameH));
+  g.save(); g.font = cf('500 17px','Readex Pro');
+  const rows = items.map(i => ({i, lw: i.im ? Math.min(140, i.im.width * LH / i.im.height) : 0, nw: i.name ? Math.min(170, g.measureText(i.name).width) : 0}));
+  rows.forEach(r => r.w = Math.max(r.lw, r.nw, 40));
+  const gap = 28; let tot = rows.reduce((a, r) => a + r.w, 0) + gap * (rows.length - 1), k = Math.min(1, (x1 - x0) / tot);
+  let x = (x0 + x1) / 2 + tot * k / 2;
+  rows.forEach(r => { const w = r.w * k, cx = x - w / 2, lh = LH * k;
+    if (r.i.im) { const lw = r.lw * k; g.globalCompositeOperation = 'multiply'; g.drawImage(r.i.im, cx - lw/2, yTop + (LH - lh) / 2, lw, lh); g.globalCompositeOperation = 'source-over'; }
+    if (r.i.name) { g.textAlign = 'center'; g.fillStyle = '#56686A'; g.font = cf('500 17px','Readex Pro'); g.fillText(fit(g, r.i.name, Math.max(60, w)), cx, yTop + LH + 19); }
+    x -= w + gap * k; });
+  g.restore(); }
+async function drawCardP(cv, p, code, set){
+  await fonts(); set = set || S.set;
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height, col = set.color || '#0F3B3A', acc = set.accent || '#C9A227';
+  g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,W,H); g.direction = 'rtl';
+  g.save(); g.beginPath(); g.roundRect(0,0,W,H,34); g.clip();
+  g.fillStyle = '#FBFAF6'; g.fillRect(0,0,W,H);
+  const HH = 214, gr = g.createLinearGradient(W,0,0,HH); gr.addColorStop(0, shade(col,.12)); gr.addColorStop(1, shade(col,-.35)); g.fillStyle = gr; g.fillRect(0,0,W,HH);
+  g.strokeStyle = 'rgba(255,255,255,.10)'; g.lineWidth = 2; for (let i = 0; i < 12; i++) { g.beginPath(); g.ellipse(110, 236, 30 + i*22, 40 + i*27, 0, Math.PI*1.04, Math.PI*1.96); g.stroke(); }
+  const ag = g.createLinearGradient(0,0,W,0); ag.addColorStop(0, acc); ag.addColorStop(.5, shade(acc,.35)); ag.addColorStop(1, acc); g.fillStyle = ag; g.fillRect(0,HH,W,8);
+  const lg = await getLogo(set.logo);
+  g.save(); g.shadowColor = 'rgba(0,0,0,.28)'; g.shadowBlur = 16; g.shadowOffsetY = 4; g.fillStyle = '#fff'; g.beginPath(); g.arc(W/2, 72, 48, 0, Math.PI*2); g.fill(); g.restore();
+  g.strokeStyle = acc; g.lineWidth = 3; g.beginPath(); g.arc(W/2, 72, 48, 0, Math.PI*2); g.stroke();
+  if (lg) { const k = Math.min(72/lg.width, 72/lg.height); g.drawImage(lg, W/2 - lg.width*k/2, 72 - lg.height*k/2, lg.width*k, lg.height*k); }
+  else { g.fillStyle = col; g.font = cf('700 50px','El Messiri'); g.textAlign = 'center'; g.fillText('ب', W/2, 90); }
+  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = cf('700 34px','El Messiri'); g.fillText(fit(g, set.org || 'المؤسسة', 560), W/2, 160);
+  g.fillStyle = 'rgba(255,255,255,.8)'; g.font = cf('400 21px','Readex Pro'); g.fillText(fit(g, set.sub || 'بطاقة الحضور', 560), W/2, 193);
+  const pw = 160, ph = 190, px = (W-pw)/2, py = HH + 26;
+  g.fillStyle = '#EEF0EC'; g.beginPath(); g.roundRect(px, py, pw, ph, 26); g.fill();
+  if (p.photo) { try { const im = await loadImg(p.photo); g.save(); g.beginPath(); g.roundRect(px, py, pw, ph, 26); g.clip(); const k = Math.max(pw/im.width, ph/im.height); g.drawImage(im, px + pw/2 - im.width*k/2, py + ph/2 - im.height*k/2, im.width*k, im.height*k); g.restore(); } catch(e){} }
+  else { g.fillStyle = shade(col,.55); g.font = cf('700 66px','El Messiri'); g.textAlign = 'center'; g.fillText(initials(p.name).replace(' ',''), W/2, py + ph/2 + 22); }
+  g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.roundRect(px, py, pw, ph, 26); g.stroke();
+  g.textAlign = 'center'; g.fillStyle = '#0B2A2C'; g.font = cf('600 37px','Readex Pro');
+  const nm = wrap(g, p.name || '', 540).slice(0,2); nm.forEach((l, i) => g.fillText(l, W/2, py + ph + 52 + i*46));
+  let y = py + ph + 52 + (nm.length - 1) * 46 + 42;
+  g.fillStyle = col; g.font = cf('600 24px','Readex Pro'); g.fillText(fit(g, [p.cat, p.dept].filter(Boolean).join(' · '), 560), W/2, y); y += 36;
+  if (p.emp) { g.fillStyle = '#56686A'; g.font = cf('400 22px','Readex Pro'); g.fillText('الرقم: ' + p.emp, W/2, y); }
+  const spI = await spItems(set), FH = spI.length ? 104 : 66, top = H - FH, qS = 196, qC = qS + 24, qy = top - 44 - qC;
+  g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.12)'; g.shadowBlur = 18; g.beginPath(); g.roundRect((W-qC)/2, qy, qC, qC, 24); g.fill(); g.shadowBlur = 0;
+  drawQR(g, code, (W-qC)/2 + 12, qy + 12, qS, shade(col,-.45));
+  g.textAlign = 'center'; g.fillStyle = '#8B9A9B'; g.font = cf('400 18px','Readex Pro'); g.fillText('امسح للتسجيل', W/2, top - 16);
+  g.fillStyle = '#F1EEE6'; g.fillRect(0, top, W, FH);
+  if (spI.length) { const hs = spI.some(x => x.k > 0); let x1 = W - 40; if (hs) { g.textAlign = 'right'; g.fillStyle = col; g.font = cf('700 18px','Readex Pro'); g.fillText('برعاية', W-36, top + 28); x1 = W - 110; }
+    drawSp(g, spI, 40, x1, top + 10, H - 30); g.textAlign = 'center'; g.fillStyle = '#2F7A76'; g.font = cf('700 17px','El Messiri'); g.fillText('بصمة', W/2, H - 12); }
+  else { g.fillStyle = '#56686A'; g.font = cf('400 17px','Readex Pro'); g.fillText('بطاقة شخصية ومؤمّنة بتوقيع رقمي', W/2, H - 38); g.fillStyle = '#2F7A76'; g.font = cf('700 19px','El Messiri'); g.fillText('بصمة', W/2, H - 14); }
   g.strokeStyle = acc; g.globalAlpha = .85; g.lineWidth = 5; g.beginPath(); g.roundRect(9, 9, W-18, H-18, 26); g.stroke(); g.globalAlpha = 1;
   g.restore();
 }
@@ -276,7 +341,7 @@ async function showTicket(r){
     <p class="gate-hint">احفظ التذكرة واعرضها عند الدخول. برقمك ورمزك تدخل بوابتك وتتابع حضورك وشهادتك.</p>
     <div class="row" style="justify-content:center"><button type="button" class="btn gold" id="vtSave">حفظ التذكرة</button><button type="button" class="btn glass" id="vtPortal">دخول بوابتي</button></div></div>`;
   const set = {org: pubInfo && pubInfo.org, sub: r.event.name + ' — ' + (rangeTxt(Object.assign({}, pickEv, {date: r.event.date})) || r.event.date), logo: pubInfo && pubInfo.logo, color: exOf(pickEv).c || (pubInfo && pubInfo.color), accent: exOf(pickEv).c2 || ''};
-  set.strip = await evMedia(pickEv && pickEv.id);
+  set.strip = await evMedia(pickEv && pickEv.id); set.spn = spNames(exOf(pickEv).spr);
   await drawCard($('vtCard'), {name: r.name, cat: 'تذكرة فعالية', dept: [r.event.place, exOf(r.event).sp && ('برعاية ' + exOf(r.event).sp)].filter(Boolean).join(' · '), emp: r.emp}, r.code, set);
   $('vtSave').onclick = () => $('vtCard').toBlob(b => saveBlob(b, 'تذكرة-' + r.emp + '.png'));
   $('vtPortal').onclick = () => { $('mId').value = r.emp; $('mPin').value = r.pin; gTab('member'); memberLogin(); };
@@ -580,9 +645,9 @@ async function savePerson(e){
 }
 let cardP = null, cardCode = '';
 async function openCard(p, code){
-  cardP = p; cardCode = code || '';
+  cardP = p; cardCode = code || ''; { const cc = $('cardCanvas'); cc.width = S.portrait ? 638 : 1012; cc.height = S.portrait ? 1012 : 638; } if ($('cardOri')) $('cardOri').textContent = S.portrait ? 'اتجاه: رأسي ⟲ أفقي' : 'اتجاه: أفقي ⟲ رأسي';
   if (!cardCode) { try { cardCode = (await api('cardCodes', {ids: [p.id]})).codes[p.id]; } catch(e){ return toast(e.message, true); } }
-  { const rg = String(p.reg || '').split(',').filter(Boolean), last = rg[rg.length-1]; await drawCard($('cardCanvas'), p, cardCode, last ? Object.assign({}, S.set, {strip: await evMedia(last)}) : undefined); } openModal('mCard');
+  { const rg = String(p.reg || '').split(',').filter(Boolean), last = rg[rg.length-1]; await drawCard($('cardCanvas'), p, cardCode, Object.assign({}, S.set, await evSetFor(p))); } openModal('mCard');
 }
 async function bulkCards(kind){
   const list = filt(S.people, $('bulkCat').value, $('bulkDept').value).sort((a,b) => (a.dept||'').localeCompare(b.dept||'','ar') || a.name.localeCompare(b.name,'ar'));
@@ -699,20 +764,20 @@ function renderEvents(){
     || `<div class="empty"><svg><use href="#i-event"/></svg><h3>لا توجد فعاليات</h3><p>أنشئ فعالية، وشارك رابطها أو الـQR مع الجمهور ليسجلوا ويستلموا تذاكرهم.</p></div>`;
   if (!evEdit && !$('evDate').value) $('evDate').value = S.today;
 }
-window.__bs = {api: (...a) => api(...a), S: () => S, toast: (...a) => toast(...a)};
+window.__bs = {evSetFor, api: (...a) => api(...a), S: () => S, toast: (...a) => toast(...a)};
 function evAct(id, a){
   const e = S.events.find(x => x.id === id); if (!e) return;
   if (a === 'rep') return window.basmaEvReport && window.basmaEvReport(e);
   if (a === 'scan') { go('scan'); $('scanEvent').value = id; return; }
   if (a === 'log') { go('reports'); repTab('day'); $('logEvent').value = id; $('logDate').value = String(e.date).slice(0,10); loadDay(); return; }
   if (a === 'qr') { const url = orgLink() + '#ev-' + id; return ask(e.name, 'رابط تسجيل الجمهور في هذه الفعالية', [], {info: `<div class="linkbox"><canvas id="evQr" width="240" height="240"></canvas><div style="min-width:0;flex:1"><code class="num">${esc(url)}</code><div class="row" style="margin-top:10px"><button type="button" class="btn sm" id="evCopy">نسخ</button><button type="button" class="btn sm" id="evQrSave">حفظ QR</button></div></div></div>`, okText: 'إغلاق', after(){ qrCanvas($('evQr'), url); $('evCopy').onclick = () => copy(url); $('evQrSave').onclick = () => qrPoster(url, e.name, 'سجّل حضورك واستلم تذكرتك'); }}); }
-  if (a === 'edit') { evEdit = id; $('evTitle').textContent = 'تعديل الفعالية'; $('evCancel').hidden = false; $('evName').value = e.name; $('evPlace').value = e.place || ''; $('evDate').value = String(e.date).slice(0,10); $('evStart').value = String(e.start || '').slice(0,5); $('evEnd').value = String(e.end || '').slice(0,5); { const X = exOf(e); $('evDesc').value = X.desc; $('evColor').value = X.c || '#2f7a76'; $('evColor2').value = X.c2 || '#c9a227'; $('evSp').value = X.sp; $('evEndDate').value = X.ed; $('evEx').value = X.ex; $('evColor').dataset.set = X.c ? '1' : ''; } $('evCap').value = +e.cap || 0; $('evOpen').checked = +e.open === 1; $('evCert').checked = +e.cert === 1; $('evName').focus(); return; }
+  if (a === 'edit') { evEdit = id; $('evTitle').textContent = 'تعديل الفعالية'; $('evCancel').hidden = false; $('evName').value = e.name; $('evPlace').value = e.place || ''; $('evDate').value = String(e.date).slice(0,10); $('evStart').value = String(e.start || '').slice(0,5); $('evEnd').value = String(e.end || '').slice(0,5); { const X = exOf(e); $('evDesc').value = X.desc; $('evColor').value = X.c || '#2f7a76'; $('evColor2').value = X.c2 || '#c9a227'; $('evSp').value = X.spr; spFill(X.spr); $('evEndDate').value = X.ed; $('evEx').value = X.ex; $('evColor').dataset.set = X.c ? '1' : ''; } $('evCap').value = +e.cap || 0; $('evOpen').checked = +e.open === 1; $('evCert').checked = +e.cert === 1; $('evName').focus(); return; }
   if (a === 'del') ask('حذف الفعالية؟', e.name, [], {danger:true}).then(ok => ok && api('eventDelete', {id}).then(() => { S.events = S.events.filter(x => x.id !== id); fillEvents(); renderEvents(); }).catch(x => toast(x.message, true)));
 }
 function resetEv(){ evEdit = ''; $('eventForm').reset(); $('evTitle').textContent = 'فعالية جديدة'; $('evCancel').hidden = true; $('evDate').value = S.today; $('evColor').value = '#2f7a76'; $('evColor2').value = '#c9a227'; $('evColor').dataset.set = ''; $('evOpen').checked = $('evCert').checked = true; $('evCap').value = 0; }
 async function saveEvent(e){
   e.preventDefault();
-  const d = {id: evEdit || undefined, name: $('evName').value.trim(), place: $('evPlace').value.trim(), date: $('evDate').value, start: $('evStart').value, end: $('evEnd').value, desc: exPack($('evDesc').value.trim(), ($('evColor').dataset.set || $('evColor').value !== '#2f7a76') ? $('evColor').value : '', ($('evColor2').value !== '#c9a227') ? $('evColor2').value : '', $('evSp').value, $('evEndDate').value, $('evEx').value), cap: +$('evCap').value || 0, open: $('evOpen').checked ? 1 : 0, cert: $('evCert').checked ? 1 : 0};
+  const d = {id: evEdit || undefined, name: $('evName').value.trim(), place: $('evPlace').value.trim(), date: $('evDate').value, start: $('evStart').value, end: $('evEnd').value, desc: exPack($('evDesc').value.trim(), ($('evColor').dataset.set || $('evColor').value !== '#2f7a76') ? $('evColor').value : '', ($('evColor2').value !== '#c9a227') ? $('evColor2').value : '', spJoin(), $('evEndDate').value, $('evEx').value), cap: +$('evCap').value || 0, open: $('evOpen').checked ? 1 : 0, cert: $('evCert').checked ? 1 : 0};
   try { const r = await api('eventSave', d); const i = S.events.findIndex(x => x.id === r.event.id); i >= 0 ? S.events[i] = r.event : S.events.push(r.event); try { const nl = $('evNames').value.split(/\n+/).map(l => { const p = l.split(/[،,\t]/); return {name: (p[0] || '').replace(/\s+/g, ' ').trim(), dept: (p[1] || '').trim(), cat: $('evNamesCat').value, ev: r.event.id}; }).filter((x, i, a) => x.name && a.findIndex(y => y.name === x.name) === i); if (nl.length) { let a = 0, u = 0; for (let i = 0; i < nl.length; i += 300) { const q = await api('personsImport', {list: nl.slice(i, i + 300)}); a += q.added; u += q.updated; } toast('رُبط ' + (a + u) + ' اسم بالفعالية (جديد ' + a + ')'); await boot(); } } catch(m){ toast('حُفظت الفعالية لكن تعذّر حفظ الأسماء: ' + m.message, true); }
   try { await evUploadMedia(r.event.id); } catch(m){ toast('حُفظت الفعالية لكن تعذّر رفع الشعار: ' + m.message, true); } fillEvents(); resetEv(); renderEvents(); toast('حُفظت الفعالية'); } catch(x){ toast(x.message, true); }
 }
@@ -929,6 +994,7 @@ function wire(){
   const dz = $('dropZone'); ['dragenter','dragover'].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.add('over'); })); ['dragleave','drop'].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.remove('over'); })); dz.addEventListener('drop', e => importFile(e.dataTransfer.files[0]));
   $('tplBtn').onclick = () => xlsx([['الاسم','الصفة','الصف أو القسم','رقم الطالب أو الموظف','رقم الهوية','الجوال','البريد','ملاحظات'], ['محمد أحمد علي','طالب','ثالث ابتدائي / أ','1001','','0500000000','',''], ['سارة خالد','معلمة','العلوم','T-21','','','',''], ['فهد ناصر','متدرب','دورة القيادة','C-305','','','','']], 'نموذج-بصمة');
   $('zipBtn').onclick = () => bulkCards('zip'); $('printBtn').onclick = () => bulkCards('print');
+  if ($('cardOri')) $('cardOri').onclick = () => { S.portrait = !S.portrait; openCard(cardP, cardCode); };
   $('cardPng').onclick = () => $('cardCanvas').toBlob(b => saveBlob(b, 'بطاقة-' + (cardP && cardP.name) + '.png'));
   $('cardPrint').onclick = () => { $('printArea').innerHTML = `<div class="sheetp"><img src="${$('cardCanvas').toDataURL('image/png')}"></div>`; doPrint(); };
   $('cardRevoke').onclick = async () => { if (!cardP || !await ask('إبطال البطاقة الحالية؟', 'لن تُقبل البطاقة القديمة بعد الآن، وتصدر بطاقة جديدة.', [], {danger:true})) return; try { const r = await api('cardReissue', {id: cardP.id}); cardCode = r.code; await drawCard($('cardCanvas'), cardP, cardCode); toast('صدرت بطاقة جديدة وأُبطلت القديمة'); } catch(e){ toast(e.message, true); } };
@@ -1004,6 +1070,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
     d.innerHTML = '<div class="sheet"><h3 style="margin:0 0 4px">طباعة البطاقات</h3><div class="small" id="prInfo"></div>'
       + '<h4>الحجم والتخطيط على A4</h4><div class="pgrid">'
       + '<label class="f">حجم البطاقة<select class="in slim" id="prSize">' + SIZES.map(s => '<option value="' + s[0] + '">' + s[1] + '</option>').join('') + '</select></label>'
+      + '<label class="f">اتجاه البطاقة<select class="in slim" id="prOri"><option value="l">أفقي</option><option value="p">رأسي</option></select></label>'
       + '<label class="f" id="prCwBox" style="display:none">العرض (مم)<input class="in slim" id="prCw" type="number" min="40" max="190" value="90"></label>'
       + '<label class="f">الهامش (مم)<input class="in slim" id="prMar" type="number" min="0" max="30" value="10"></label>'
       + '<label class="f">المسافة بين البطاقات (مم)<input class="in slim" id="prGap" type="number" min="0" max="20" value="4"></label>'
@@ -1023,16 +1090,16 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
     document.body.appendChild(d);
     $$('prClose').onclick = () => d.classList.remove('on');
     $$('prSize').onchange = () => { $$('prCwBox').style.display = $$('prSize').value === 'custom' ? '' : 'none'; refresh(); };
-    ['prCw','prMar','prGap','prCop','prCut','prOrg','prSub','prCol','prAcc','prNm','prCat','prDept','prEmp'].forEach(i => $$(i).addEventListener('change', refresh));
+    ['prOri','prCw','prMar','prGap','prCop','prCut','prOrg','prSub','prCol','prAcc','prNm','prCat','prDept','prEmp'].forEach(i => $$(i).addEventListener('change', refresh));
     $$('prRefresh').onclick = refresh;
     $$('prPrint').onclick = () => out('print'); $$('prPdf').onclick = () => out('pdf'); $$('prImg').onclick = () => out('img');
   }
   function cfg(){
     let w; const v = $$('prSize').value;
     if (v === 'custom') w = Math.max(40, Math.min(190, +$$('prCw').value || 90)); else w = +v.split('x')[0];
-    const h = Math.round(w * 638 / 1012 * 10) / 10, m = Math.max(0, +$$('prMar').value || 0), gap = Math.max(0, +$$('prGap').value || 0);
+    let h = Math.round(w * 638 / 1012 * 10) / 10; const por = !!($$('prOri') && $$('prOri').value === 'p'); if (por) { const t = w; w = h; h = t; } const m = Math.max(0, +$$('prMar').value || 0), gap = Math.max(0, +$$('prGap').value || 0);
     const cols = Math.floor((A4[0] - 2*m + gap) / (w + gap)), rows = Math.floor((A4[1] - 2*m + gap) / (h + gap));
-    return {w, h, m, gap, cols, rows, per: Math.max(0, cols * rows), cut: $$('prCut').value === '1', cop: Math.max(1, +$$('prCop').value || 1)};
+    return {por, w, h, m, gap, cols, rows, per: Math.max(0, cols * rows), cut: $$('prCut').value === '1', cop: Math.max(1, +$$('prCop').value || 1)};
   }
   function setOf(){ return Object.assign({}, S.set, {org: $$('prOrg').value || S.set.org, sub: $$('prSub').value || S.set.sub, color: $$('prCol').value, accent: $$('prAcc').value}); }
   function itemList(){
@@ -1042,7 +1109,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
   async function buildPages(scale){
     const c = cfg(); if (c.per < 1) throw new Error('الحجم أكبر من الصفحة، قلل العرض أو الهامش');
     const items = itemList(), set = setOf(), pages = [], k = scale || 1;
-    const base = document.createElement('canvas'); base.width = 1012; base.height = 638;
+    const base = document.createElement('canvas'); base.width = c.por ? 638 : 1012; base.height = c.por ? 1012 : 638;
     const pw = Math.round(A4[0] * MM * k), ph = Math.round(A4[1] * MM * k);
     const gw = c.cols * c.w + (c.cols - 1) * c.gap, gx = (A4[0] - gw) / 2;
     for (let i = 0; i < items.length; i += c.per) {
@@ -1050,7 +1117,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
       g.fillStyle = '#fff'; g.fillRect(0, 0, pw, ph); g.imageSmoothingQuality = 'high';
       for (let j = 0; j < c.per && i + j < items.length; j++) {
         const it = items[i + j], col = j % c.cols, row = Math.floor(j / c.cols);
-        await drawCard(base, it.p, it.code, set);
+        await drawCard(base, it.p, it.code, Object.assign({}, set, await window.__bs.evSetFor(it.p)));
         const x = (gx + col * (c.w + c.gap)) * MM * k, y = (c.m + row * (c.h + c.gap)) * MM * k, w = c.w * MM * k, h = c.h * MM * k;
         g.drawImage(base, x, y, w, h);
         if (c.cut) { g.strokeStyle = '#9aa'; g.lineWidth = Math.max(1, .25 * MM * k / 3); g.setLineDash([6 * k, 6 * k]); g.strokeRect(x - 1, y - 1, w + 2, h + 2); g.setLineDash([]); }
