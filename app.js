@@ -1011,3 +1011,5 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
   }
   put(); setInterval(put,1200);
 })();
+
+;setInterval(function(){var go=document.getElementById('gateOrg');var n=(window.BASMA_CONFIG&&BASMA_CONFIG.org)||'مركز سما القدرات للتدريب';if(go&&go.textContent!==n)go.textContent=n;},700);
