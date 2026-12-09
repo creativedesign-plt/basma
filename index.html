@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=El+Messiri:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body data-view="login">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -89,10 +89,7 @@
     </div>
     <div class="gate-err" id="lgErr" role="alert"></div>
     <button type="button" class="linkish" id="lgChangeSrv">تغيير خادم المؤسسة</button>
-    <div class="gate-foot">
-      <span><svg><use href="#i-shield"/></svg> اتصال مشفّر · جلسات محمية · سجل عمليات</span>
-      <span>تصميم وتطوير Creative Design © 2026</span>
-    </div>
+    <div class="gate-foot"><div class="sig sig-sm"><img class="sig-logo" src="icons/cd-logo.png" alt="Creative Design" width="64" height="64"><div class="sig-rights"><span class="cc">©</span>تصميم وتطوير Creative Design 2026</div><div class="sig-ct"><a target="_blank" rel="noopener" href="https://wa.me/966545424403" aria-label="واتساب" title="واتساب"><svg viewBox="0 0 24 24"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.95L2 22l5.2-1.5A9.9 9.9 0 1 0 12.04 2zm0 1.8a8.1 8.1 0 1 1-4.3 14.97l-.3-.2-3.08.88.9-3-.2-.32A8.1 8.1 0 0 1 12.04 3.8zM8.6 7.3c-.2 0-.5.07-.75.35-.25.27-.97.95-.97 2.3s1 2.7 1.13 2.88c.14.18 1.9 3.05 4.7 4.15 2.32.92 2.8.74 3.3.7.5-.05 1.62-.66 1.85-1.3.23-.64.23-1.2.16-1.3-.07-.12-.25-.18-.52-.32-.27-.14-1.62-.8-1.87-.9-.25-.08-.43-.13-.6.14-.18.27-.7.9-.86 1.08-.16.18-.32.2-.6.07-.27-.14-1.15-.42-2.2-1.35-.8-.72-1.35-1.6-1.5-1.87-.16-.27-.02-.42.12-.55.12-.12.27-.32.4-.48.14-.16.18-.27.27-.45.1-.18.05-.34-.02-.48-.07-.14-.6-1.5-.84-2.04-.2-.48-.42-.5-.6-.5z"/></svg></a><a target="_blank" rel="noopener" href="https://t.me/creativedesign19001" aria-label="تيليجرام" title="تيليجرام"><svg viewBox="0 0 24 24"><path d="M21.9 4.1 18.7 19.2c-.24 1.06-.87 1.32-1.76.82l-4.86-3.58-2.34 2.26c-.26.26-.48.48-.98.48l.35-4.96 9.02-8.15c.4-.35-.08-.54-.6-.19L6.38 12.9l-4.8-1.5c-1.04-.33-1.06-1.04.22-1.54L20.6 2.6c.87-.32 1.63.2 1.3 1.5z"/></svg></a><a target="_blank" rel="noopener" href="mailto:creativedesign19001@outlook.com" aria-label="البريد الإلكتروني" title="البريد الإلكتروني"><svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.2 2 7.8 5.6L19.8 7H4.2zM4 8.9V17h16V8.9l-8 5.7-8-5.7z"/></svg></a><a target="_blank" rel="noopener" href="mailto:creativedesign19001@gmail.com" aria-label="جيميل" title="جيميل"><svg viewBox="0 0 24 24"><path d="M2 6.2C2 5 3 4 4.2 4c.5 0 1 .2 1.4.5L12 9.3l6.4-4.8c.4-.3.9-.5 1.4-.5C21 4 22 5 22 6.2V19a1 1 0 0 1-1 1h-3v-9.1l-6 4.5-6-4.5V20H3a1 1 0 0 1-1-1V6.2z"/></svg></a></div></div></div>
   </form>
 </div>
 
@@ -115,7 +112,12 @@
     <div class="panel" id="pEvWrap" hidden><h3>فعالياتي</h3><div class="list" id="pEvents" style="margin-top:10px"></div></div>
     <div class="panel"><h3>سجل حضوري</h3><div class="tbl-wrap" style="margin-top:10px;box-shadow:none"><table><thead><tr><th>التاريخ</th><th>اليوم</th><th>الحضور</th><th>الانصراف</th><th>الحالة</th></tr></thead><tbody id="pLog"></tbody></table></div></div>
   </main>
-  <footer class="foot"><span>بصمة — منصة الحضور الذكي</span><span>•</span><span>تصميم وتطوير <b>Creative Design</b> © 2026</span></footer>
+  <footer class="foot"><div class="sig">
+  <div class="sig-plat"><span class="sig-h">من منصاتنا</span><div class="sig-pl"><a class="sig-p" target="_blank" rel="noopener" href="https://creativedesign-plt.github.io/rahhal/"><span class="sig-pi"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm3.9 4.1-5.3 2.5-2.5 5.3 5.3-2.5z"/></svg></span><span><b>رحّال</b><small>سياحة جازان</small></span></a><a class="sig-p" target="_blank" rel="noopener" href="https://script.google.com/macros/s/AKfycbxlr32z1-f78sBvY4RIjgWgdZcy6Hx6JfOK-GFTnDObcbMBUjSrCzdF9_F7JgtIooAD/exec"><span class="sig-pi"><svg viewBox="0 0 24 24"><path d="M6 7V6a6 6 0 0 1 12 0v1h2.2l1 15H2.8l1-15zm2 0h8V6a4 4 0 0 0-8 0zm-2.3 2-.7 11h14l-.7-11z"/></svg></span><span><b>المتجر</b><small>منصات وتطبيقات</small></span></a><a class="sig-p" target="_blank" rel="noopener" href="https://creativedesign-plt.github.io/nafea/"><span class="sig-pi"><svg viewBox="0 0 24 24"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5a.5.5 0 0 0 0 1H20v2H6.5A2.5 2.5 0 0 1 4 19.5zM6 4.5V17.1c.2-.06.33-.1.5-.1H18V4H6.5a.5.5 0 0 0-.5.5z"/></svg></span><span><b>نافع</b><small>الكيمياء والتحصيلي</small></span></a></div></div>
+  <img class="sig-logo" src="icons/cd-logo.png" alt="Creative Design" width="96" height="96">
+  <div class="sig-rights"><span class="cc">©</span>جميع الحقوق محفوظة لـ Creative Design للتصميم 2026</div>
+  <div class="sig-ct" role="navigation" aria-label="تواصل مع Creative Design"><a target="_blank" rel="noopener" href="https://wa.me/966545424403" aria-label="واتساب" title="واتساب"><svg viewBox="0 0 24 24"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.95L2 22l5.2-1.5A9.9 9.9 0 1 0 12.04 2zm0 1.8a8.1 8.1 0 1 1-4.3 14.97l-.3-.2-3.08.88.9-3-.2-.32A8.1 8.1 0 0 1 12.04 3.8zM8.6 7.3c-.2 0-.5.07-.75.35-.25.27-.97.95-.97 2.3s1 2.7 1.13 2.88c.14.18 1.9 3.05 4.7 4.15 2.32.92 2.8.74 3.3.7.5-.05 1.62-.66 1.85-1.3.23-.64.23-1.2.16-1.3-.07-.12-.25-.18-.52-.32-.27-.14-1.62-.8-1.87-.9-.25-.08-.43-.13-.6.14-.18.27-.7.9-.86 1.08-.16.18-.32.2-.6.07-.27-.14-1.15-.42-2.2-1.35-.8-.72-1.35-1.6-1.5-1.87-.16-.27-.02-.42.12-.55.12-.12.27-.32.4-.48.14-.16.18-.27.27-.45.1-.18.05-.34-.02-.48-.07-.14-.6-1.5-.84-2.04-.2-.48-.42-.5-.6-.5z"/></svg></a><a target="_blank" rel="noopener" href="https://t.me/creativedesign19001" aria-label="تيليجرام" title="تيليجرام"><svg viewBox="0 0 24 24"><path d="M21.9 4.1 18.7 19.2c-.24 1.06-.87 1.32-1.76.82l-4.86-3.58-2.34 2.26c-.26.26-.48.48-.98.48l.35-4.96 9.02-8.15c.4-.35-.08-.54-.6-.19L6.38 12.9l-4.8-1.5c-1.04-.33-1.06-1.04.22-1.54L20.6 2.6c.87-.32 1.63.2 1.3 1.5z"/></svg></a><a target="_blank" rel="noopener" href="mailto:creativedesign19001@outlook.com" aria-label="البريد الإلكتروني" title="البريد الإلكتروني"><svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.2 2 7.8 5.6L19.8 7H4.2zM4 8.9V17h16V8.9l-8 5.7-8-5.7z"/></svg></a><a target="_blank" rel="noopener" href="mailto:creativedesign19001@gmail.com" aria-label="جيميل" title="جيميل"><svg viewBox="0 0 24 24"><path d="M2 6.2C2 5 3 4 4.2 4c.5 0 1 .2 1.4.5L12 9.3l6.4-4.8c.4-.3.9-.5 1.4-.5C21 4 22 5 22 6.2V19a1 1 0 0 1-1 1h-3v-9.1l-6 4.5-6-4.5V20H3a1 1 0 0 1-1-1V6.2z"/></svg></a></div>
+</div></footer>
 </div>
 
 <!-- ============ APP ============ -->
@@ -431,9 +433,12 @@
 </section>
 </main>
 
-<footer class="foot">
-  <span>بصمة — منصة الحضور الذكي</span><span class="dot">•</span><span>تصميم وتطوير <b>Creative Design</b> © 2026</span>
-</footer>
+<footer class="foot"><div class="sig">
+  <div class="sig-plat"><span class="sig-h">من منصاتنا</span><div class="sig-pl"><a class="sig-p" target="_blank" rel="noopener" href="https://creativedesign-plt.github.io/rahhal/"><span class="sig-pi"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm3.9 4.1-5.3 2.5-2.5 5.3 5.3-2.5z"/></svg></span><span><b>رحّال</b><small>سياحة جازان</small></span></a><a class="sig-p" target="_blank" rel="noopener" href="https://script.google.com/macros/s/AKfycbxlr32z1-f78sBvY4RIjgWgdZcy6Hx6JfOK-GFTnDObcbMBUjSrCzdF9_F7JgtIooAD/exec"><span class="sig-pi"><svg viewBox="0 0 24 24"><path d="M6 7V6a6 6 0 0 1 12 0v1h2.2l1 15H2.8l1-15zm2 0h8V6a4 4 0 0 0-8 0zm-2.3 2-.7 11h14l-.7-11z"/></svg></span><span><b>المتجر</b><small>منصات وتطبيقات</small></span></a><a class="sig-p" target="_blank" rel="noopener" href="https://creativedesign-plt.github.io/nafea/"><span class="sig-pi"><svg viewBox="0 0 24 24"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5a.5.5 0 0 0 0 1H20v2H6.5A2.5 2.5 0 0 1 4 19.5zM6 4.5V17.1c.2-.06.33-.1.5-.1H18V4H6.5a.5.5 0 0 0-.5.5z"/></svg></span><span><b>نافع</b><small>الكيمياء والتحصيلي</small></span></a></div></div>
+  <img class="sig-logo" src="icons/cd-logo.png" alt="Creative Design" width="96" height="96">
+  <div class="sig-rights"><span class="cc">©</span>جميع الحقوق محفوظة لـ Creative Design للتصميم 2026</div>
+  <div class="sig-ct" role="navigation" aria-label="تواصل مع Creative Design"><a target="_blank" rel="noopener" href="https://wa.me/966545424403" aria-label="واتساب" title="واتساب"><svg viewBox="0 0 24 24"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.95L2 22l5.2-1.5A9.9 9.9 0 1 0 12.04 2zm0 1.8a8.1 8.1 0 1 1-4.3 14.97l-.3-.2-3.08.88.9-3-.2-.32A8.1 8.1 0 0 1 12.04 3.8zM8.6 7.3c-.2 0-.5.07-.75.35-.25.27-.97.95-.97 2.3s1 2.7 1.13 2.88c.14.18 1.9 3.05 4.7 4.15 2.32.92 2.8.74 3.3.7.5-.05 1.62-.66 1.85-1.3.23-.64.23-1.2.16-1.3-.07-.12-.25-.18-.52-.32-.27-.14-1.62-.8-1.87-.9-.25-.08-.43-.13-.6.14-.18.27-.7.9-.86 1.08-.16.18-.32.2-.6.07-.27-.14-1.15-.42-2.2-1.35-.8-.72-1.35-1.6-1.5-1.87-.16-.27-.02-.42.12-.55.12-.12.27-.32.4-.48.14-.16.18-.27.27-.45.1-.18.05-.34-.02-.48-.07-.14-.6-1.5-.84-2.04-.2-.48-.42-.5-.6-.5z"/></svg></a><a target="_blank" rel="noopener" href="https://t.me/creativedesign19001" aria-label="تيليجرام" title="تيليجرام"><svg viewBox="0 0 24 24"><path d="M21.9 4.1 18.7 19.2c-.24 1.06-.87 1.32-1.76.82l-4.86-3.58-2.34 2.26c-.26.26-.48.48-.98.48l.35-4.96 9.02-8.15c.4-.35-.08-.54-.6-.19L6.38 12.9l-4.8-1.5c-1.04-.33-1.06-1.04.22-1.54L20.6 2.6c.87-.32 1.63.2 1.3 1.5z"/></svg></a><a target="_blank" rel="noopener" href="mailto:creativedesign19001@outlook.com" aria-label="البريد الإلكتروني" title="البريد الإلكتروني"><svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1.2 2 7.8 5.6L19.8 7H4.2zM4 8.9V17h16V8.9l-8 5.7-8-5.7z"/></svg></a><a target="_blank" rel="noopener" href="mailto:creativedesign19001@gmail.com" aria-label="جيميل" title="جيميل"><svg viewBox="0 0 24 24"><path d="M2 6.2C2 5 3 4 4.2 4c.5 0 1 .2 1.4.5L12 9.3l6.4-4.8c.4-.3.9-.5 1.4-.5C21 4 22 5 22 6.2V19a1 1 0 0 1-1 1h-3v-9.1l-6 4.5-6-4.5V20H3a1 1 0 0 1-1-1V6.2z"/></svg></a></div>
+</div></footer>
 
 <nav class="bnav" id="bnav" aria-label="القائمة"></nav>
 </div>
@@ -473,6 +478,6 @@
 <script src="config.js"></script>
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/qrgen.js"></script>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
