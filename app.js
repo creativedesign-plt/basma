@@ -116,7 +116,8 @@ function drawQR(g, text, x, y, size, color){
 }
 function qrCanvas(c, text, color){ const g = c.getContext('2d'); g.clearRect(0,0,c.width,c.height); drawQR(g, text, 0, 0, c.width, color); }
 let fontsReady;
-function fonts(){ return fontsReady || (fontsReady = Promise.all(['700 40px "El Messiri"','600 40px "Readex Pro"','400 30px "Readex Pro"'].map(f => document.fonts.load(f).catch(() => 0)))); }
+function cf(p,o){ return p + ' "' + (window.BASMA_CARD_FONT || o) + '"'; }
+function fonts(){ const cfn = window.BASMA_CARD_FONT; const extra = cfn ? Promise.all(['400 30px "'+cfn+'"','700 40px "'+cfn+'"'].map(f => document.fonts.load(f).catch(() => 0))) : Promise.resolve(); return extra.then(() => fontsReady || (fontsReady = Promise.all(['700 40px "El Messiri"','600 40px "Readex Pro"','400 30px "Readex Pro"'].map(f => document.fonts.load(f).catch(() => 0))))); }
 let logoImg = null, logoSrc = '';
 async function getLogo(src){ if (!src) return null; if (src === logoSrc) return logoImg; try { logoImg = await loadImg(src); logoSrc = src; } catch(e){ logoImg = null; } return logoImg; }
 function shade(hex, k){ const n = parseInt(String(hex||'#0F3B3A').slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255; const f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1+k) : v + (255 - v) * k))); return '#' + [f(r),f(g),f(b)].map(v => v.toString(16).padStart(2,'0')).join(''); }
@@ -149,32 +150,32 @@ async function drawCard(cv, p, code, set){
   const lg = await getLogo(set.logo);
   g.save(); g.shadowColor = 'rgba(0,0,0,.28)'; g.shadowBlur = 16; g.shadowOffsetY = 4; g.fillStyle = '#fff'; g.beginPath(); g.roundRect(W-150, 30, 112, 112, 56); g.fill(); g.restore(); g.strokeStyle = acc; g.lineWidth = 3; g.beginPath(); g.roundRect(W-150, 30, 112, 112, 56); g.stroke();
   if (lg) { const k = Math.min(92/lg.width, 92/lg.height); g.drawImage(lg, W-94 - lg.width*k/2, 86 - lg.height*k/2, lg.width*k, lg.height*k); }
-  else { g.fillStyle = col; g.font = '700 54px "El Messiri"'; g.textAlign = 'center'; g.fillText('ب', W-94, 104); }
-  g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = '700 40px "El Messiri"'; g.fillText(fit(g, set.org || 'المؤسسة', 560), W-176, 84);
-  g.fillStyle = 'rgba(255,255,255,.78)'; g.font = '400 24px "Readex Pro"'; g.fillText(fit(g, set.sub || 'بطاقة الحضور', 560), W-176, 124);
+  else { g.fillStyle = col; g.font = cf('700 54px','El Messiri'); g.textAlign = 'center'; g.fillText('ب', W-94, 104); }
+  g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = cf('700 40px','El Messiri'); g.fillText(fit(g, set.org || 'المؤسسة', 560), W-176, 84);
+  g.fillStyle = 'rgba(255,255,255,.78)'; g.font = cf('400 24px','Readex Pro'); g.fillText(fit(g, set.sub || 'بطاقة الحضور', 560), W-176, 124);
   // الصورة
   const px = W-58-196, py = 216;
   g.fillStyle = '#EEF0EC'; g.beginPath(); g.roundRect(px, py, 196, 236, 26); g.fill();
   if (p.photo) { try { const im = await loadImg(p.photo); g.save(); g.beginPath(); g.roundRect(px, py, 196, 236, 26); g.clip(); const k = Math.max(196/im.width, 236/im.height); g.drawImage(im, px + 98 - im.width*k/2, py + 118 - im.height*k/2, im.width*k, im.height*k); g.restore(); } catch(e){} }
-  else { g.fillStyle = shade(col,.55); g.font = '700 74px "El Messiri"'; g.textAlign = 'center'; g.fillText(initials(p.name).replace(' ',''), px+98, py+146); g.textAlign = 'right'; }
+  else { g.fillStyle = shade(col,.55); g.font = cf('700 74px','El Messiri'); g.textAlign = 'center'; g.fillText(initials(p.name).replace(' ',''), px+98, py+146); g.textAlign = 'right'; }
   g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.roundRect(px, py, 196, 236, 26); g.stroke();
   // البيانات
   const tx = px - 30; g.textAlign = 'right';
-  g.fillStyle = '#0B2A2C'; g.font = '600 40px "Readex Pro"';
+  g.fillStyle = '#0B2A2C'; g.font = cf('600 40px','Readex Pro');
   const nm = wrap(g, p.name || '', 380); nm.slice(0,2).forEach((l, i) => g.fillText(l, tx, 262 + i*50));
   let y = 262 + Math.min(2, nm.length) * 50 + 4;
-  g.fillStyle = col; g.font = '600 26px "Readex Pro"'; g.fillText([p.cat, p.dept].filter(Boolean).join(' · '), tx, y); y += 44;
-  if (p.emp) { g.fillStyle = '#56686A'; g.font = '400 24px "Readex Pro"'; g.fillText('الرقم: ' + p.emp, tx, y); }
+  g.fillStyle = col; g.font = cf('600 26px','Readex Pro'); g.fillText([p.cat, p.dept].filter(Boolean).join(' · '), tx, y); y += 44;
+  if (p.emp) { g.fillStyle = '#56686A'; g.font = cf('400 24px','Readex Pro'); g.fillText('الرقم: ' + p.emp, tx, y); }
   // QR
   g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.12)'; g.shadowBlur = 18; g.beginPath(); g.roundRect(46, 206, 290, 290, 26); g.fill(); g.shadowBlur = 0;
   drawQR(g, code, 58, 218, 266, shade(col,-.45));
-  g.textAlign = 'center'; g.fillStyle = '#8B9A9B'; g.font = '400 19px "Readex Pro"'; g.fillText('امسح للتسجيل', 191, 528);
+  g.textAlign = 'center'; g.fillStyle = '#8B9A9B'; g.font = cf('400 19px','Readex Pro'); g.fillText('امسح للتسجيل', 191, 528);
   // التذييل
   g.fillStyle = '#F1EEE6'; g.fillRect(0, H-62, W, 62);
   const strip = (set.strip || []).filter(Boolean); let drawn = false;
   if (strip.length) { const ims = []; for (const u of strip) { try { ims.push(await loadImg(u)); } catch(e){} } if (ims.length) { const hh = 44, ws = ims.map(im => Math.min(120, im.width * hh / im.height)), gap = 22, tot = ws.reduce((a,b) => a + b, 0) + gap * (ims.length - 1); let x = W/2 - tot/2; ims.forEach((im, i) => { g.drawImage(im, x, H-62+9, ws[i], hh); x += ws[i] + gap; }); drawn = true; } }
-  if (!drawn) { g.textAlign = 'right'; g.fillStyle = '#56686A'; g.font = '400 19px "Readex Pro"'; g.fillText('هذه البطاقة شخصية ومؤمّنة بتوقيع رقمي — لا يجوز إعارتها', W-40, H-24); }
-  g.textAlign = 'left'; g.fillStyle = '#2F7A76'; g.font = '700 22px "El Messiri"'; g.fillText('بصمة', 40, H-23);
+  if (!drawn) { g.textAlign = 'right'; g.fillStyle = '#56686A'; g.font = cf('400 19px','Readex Pro'); g.fillText('هذه البطاقة شخصية ومؤمّنة بتوقيع رقمي — لا يجوز إعارتها', W-40, H-24); }
+  g.textAlign = 'left'; g.fillStyle = '#2F7A76'; g.font = cf('700 22px','El Messiri'); g.fillText('بصمة', 40, H-23);
   g.strokeStyle = acc; g.globalAlpha = .85; g.lineWidth = 5; g.beginPath(); g.roundRect(9, 9, W-18, H-18, 26); g.stroke(); g.globalAlpha = 1;
   g.restore();
 }
@@ -336,8 +337,8 @@ async function getMyCert(){
     if (r.kind === 'file') return saveBlob(b64ToBlob(r.data, r.mime), 'شهادة.' + (r.mime === 'application/pdf' ? 'pdf' : 'png'));
     const im = await loadImg('data:' + r.mime + ';base64,' + r.data); await fonts();
     const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
-    g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = '#1b1b1b'; g.font = `700 ${Math.round(im.width/17)}px "El Messiri"`; g.fillText(my.person.name, im.width/2, im.height*.53);
-    g.font = `400 ${Math.round(im.width/55)}px "Readex Pro"`; g.fillStyle = '#555'; g.fillText('صدرت بتاريخ ' + fmtG.format(new Date()) + ' — ' + fmtH.format(new Date()), im.width/2, im.height*.9);
+    g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = '#1b1b1b'; g.font = cf(`700 ${Math.round(im.width/17)}px`,'El Messiri'); g.fillText(my.person.name, im.width/2, im.height*.53);
+    g.font = cf(`400 ${Math.round(im.width/55)}px`,'Readex Pro'); g.fillStyle = '#555'; g.fillText('صدرت بتاريخ ' + fmtG.format(new Date()) + ' — ' + fmtH.format(new Date()), im.width/2, im.height*.9);
     c.toBlob(x => saveBlob(x, 'شهادة-' + my.person.name + '.png'));
   } catch(e){ toast(e.message, true); } finally { busy(b, false); }
 }
@@ -358,7 +359,7 @@ async function boot(date){
 }
 function index(){ S.byId = {}; S.people.forEach(p => S.byId[p.id] = p); }
 function brand(){
-  const st = S.set; if (CFG.org) st.org = CFG.org; $('brandName').textContent = st.org || 'بصمة'; $('brandSub').textContent = st.sub || 'منصة الحضور الذكي';
+  const st = S.set; window.basmaApplyFonts && window.basmaApplyFonts(st); if (CFG.org) st.org = CFG.org; $('brandName').textContent = st.org || 'بصمة'; $('brandSub').textContent = st.sub || 'منصة الحضور الذكي';
   $('brandLogo').innerHTML = st.logo ? `<img src="${esc(st.logo)}" alt="">` : '<svg><use href="#i-finger"/></svg>';
   $('homeOrg').textContent = $('scanOrg').textContent = st.org || '';
   ls.set('basma_org', st.org || ''); document.title = (st.org ? st.org + ' | ' : '') + 'بصمة';
@@ -718,10 +719,10 @@ async function qrPoster(url, title, sub){
   const gr = g.createLinearGradient(0,0,0,1500); gr.addColorStop(0, shade(col,.1)); gr.addColorStop(1, shade(col,-.45)); g.fillStyle = gr; g.fillRect(0,0,1200,1500);
   g.strokeStyle = 'rgba(234,199,131,.12)'; g.lineWidth = 3; for (let i = 0; i < 22; i++) { g.beginPath(); g.ellipse(600, 1580, 60 + i*34, 80 + i*44, 0, Math.PI, Math.PI*2); g.stroke(); }
   const lg = await getLogo(S.set.logo); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(530, 70, 140, 140, 36); g.fill(); if (lg) { const k = Math.min(112/lg.width, 112/lg.height); g.drawImage(lg, 600 - lg.width*k/2, 140 - lg.height*k/2, lg.width*k, lg.height*k); }
-  g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = '#EAC783'; g.font = '600 34px "Readex Pro"'; g.fillText(S.set.org || '', 600, 270);
-  g.fillStyle = '#fff'; g.font = '700 76px "El Messiri"'; wrap(g, title, 1000).slice(0,2).forEach((l, i) => g.fillText(l, 600, 370 + i*88));
+  g.direction = 'rtl'; g.textAlign = 'center'; g.fillStyle = '#EAC783'; g.font = cf('600 34px','Readex Pro'); g.fillText(S.set.org || '', 600, 270);
+  g.fillStyle = '#fff'; g.font = cf('700 76px','El Messiri'); wrap(g, title, 1000).slice(0,2).forEach((l, i) => g.fillText(l, 600, 370 + i*88));
   g.fillStyle = '#FBFAF6'; g.beginPath(); g.roundRect(270, 520, 660, 660, 56); g.fill(); drawQR(g, url, 300, 550, 600, shade(col,-.4));
-  g.fillStyle = '#fff'; g.font = '600 42px "Readex Pro"'; g.fillText(sub, 600, 1270); g.fillStyle = '#EAC783'; g.font = '700 34px "El Messiri"'; g.fillText('بصمة — منصة الحضور الذكي', 600, 1420);
+  g.fillStyle = '#fff'; g.font = cf('600 42px','Readex Pro'); g.fillText(sub, 600, 1270); g.fillStyle = '#EAC783'; g.font = cf('700 34px','El Messiri'); g.fillText('بصمة — منصة الحضور الذكي', 600, 1420);
   c.toBlob(b => saveBlob(b, 'QR-' + title + '.png'));
 }
 
@@ -852,7 +853,7 @@ let sLogo;
 function renderSettings(){
   const st = S.set;
   $('sOrg').value = st.org || ''; $('sSub').value = st.sub || ''; $('sStart').value = st.start || '07:00'; $('sGrace').value = st.grace != null ? st.grace : 10; $('sEnd').value = st.end || '13:30';
-  $('sColor').value = /^#[0-9a-f]{6}$/i.test(st.color || '') ? st.color : '#0F3B3A'; $('sIdle').value = String(st.idle || 30); $('sMask').value = String(+st.mask === 0 ? 0 : 1); $('sMsg').value = st.msg || '';
+  $('sColor').value = /^#[0-9a-f]{6}$/i.test(st.color || '') ? st.color : '#0F3B3A'; window.basmaFontsFill && window.basmaFontsFill(st); $('sIdle').value = String(st.idle || 30); $('sMask').value = String(+st.mask === 0 ? 0 : 1); $('sMsg').value = st.msg || '';
   sLogo = undefined; $('sLogoPrev').innerHTML = st.logo ? `<img src="${esc(st.logo)}" alt="">` : '<svg><use href="#i-finger"/></svg>';
   const wd = (st.workdays || []).map(Number); $('sDays').innerHTML = DAYS.map((d, i) => `<label class="chk"><input type="checkbox" value="${i}" ${wd.includes(i) ? 'checked' : ''}> ${d}</label>`).join('');
   const ct = st.catTimes || {}; $('sCatTimes').innerHTML = cats().map(c => `<div class="row cat-t" data-c="${esc(c)}" style="gap:6px;flex-wrap:nowrap"><b style="min-width:72px;font-size:13px">${esc(c)}</b><input class="in" type="time" data-k="start" value="${esc((ct[c]||{}).start||'')}" aria-label="البداية"><input class="in" type="number" data-k="grace" min="0" max="180" placeholder="سماح" value="${(ct[c]||{}).grace != null ? ct[c].grace : ''}" style="max-width:86px" aria-label="السماح"><input class="in" type="time" data-k="end" value="${esc((ct[c]||{}).end||'')}" aria-label="النهاية"></div>`).join('');
@@ -870,6 +871,7 @@ async function saveSettings(e){
   const catTimes = {}; qa('#sCatTimes .cat-t').forEach(r => { const o = {}; qa('input', r).forEach(i => { if (i.value !== '') o[i.dataset.k] = i.dataset.k === 'grace' ? +i.value : i.value; }); if (Object.keys(o).length) catTimes[r.dataset.c] = o; });
   const d = {org: $('sOrg').value.trim(), sub: $('sSub').value.trim(), start: $('sStart').value, grace: +$('sGrace').value, end: $('sEnd').value, workdays: qa('#sDays input:checked').map(i => +i.value), color: $('sColor').value, idle: +$('sIdle').value, mask: $('sMask').value === '1', msg: $('sMsg').value, catTimes,
     maxAbs: +$('sMaxAbs').value, certFrom: $('sCertFrom').value, certTitle: $('sCertTitle').value.trim(), allowPortal: $('sPortal').checked, allowReg: $('sReg').checked};
+  Object.assign(d, window.basmaFontsRead ? window.basmaFontsRead() : {});
   if (sLogo !== undefined) d.logo = sLogo; else d.logo = (S.set.logo === window.BASMA_ORGLOGO ? '' : S.set.logo) || '';
   try { const r = await api('settingsSave', d); S.set = r.settings; brand(); renderSettings(); toast('حُفظت الإعدادات'); } catch(x){ toast(x.message, true); }
 }
@@ -1280,4 +1282,31 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   var q;new MutationObserver(function(m){clearTimeout(q);q=setTimeout(function(){
     document.querySelectorAll('.stat b').forEach(run)},40)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+
+
+/* ===== font library + per-area font settings ===== */
+(function(){
+  var LIB={"Readex Pro": "400;500;600;700", "El Messiri": "400;500;600;700", "Cairo": "400;500;600;700", "Tajawal": "400;500;700", "Almarai": "400;700", "IBM Plex Sans Arabic": "400;500;600;700", "Changa": "400;500;600;700", "Noto Kufi Arabic": "400;500;600;700", "Rubik": "400;500;600;700", "Alexandria": "400;500;600;700", "Vazirmatn": "400;500;600;700", "Noto Sans Arabic": "400;500;600;700", "Reem Kufi": "400;500;600;700", "Amiri": "400;700", "Aref Ruqaa": "400;700", "Lalezar": "400", "Lemonada": "400;500;600;700", "Mada": "400;500;600;700", "Baloo Bhaijaan 2": "400;500;600;700", "Harmattan": "400;500;600;700", "Markazi Text": "400;500;600;700", "Noto Naskh Arabic": "400;500;600;700"};
+  var AREAS=[['fontHead','عناوين الصفحات والواجهة','--display'],['fontBody','النصوص والمحتوى','--body'],['fontNum','الأرقام والساعة','--num'],['fontCard','البطاقات والشهادات والمطبوعات','']];
+  var loaded={};
+  function load(n){ if(!n||loaded[n]||!LIB[n])return; loaded[n]=1; var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(n).replace(/%20/g,'+')+':wght@'+LIB[n]+'&display=swap'; document.head.appendChild(l); }
+  function apply(set){
+    set=set||{}; var r=document.documentElement.style;
+    AREAS.forEach(function(a){ var n=set[a[0]]; if(n&&LIB[n]){ load(n); if(a[2]) r.setProperty(a[2],'"'+n+'",Tahoma,sans-serif'); } else if(a[2]) r.removeProperty(a[2]); });
+    window.BASMA_CARD_FONT = set.fontCard && LIB[set.fontCard] ? set.fontCard : '';
+    try{ localStorage.setItem('basma_fonts',JSON.stringify({fontHead:set.fontHead||'',fontBody:set.fontBody||'',fontNum:set.fontNum||'',fontCard:set.fontCard||''})); }catch(e){}
+  }
+  window.basmaApplyFonts=apply; window.BASMA_FONT_LIB=LIB;
+  try{ apply(JSON.parse(localStorage.getItem('basma_fonts')||'{}')); }catch(e){}
+  function build(){
+    var host=document.getElementById('fontPick'); if(!host||host.dataset.b)return; host.dataset.b='1';
+    var cur={}; try{cur=JSON.parse(localStorage.getItem('basma_fonts')||'{}')}catch(e){}
+    host.innerHTML=AREAS.map(function(a){ return '<label class="f fontrow">'+a[1]+'<select class="in" id="'+a[0]+'Sel" data-k="'+a[0]+'"><option value="">الافتراضي</option>'+Object.keys(LIB).map(function(n){return '<option value="'+n+'">'+n+'</option>'}).join('')+'</select><span class="fontprev" id="'+a[0]+'Prev">مركز سما القدرات للتدريب ١٢٣٤ 1234</span></label>'; }).join('');
+    host.querySelectorAll('select').forEach(function(s){ s.onchange=function(){ var p=document.getElementById(s.dataset.k+'Prev'); if(s.value){load(s.value);p.style.fontFamily='"'+s.value+'"';}else p.style.fontFamily=''; }; });
+    host.fill=function(set){ AREAS.forEach(function(a){ var s=document.getElementById(a[0]+'Sel'); s.value=(set&&set[a[0]])||''; s.onchange(); }); };
+  }
+  new MutationObserver(build).observe(document.documentElement,{childList:true,subtree:true}); build();
+  window.basmaFontsFill=function(set){ build(); var h=document.getElementById('fontPick'); if(h&&h.fill)h.fill(set); };
+  window.basmaFontsRead=function(){ var o={}; AREAS.forEach(function(a){ var s=document.getElementById(a[0]+'Sel'); o[a[0]]=s?s.value:''; }); return o; };
 })();
