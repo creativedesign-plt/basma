@@ -1508,7 +1508,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
   function wrap(ctx, text, maxW){ var words = String(text).split(' '), lines = [], cur = ''; words.forEach(function(t){ var n = cur ? cur + ' ' + t : t; if (ctx.measureText(n).width > maxW && cur) { lines.push(cur); cur = t; } else cur = n; }); if (cur) lines.push(cur); return lines; }
   async function certFor(r, p){
     var bs = B(), set = (bs.S() || {}).set || {}, ev = r.event, W = 2100, H = 1485;
-    var fam = '"' + (window.BASMA_CARD_FONT || 'Cairo') + '", Cairo, Tahoma, sans-serif';
+    var fam = '"Noto Naskh Arabic", "Amiri", Tahoma, serif';
     try { await document.fonts.load('700 60px ' + fam); await document.fonts.load('400 30px ' + fam); } catch (x) {}
     var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'); g.direction = 'rtl'; g.textAlign = 'center';
     var gold = '#C79436', teal = '#1F4A56', ink = '#1E3340';
@@ -1519,9 +1519,9 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
     var logo = window.BASMA_ORGLOGO || window.BASMA_LOGO;
     if (logo) { try { var im = new Image(); im.src = logo; await im.decode(); var s = Math.min(190 / im.height, 380 / im.width); g.drawImage(im, W / 2 - im.width * s / 2, 120, im.width * s, im.height * s); } catch (x) {} }
     g.fillStyle = teal; g.font = '700 44px ' + fam; g.fillText(set.org || '', W / 2, 370);
-    g.fillStyle = gold; g.font = '800 120px ' + fam; g.fillText(set.certTitle || 'شهادة حضور', W / 2, 520);
+    g.fillStyle = gold; g.font = '700 124px ' + fam; g.fillText(set.certTitle || 'شهادة حضور', W / 2, 520);
     g.fillStyle = ink; g.font = '400 42px ' + fam; g.fillText('تشهد ' + (set.org || 'الإدارة') + ' بأن', W / 2, 620);
-    g.fillStyle = teal; g.font = '800 104px ' + fam; g.fillText(p.name, W / 2, 770);
+    g.fillStyle = teal; g.font = '700 108px ' + fam; g.fillText(p.name, W / 2, 770);
     g.strokeStyle = gold; g.lineWidth = 3; g.beginPath(); g.moveTo(W / 2 - 420, 805); g.lineTo(W / 2 + 420, 805); g.stroke();
     g.fillStyle = ink; g.font = '400 46px ' + fam; g.fillText('قد حضر الدورة التدريبية', W / 2, 900);
     g.fillStyle = teal; g.font = '700 70px ' + fam; var y = 990; wrap(g, ev.name, W - 460).slice(0, 2).forEach(function(l){ g.fillText(l, W / 2, y); y += 84; });
