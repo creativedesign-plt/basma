@@ -1228,3 +1228,42 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
 })();
 
 ;document.addEventListener('input', function(e){ if (e.target && e.target.id === 'evColor') e.target.dataset.set = '1'; });
+
+/* a11y quick wins: labels, alt, live toasts, input hints */
+(function(){
+  function fix(r){
+    r=r||document;
+    r.querySelectorAll('button:not([aria-label])').forEach(function(b){if(!b.textContent.trim()&&b.title)b.setAttribute('aria-label',b.title)});
+    r.querySelectorAll('img:not([alt])').forEach(function(i){i.setAttribute('alt','')});
+    r.querySelectorAll('input:not([autocomplete])').forEach(function(i){
+      var t=(i.type||'text');
+      if(t==='password'){i.setAttribute('autocomplete','current-password')}
+      else if(t!=='checkbox'&&t!=='radio'&&t!=='file'&&t!=='hidden'){i.setAttribute('autocomplete','off')}
+      if(t==='text'&&/id|code|user|nid/i.test((i.id||'')+(i.name||'')))i.setAttribute('spellcheck','false');
+    });
+    r.querySelectorAll('.toast,#toast,[class*=toast]').forEach(function(t){t.setAttribute('role','status');t.setAttribute('aria-live','polite')});
+  }
+  var q;new MutationObserver(function(){clearTimeout(q);q=setTimeout(fix,150)}).observe(document.documentElement,{childList:true,subtree:true});
+  fix();
+})();
+
+/* scanner kiosk mode + shareable scanner link */
+(function(){
+  var ex=document.createElement('button');ex.id='kioskExit';ex.type='button';ex.textContent='خروج من وضع الماسح';
+  function setK(on){document.body.classList.toggle('kiosk',on);
+    try{if(on&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){});else if(!on&&document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+  ex.onclick=function(){setK(false)};document.body.appendChild(ex);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')setK(false)});
+  function add(){
+    var d=document.getElementById('scanDate');if(!d||document.getElementById('kioskTools'))return;
+    var w=document.createElement('div');w.className='kiosk-tools';w.id='kioskTools';
+    var a=document.createElement('button');a.type='button';a.textContent='وضع الماسح بملء الشاشة';a.onclick=function(){setK(true)};
+    var b=document.createElement('button');b.type='button';b.textContent='نسخ رابط الماسح';
+    b.onclick=function(){var u=location.origin+location.pathname+'#scan';
+      (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){b.textContent='تم النسخ ✓'},function(){prompt('انسخ الرابط',u)});
+      setTimeout(function(){b.textContent='نسخ رابط الماسح'},2000)};
+    w.appendChild(a);w.appendChild(b);d.parentNode.insertBefore(w,d.nextSibling);
+    if(/[?&]kiosk=1/.test(location.search))setK(true);
+  }
+  new MutationObserver(add).observe(document.documentElement,{childList:true,subtree:true});add();
+})();
