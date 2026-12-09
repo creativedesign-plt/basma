@@ -139,9 +139,10 @@ function knockWhite(c, g){ try { const w = c.width, h = c.height, d = g.getImage
   while (st.length) { const i = st.pop(); if (seen[i] || !bg(i)) continue; seen[i] = 1; const x = i % w, y = (i - x) / w; if (x > 0) st.push(i-1); if (x < w-1) st.push(i+1); if (y > 0) st.push(i-w); if (y < h-1) st.push(i+w); }
   let n = 0; for (let i = 0; i < w * h; i++) if (seen[i]) { px[i*4+3] = 0; n++; }
   if (n) g.putImageData(d, 0, 0); } catch(e){} }
-async function shrinkImg(file){ const url = URL.createObjectURL(file), im = await loadImg(url); const c = document.createElement('canvas'), g = c.getContext('2d');
-  for (const sz of [120, 96, 72, 56]) { const k = Math.min(sz / im.width, sz / im.height, 1); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); g.clearRect(0,0,c.width,c.height); g.drawImage(im, 0, 0, c.width, c.height); knockWhite(c, g); const u = c.toDataURL('image/png'); if (u.length <= 8500) return u; }
-  g.fillStyle = '#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .8); }
+async function shrinkImg(file){ const url = URL.createObjectURL(file), im = await loadImg(url); const k0 = Math.min(360 / im.width, 360 / im.height, 1), b = document.createElement('canvas'); b.width = Math.max(1, Math.round(im.width * k0)); b.height = Math.max(1, Math.round(im.height * k0)); b.getContext('2d').drawImage(im, 0, 0, b.width, b.height);
+  const c = cdClean(b);
+  for (const sz of [150, 120, 96, 72, 56]) { const k = Math.min(sz / c.width, sz / c.height, 1), o = document.createElement('canvas'); o.width = Math.max(1, Math.round(c.width * k)); o.height = Math.max(1, Math.round(c.height * k)); o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); const u = o.toDataURL('image/png'); if (u.length <= 8500) return u; }
+  const o = document.createElement('canvas'); o.width = 56; o.height = Math.max(1, Math.round(56 * c.height / c.width)); const g = o.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, o.width, o.height); g.drawImage(c, 0, 0, o.width, o.height); return o.toDataURL('image/jpeg', .8); }
 const evNew = [null, null, null, null, null];
 document.addEventListener('change', async function(e){ const t = e.target; if (!t || !t.dataset || t.dataset.evm == null) return; const k = +t.dataset.evm; if (!t.files[0]) { evNew[k] = null; return; } try { evNew[k] = await shrinkImg(t.files[0]); toast('تم تجهيز الشعار'); } catch(x){ evNew[k] = null; toast('تعذّر قراءة الصورة', true); } });
 async function evUploadMedia(id){ let n = 0; for (let k = 0; k < 5; k++) if (evNew[k]) { await api('evMediaSave', {id, k, data: evNew[k]}); evNew[k] = null; n++; } delete EVM[id]; document.querySelectorAll('[data-evm]').forEach(x => x.value = ''); document.querySelectorAll('[data-spn]').forEach(x => x.value = ''); return n; }
@@ -150,6 +151,42 @@ async function spItems(set){ const strip = (set && set.strip) || [], spn = (set 
   return out; }
 /* ===== بطاقة الحضور v3: تصميم هوية احترافي، أفقي ورأسي ===== */
 const NK = 'Noto Naskh Arabic', AM = 'Amiri';
+
+/* معالجة الشعارات: إزالة الخلفية (من الحواف)، قص الهوامش، ثم توحيد اللون (ثنائي اللون) */
+function cdClean(src){
+  const w = src.width, h = src.height, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(src, 0, 0, w, h);
+  let d; try { d = g.getImageData(0, 0, w, h); } catch(e){ return c; } const px = d.data, N = w * h, seen = new Uint8Array(N);
+  const cn = [0, w - 1, (h - 1) * w, N - 1].map(i => [px[i*4], px[i*4+1], px[i*4+2], px[i*4+3]]).filter(a => a[3] > 200);
+  let bc = null;
+  if (cn.length >= 3) { const m = k => cn.map(a => a[k]).sort((x, y) => x - y)[cn.length >> 1]; bc = [m(0), m(1), m(2)]; const sp = Math.max.apply(null, cn.map(a => Math.max(Math.abs(a[0]-bc[0]), Math.abs(a[1]-bc[1]), Math.abs(a[2]-bc[2])))); if (sp > 40) bc = null; }
+  const TOL = 44, dist = i => { const o = i * 4; if (px[o+3] < 24) return 0; if (!bc) return 999; return Math.max(Math.abs(px[o]-bc[0]), Math.abs(px[o+1]-bc[1]), Math.abs(px[o+2]-bc[2])); };
+  if (bc) { const st = [];
+    for (let x = 0; x < w; x++) st.push(x, (h-1) * w + x); for (let y = 0; y < h; y++) st.push(y * w, y * w + w - 1);
+    while (st.length) { const i = st.pop(); if (seen[i] || dist(i) > TOL) continue; seen[i] = 1; const x = i % w, y = (i - x) / w; if (x > 0) st.push(i-1); if (x < w-1) st.push(i+1); if (y > 0) st.push(i-w); if (y < h-1) st.push(i+w); }
+    const ring = [];
+    for (let i = 0; i < N; i++) if (!seen[i]) { const x = i % w, y = (i - x) / w; if ((x > 0 && seen[i-1]) || (x < w-1 && seen[i+1]) || (y > 0 && seen[i-w]) || (y < h-1 && seen[i+w])) ring.push(i); }
+    ring.forEach(i => { const dd = dist(i); if (dd < TOL * 2.6) px[i*4+3] = Math.round(px[i*4+3] * Math.max(0, Math.min(1, (dd - TOL * .5) / (TOL * 1.6)))); });
+    for (let i = 0; i < N; i++) if (seen[i]) px[i*4+3] = 0;
+  }
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y*w+x)*4+3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  g.putImageData(d, 0, 0);
+  if (x1 < 0) return c;
+  const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height); return o;
+}
+function cdHex(hex){ const n = parseInt(String(hex).slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }
+function cdTone(c, col){
+  const w = c.width, h = c.height, o = document.createElement('canvas'); o.width = w; o.height = h; const g = o.getContext('2d', {willReadFrequently: true}); g.drawImage(c, 0, 0);
+  let d; try { d = g.getImageData(0, 0, w, h); } catch(e){ return c; } const px = d.data, ls = [];
+  for (let i = 0; i < w * h; i++) if (px[i*4+3] > 120) ls.push(.299 * px[i*4] + .587 * px[i*4+1] + .114 * px[i*4+2]);
+  ls.sort((a, b) => a - b); const lo = ls.length ? ls[Math.floor(ls.length * .03)] / 255 : 0;
+  const dk = cdHex(shade(col, .02)), md = cdHex(shade(col, .5));
+  for (let i = 0; i < w * h; i++) { const q = i * 4, a = px[q+3]; if (!a) continue; const l = (.299 * px[q] + .587 * px[q+1] + .114 * px[q+2]) / 255;
+    const wh = Math.max(0, Math.min(1, (l - .80) / .14)); const t = Math.max(0, Math.min(1, (l - lo) / Math.max(.2, .8 - lo))) * .55;
+    px[q] = dk[0] + (md[0] - dk[0]) * t; px[q+1] = dk[1] + (md[1] - dk[1]) * t; px[q+2] = dk[2] + (md[2] - dk[2]) * t; px[q+3] = Math.round(a * (1 - wh)); }
+  g.putImageData(d, 0, 0); return o;
+}
+function cdNorm(im, col, tone){ if (!im) return null; const k = (tone ? 't' + col : 'p'); im._cd = im._cd || {}; if (im._cd[k]) return im._cd[k]; let c; try { c = cdClean(im); if (tone) c = cdTone(c, col); } catch(e){ c = im; } im._cd[k] = c; return c; }
 function cdShadow(g, a, b, y){ g.shadowColor = 'rgba(8,30,32,' + a + ')'; g.shadowBlur = b; g.shadowOffsetY = y; }
 function cdNoShadow(g){ g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0; }
 function cdHeader(g, W, hh, col, acc){
@@ -162,10 +199,13 @@ function cdHeader(g, W, hh, col, acc){
 }
 function cdLogo(g, lg, cx, cy, r, acc, col, fb){
   g.save(); cdShadow(g, .35, 18, 5); g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill(); g.restore();
-  g.strokeStyle = acc; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
-  if (lg) { const m = r * 1.48, k = Math.min(m / lg.width, m / lg.height); g.drawImage(lg, cx - lg.width * k / 2, cy - lg.height * k / 2, lg.width * k, lg.height * k); }
+  g.strokeStyle = acc; g.lineWidth = 3.5; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+  g.save(); g.globalAlpha = .45; g.strokeStyle = acc; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, r - 7, 0, Math.PI * 2); g.stroke(); g.restore();
+  const nl = cdNorm(lg, col, false);
+  if (nl) { const m = r * 1.38, k = Math.min(m / nl.width, m / nl.height); g.drawImage(nl, cx - nl.width * k / 2, cy - nl.height * k / 2, nl.width * k, nl.height * k); }
   else { g.fillStyle = col; g.font = cf('700 ' + Math.round(r * 1.1) + 'px', AM); g.textAlign = 'center'; g.fillText('ب', cx, cy + r * .38); }
 }
+function cdSlot(g, cx, y, w){ g.save(); g.fillStyle = 'rgba(0,0,0,.34)'; g.beginPath(); g.roundRect(cx - w / 2, y, w, 15, 7.5); g.fill(); g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(cx - w / 2, y, w, 15, 7.5); g.stroke(); g.restore(); }
 function cdPhoto(g, p, x, y, w, h, rad, col){
   return (async () => {
     g.save(); cdShadow(g, .22, 22, 8); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x - 6, y - 6, w + 12, h + 12, rad + 4); g.fill(); g.restore();
@@ -188,25 +228,32 @@ function cdChip(g, txt, cx, cy, h, fnt, fg, bg, maxW, left){
   g.fillStyle = bg; g.beginPath(); g.roundRect(cx - w / 2, cy - h / 2, w, h, h / 2); g.fill();
   g.fillStyle = fg; g.textAlign = 'center'; g.fillText(txt, cx, cy + h * .17); g.restore(); return w;
 }
-/* شريط الرعاة: عنوان بخطين جانبيين ثم الشعارات بمسافات منتظمة، لا يلمس أي عنصر آخر */
+/* شريط الرعاة: عنوان بخطين جانبيين، شعارات موحّدة اللون والارتفاع، أسماء تحتها بمسافات منتظمة */
 function cdSponsors(g, spI, x0, x1, top, bot, col){
-  const named = spI.some(i => i.name), lbH = 30, nmH = named ? 26 : 0, LH = Math.max(26, Math.min(64, bot - top - lbH - nmH - 6));
-  g.save(); g.textAlign = 'center';
-  const cx = (x0 + x1) / 2, ly = top + 20; g.font = cf('700 19px', NK); const lw = g.measureText('برعاية').width;
-  g.strokeStyle = 'rgba(15,59,58,.22)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0, ly - 6); g.lineTo(cx - lw / 2 - 18, ly - 6); g.moveTo(cx + lw / 2 + 18, ly - 6); g.lineTo(x1, ly - 6); g.stroke();
+  const named = spI.some(i => i.name), lbH = 34, nmH = named ? 34 : 0, LH = Math.max(28, Math.min(62, bot - top - lbH - nmH - 10));
+  g.save(); g.textAlign = 'center'; g.direction = 'rtl';
+  const cx = (x0 + x1) / 2, ly = top + 22; g.font = cf('700 20px', NK); const lw = g.measureText('برعاية').width;
+  g.strokeStyle = 'rgba(15,59,58,.20)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0, ly - 7); g.lineTo(cx - lw / 2 - 20, ly - 7); g.moveTo(cx + lw / 2 + 20, ly - 7); g.lineTo(x1, ly - 7); g.stroke();
   g.fillStyle = shade(col, -.1); g.fillText('برعاية', cx, ly);
-  const y0 = top + lbH + 8; g.font = cf('500 17px', NK);
-  const rows = spI.map(i => ({i, lw: i.im ? Math.min(150, i.im.width * LH / i.im.height) : 0, nw: i.name ? Math.min(180, g.measureText(i.name).width) : 0}));
-  rows.forEach(r => r.w = Math.max(r.lw, r.nw, 46));
-  const gap = 36; const tot = rows.reduce((a, r) => a + r.w, 0) + gap * (rows.length - 1), k = Math.min(1, (x1 - x0) / tot);
+  const y0 = top + lbH + 12, n = spI.length, gap = n > 3 ? 30 : 44, bw = Math.min(LH * 2.6, ((x1 - x0) - gap * (n - 1)) / n);
+  g.font = cf('600 18px', NK);
+  const rows = spI.map(i => { const nc = i.im ? cdNorm(i.im, col, true) : null; let lw2 = 0, lh2 = 0; if (nc) { const k = Math.min(bw / nc.width, LH / nc.height); lw2 = nc.width * k; lh2 = nc.height * k; } return {i, nc, lw: lw2, lh: lh2, nw: i.name ? Math.min(g.measureText(i.name).width, bw + 40) : 0}; });
+  rows.forEach(r => r.w = Math.max(r.lw, r.nw, 40));
+  const tot = rows.reduce((a, r) => a + r.w, 0) + gap * (n - 1), k = Math.min(1, (x1 - x0) / tot);
   let x = cx + tot * k / 2;
   rows.forEach(r => { const w = r.w * k, mx = x - w / 2;
-    if (r.i.im) { const lw = r.lw * k, lh = LH * k; g.globalCompositeOperation = 'multiply'; g.drawImage(r.i.im, mx - lw / 2, y0 + (LH - lh) / 2, lw, lh); g.globalCompositeOperation = 'source-over'; }
-    if (r.i.name) { g.fillStyle = '#4a5c5e'; g.font = cf('500 17px', NK); g.fillText(fit(g, r.i.name, Math.max(70, w)), mx, y0 + LH + 22); }
+    if (r.nc) g.drawImage(r.nc, mx - r.lw * k / 2, y0 + (LH - r.lh * k) / 2, r.lw * k, r.lh * k);
+    if (r.i.name) { g.fillStyle = '#3d5254'; g.font = cf('600 18px', NK); g.fillText(fit(g, r.i.name, Math.max(70, w + 30)), mx, y0 + LH + 28); }
     x -= w + gap * k; });
   g.restore();
 }
-function cdBrand(g, x, y, al, size){ g.save(); g.textAlign = al; g.fillStyle = '#2F7A76'; g.font = cf('700 ' + size + 'px', AM); g.fillText('بصمة', x, y); g.restore(); }
+function cdBrand(g, x, y, al, size){ g.save(); g.fillStyle = '#2F7A76'; g.strokeStyle = '#2F7A76'; g.font = cf('700 ' + size + 'px', AM); g.direction = 'rtl'; const tw = g.measureText('بصمة').width, ic = size * .95, gap = 8, tot = tw + ic + gap;
+  let L = al === 'left' ? x : al === 'center' ? x - tot / 2 : x - tot;
+  g.textAlign = 'left'; g.fillText('بصمة', L + ic + gap, y);
+  const cx = L + ic / 2, cy = y - size * .30; g.lineWidth = Math.max(1.6, size * .075); g.lineCap = 'round';
+  for (let i = 1; i <= 4; i++) { g.beginPath(); g.arc(cx, cy + ic * .12, ic * .12 * i, Math.PI * (i % 2 ? 1.05 : 1.15), Math.PI * (i % 2 ? 1.95 : 1.85)); g.stroke(); }
+  g.beginPath(); g.moveTo(cx, cy + ic * .12); g.lineTo(cx, cy + ic * .5); g.stroke();
+  g.restore(); }
 function cdFrame(g, W, H, acc){ g.save(); g.strokeStyle = acc; g.globalAlpha = .55; g.lineWidth = 2; g.beginPath(); g.roundRect(12, 12, W - 24, H - 24, 24); g.stroke(); g.restore(); }
 
 async function drawCard(cv, p, code, set){
@@ -216,12 +263,12 @@ async function drawCard(cv, p, code, set){
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.direction = 'rtl'; cdNoShadow(g);
   g.save(); g.beginPath(); g.roundRect(0, 0, W, H, 34); g.clip();
   g.fillStyle = '#FAF8F3'; g.fillRect(0, 0, W, H);
-  const HH = 148; cdHeader(g, W, HH, col, acc);
+  const HH = 148; cdHeader(g, W, HH, col, acc); cdSlot(g, W / 2, 18, 96);
   const lg = await getLogo(set.logo); cdLogo(g, lg, W - 40 - 48, HH / 2, 48, acc, col);
   g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = cf('700 42px', AM); g.fillText(fit(g, set.org || 'المؤسسة', 520), W - 40 - 96 - 22, 72);
   g.fillStyle = 'rgba(255,255,255,.82)'; g.font = cf('400 23px', NK); g.fillText(fit(g, set.sub || 'بطاقة الحضور', 520), W - 40 - 96 - 22, 112);
   if (p.cat) cdChip(g, p.cat, 44, HH / 2, 46, cf('700 25px', NK), '#0B2A2C', acc, 240, true);
-  const spI = await spItems(set), FH = spI.length ? 146 : 64, ft = H - FH;
+  const spI = await spItems(set), FH = spI.length ? 158 : 64, ft = H - FH;
   // الصورة
   const pw = 186, ph = 232, px = W - 48 - pw, py = HH + 44;
   await cdPhoto(g, p, px, py, pw, ph, 28, col);
@@ -237,7 +284,7 @@ async function drawCard(cv, p, code, set){
   g.textAlign = 'center'; g.fillStyle = '#7b8a8b'; g.font = cf('500 19px', NK); g.fillText('امسح للتسجيل', qx + qt / 2, qy + qt + 30);
   // التذييل
   g.fillStyle = '#F2EEE5'; g.fillRect(0, ft, W, FH); g.fillStyle = 'rgba(15,59,58,.10)'; g.fillRect(0, ft, W, 1.5);
-  if (spI.length) { cdSponsors(g, spI, 190, W - 52, ft + 10, H - 22, col); cdBrand(g, 52, H - 26, 'left', 26); }
+  if (spI.length) { cdSponsors(g, spI, 200, W - 52, ft + 10, H - 18, col); cdBrand(g, 52, H - 24, 'left', 25); }
   else { g.textAlign = 'right'; g.fillStyle = '#5b6b6c'; g.font = cf('400 20px', NK); g.fillText('بطاقة شخصية مؤمّنة بتوقيع رقمي، لا يجوز إعارتها', W - 52, H - 26); cdBrand(g, 52, H - 24, 'left', 28); }
   cdFrame(g, W, H, acc); g.restore();
 }
@@ -247,11 +294,11 @@ async function drawCardP(cv, p, code, set){
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.direction = 'rtl'; cdNoShadow(g);
   g.save(); g.beginPath(); g.roundRect(0, 0, W, H, 34); g.clip();
   g.fillStyle = '#FAF8F3'; g.fillRect(0, 0, W, H);
-  const HH = 198; cdHeader(g, W, HH, col, acc);
-  const lg = await getLogo(set.logo); cdLogo(g, lg, W / 2, 62, 40, acc, col);
-  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = cf('700 35px', AM); g.fillText(fit(g, set.org || 'المؤسسة', 560), W / 2, 140);
-  g.fillStyle = 'rgba(255,255,255,.82)'; g.font = cf('400 20px', NK); g.fillText(fit(g, set.sub || 'بطاقة الحضور', 560), W / 2, 174);
-  const spI = await spItems(set), FH = spI.length ? 172 : 84, ft = H - FH;
+  const HH = 216; cdHeader(g, W, HH, col, acc); cdSlot(g, W / 2, 18, 84);
+  const lg = await getLogo(set.logo); cdLogo(g, lg, W / 2, 84, 40, acc, col);
+  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = cf('700 35px', AM); g.fillText(fit(g, set.org || 'المؤسسة', 560), W / 2, 158);
+  g.fillStyle = 'rgba(255,255,255,.82)'; g.font = cf('400 20px', NK); g.fillText(fit(g, set.sub || 'بطاقة الحضور', 560), W / 2, 192);
+  const spI = await spItems(set), FH = spI.length ? 186 : 84, ft = H - FH;
   const pw = 150, ph = 176, px = (W - pw) / 2, py = HH + 30;
   await cdPhoto(g, p, px, py, pw, ph, 26, col);
   let y = py + ph + 58; g.textAlign = 'center'; g.fillStyle = '#0B2A2C'; g.font = cf('700 44px', AM);
@@ -263,7 +310,7 @@ async function drawCardP(cv, p, code, set){
   cdQR(g, code, (W - qt) / 2, qy, qs, col);
   g.textAlign = 'center'; g.fillStyle = '#7b8a8b'; g.font = cf('500 18px', NK); g.fillText('امسح للتسجيل', W / 2, qy + qt + 28);
   g.fillStyle = '#F2EEE5'; g.fillRect(0, ft, W, FH); g.fillStyle = 'rgba(15,59,58,.10)'; g.fillRect(0, ft, W, 1.5);
-  if (spI.length) { cdSponsors(g, spI, 48, W - 48, ft + 8, H - 62, col); cdBrand(g, W / 2, H - 26, 'center', 24); }
+  if (spI.length) { cdSponsors(g, spI, 48, W - 48, ft + 6, H - 56, col); cdBrand(g, W / 2, H - 22, 'center', 24); }
   else { g.textAlign = 'center'; g.fillStyle = '#5b6b6c'; g.font = cf('400 18px', NK); g.fillText('بطاقة شخصية مؤمّنة بتوقيع رقمي', W / 2, H - 50); cdBrand(g, W / 2, H - 26, 'center', 26); }
   cdFrame(g, W, H, acc); g.restore();
 }
