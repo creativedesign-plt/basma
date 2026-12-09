@@ -1049,7 +1049,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
   function put(){
     var go=document.getElementById('gateOrg'); if(go && window.BASMA_CONFIG && BASMA_CONFIG.org && go.textContent!==BASMA_CONFIG.org) go.textContent=BASMA_CONFIG.org;
     var s=document.getElementById('gateSeal'); if(s && !s.dataset.sama){ s.dataset.sama=1; s.style.cssText='background:none!important;box-shadow:none!important;border:0!important;width:150px;height:auto!important;padding:0;margin:0 auto 4px'; s.innerHTML='<img alt="" src="'+SAMA+'" style="width:100%;height:auto;display:block">'; }
-    document.querySelectorAll('.gs-mk,.cb-mk,#brandLogo').forEach(function(e){ if(e.dataset.sama) return; e.dataset.sama=1; var w=e.getBoundingClientRect().width||32; var i=document.createElement('img'); i.src=SAMA; i.alt=''; i.style.cssText='height:'+Math.max(w,30)+'px;width:auto;display:block;background:#fff;border-radius:8px;padding:2px'; if(e.parentNode){ e.parentNode.replaceChild(i,e);} });
+    document.querySelectorAll('.gs-mk,.cb-mk').forEach(function(e){ if(e.dataset.sama) return; e.dataset.sama=1; var w=e.getBoundingClientRect().width||32; var i=document.createElement('img'); i.src=SAMA; i.alt=''; i.style.cssText='height:'+Math.max(w,30)+'px;width:auto;display:block;background:#fff;border-radius:8px;padding:2px'; if(e.parentNode){ e.parentNode.replaceChild(i,e);} });
   }
   put(); setInterval(put,1200);
 })();
