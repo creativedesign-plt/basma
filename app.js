@@ -1515,7 +1515,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
     g.fillStyle = '#FBFCFB'; g.fillRect(0, 0, W, H);
     g.strokeStyle = teal; g.lineWidth = 14; g.strokeRect(50, 50, W - 100, H - 100);
     g.strokeStyle = gold; g.lineWidth = 4; g.strokeRect(78, 78, W - 156, H - 156);
-    g.fillStyle = 'rgba(31,74,86,.05)'; g.beginPath(); g.arc(W / 2, H / 2 + 40, 420, 0, 7); g.fill();
+    var rg = g.createRadialGradient(W / 2, H / 2 + 40, 40, W / 2, H / 2 + 40, 430); rg.addColorStop(0, 'rgba(31,74,86,.055)'); rg.addColorStop(.6, 'rgba(31,74,86,.025)'); rg.addColorStop(1, 'rgba(31,74,86,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
     var logo = window.BASMA_ORGLOGO || window.BASMA_LOGO;
     if (logo) { try { var im = new Image(); im.src = logo; await im.decode(); var s = Math.min(190 / im.height, 380 / im.width); g.drawImage(im, W / 2 - im.width * s / 2, 120, im.width * s, im.height * s); } catch (x) {} }
     g.fillStyle = teal; g.font = '700 44px ' + fam; g.fillText(set.org || '', W / 2, 370);
