@@ -120,6 +120,10 @@ function fonts(){ return fontsReady || (fontsReady = Promise.all(['700 40px "El 
 let logoImg = null, logoSrc = '';
 async function getLogo(src){ if (!src) return null; if (src === logoSrc) return logoImg; try { logoImg = await loadImg(src); logoSrc = src; } catch(e){ logoImg = null; } return logoImg; }
 function shade(hex, k){ const n = parseInt(String(hex||'#0F3B3A').slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255; const f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1+k) : v + (255 - v) * k))); return '#' + [f(r),f(g),f(b)].map(v => v.toString(16).padStart(2,'0')).join(''); }
+
+/* حقول الفعالية الإضافية: تُخزَّن داخل حقل الوصف: وصف||EX:لون|لون2|الجهات */
+function exOf(e){ const raw = String((e && e.desc) || ''), i = raw.indexOf('||EX:'); if (i < 0) return {desc: raw, c: '', c2: '', sp: ''}; const p = raw.slice(i + 5).split('|'); return {desc: raw.slice(0, i), c: /^#[0-9a-fA-F]{6}$/.test(p[0] || '') ? p[0] : '', c2: /^#[0-9a-fA-F]{6}$/.test(p[1] || '') ? p[1] : '', sp: p.slice(2).join('/')}; }
+function exPack(desc, c, c2, sp){ sp = String(sp || '').replace(/\|/g, '/').trim().slice(0, 110); if (!c && !c2 && !sp) return String(desc || '').slice(0, 300); const tail = '||EX:' + (c || '') + '|' + (c2 || '') + '|' + sp; return String(desc || '').slice(0, Math.max(0, 300 - tail.length)) + tail; }
 async function drawCard(cv, p, code, set){
   await fonts(); set = set || S.set;
   const g = cv.getContext('2d'), W = cv.width, H = cv.height, col = set.color || '#0F3B3A';
@@ -230,17 +234,17 @@ function renderPubEvents(){
   if (!pubInfo) { box.innerHTML = '<p class="gate-hint">جارٍ تحميل الفعاليات…</p>'; return; }
   const evs = pubInfo.events || [];
   if (!evs.length) { box.innerHTML = '<p class="gate-hint">لا توجد فعاليات مفتوحة للتسجيل الآن.</p>'; return; }
-  box.innerHTML = evs.map(e => `<button type="button" class="vcard" data-id="${esc(e.id)}" ${e.left === 0 ? 'disabled' : ''}>
+  box.innerHTML = evs.map(e => { const X = exOf(e); e = Object.assign({}, e, {desc: X.desc, _sp: X.sp, _c: X.c}); return `<button type="button" class="vcard" data-id="${esc(e.id)}" ${e.left === 0 ? 'disabled' : ''} ${e._c ? 'style="border-inline-start:6px solid ' + e._c + '"' : ''}>
     <span class="vdate"><b>${esc(e.date.slice(8))}</b><small>${esc(new Intl.DateTimeFormat('ar-SA-u-ca-gregory',{month:'short'}).format(new Date(e.date+'T12:00:00')))}</small></span>
-    <span class="vt"><b>${esc(e.name)}</b><small>${esc([e.place, e.start && t12(e.start)].filter(Boolean).join(' · '))}</small>${e.desc ? `<small>${esc(e.desc)}</small>` : ''}</span>
-    <span class="vleft">${e.left === 0 ? 'مكتمل' : e.left != null ? 'متبقٍ ' + e.left : 'مفتوح'}${e.cert ? '<i>شهادة</i>' : ''}</span></button>`).join('');
+    <span class="vt"><b>${esc(e.name)}</b><small>${esc([e.place, e.start && t12(e.start)].filter(Boolean).join(' · '))}</small>${e.desc ? `<small>${esc(e.desc)}</small>` : ''}${e._sp ? `<small>برعاية: ${esc(e._sp)}</small>` : ''}</span>
+    <span class="vleft">${e.left === 0 ? 'مكتمل' : e.left != null ? 'متبقٍ ' + e.left : 'مفتوح'}${e.cert ? '<i>شهادة</i>' : ''}</span></button>`; }).join('');
   qa('.vcard', box).forEach(b => b.onclick = () => pickEvent(b.dataset.id));
   const want = new URLSearchParams(location.search).get('ev') || (location.hash.match(/^#ev-([\w]+)/) || [])[1];
   if (want && evs.some(e => e.id === want) && !pickEv) pickEvent(want);
 }
 function pickEvent(id){
   pickEv = (pubInfo.events || []).find(e => e.id === id); if (!pickEv) return;
-  $('vSel').innerHTML = `<b>${esc(pickEv.name)}</b><small>${esc(dDate(pickEv.date))}${pickEv.start ? ' · ' + t12(pickEv.start) : ''}${pickEv.place ? ' · ' + esc(pickEv.place) : ''}</small>`;
+  $('vSel').innerHTML = `<b>${esc(pickEv.name)}</b><small>${esc(dDate(pickEv.date))}${pickEv.start ? ' · ' + t12(pickEv.start) : ''}${pickEv.place ? ' · ' + esc(pickEv.place) : ''}</small>${exOf(pickEv).sp ? '<small>برعاية: ' + esc(exOf(pickEv).sp) + '</small>' : ''}`;
   $('vEvents').hidden = true; $('vForm').hidden = false; $('vName').focus();
 }
 async function register(){
@@ -258,8 +262,8 @@ async function showTicket(r){
     <div class="vt-k"><div><small>رقمك</small><b class="num">${esc(r.emp)}</b></div><div><small>رمز الدخول</small><b class="num">${esc(r.pin)}</b></div></div>
     <p class="gate-hint">احفظ التذكرة واعرضها عند الدخول. برقمك ورمزك تدخل بوابتك وتتابع حضورك وشهادتك.</p>
     <div class="row" style="justify-content:center"><button type="button" class="btn gold" id="vtSave">حفظ التذكرة</button><button type="button" class="btn glass" id="vtPortal">دخول بوابتي</button></div></div>`;
-  const set = {org: pubInfo && pubInfo.org, sub: r.event.name + ' — ' + r.event.date, logo: pubInfo && pubInfo.logo, color: pubInfo && pubInfo.color};
-  await drawCard($('vtCard'), {name: r.name, cat: 'تذكرة فعالية', dept: r.event.place || '', emp: r.emp}, r.code, set);
+  const set = {org: pubInfo && pubInfo.org, sub: r.event.name + ' — ' + r.event.date, logo: pubInfo && pubInfo.logo, color: exOf(r.event).c || (pubInfo && pubInfo.color)};
+  await drawCard($('vtCard'), {name: r.name, cat: 'تذكرة فعالية', dept: [r.event.place, exOf(r.event).sp && ('برعاية ' + exOf(r.event).sp)].filter(Boolean).join(' · '), emp: r.emp}, r.code, set);
   $('vtSave').onclick = () => $('vtCard').toBlob(b => saveBlob(b, 'تذكرة-' + r.emp + '.png'));
   $('vtPortal').onclick = () => { $('mId').value = r.emp; $('mPin').value = r.pin; gTab('member'); memberLogin(); };
 }
@@ -675,7 +679,7 @@ function renderEvents(){
   const evs = S.events.slice().sort((a,b) => String(b.date).localeCompare(String(a.date)));
   const reg = {}; S.people.forEach(p => String(p.reg || '').split(',').forEach(e => e && (reg[e] = (reg[e] || 0) + 1)));
   $('eventList').innerHTML = evs.map(e => `<div class="item" data-id="${esc(e.id)}"><span class="ev-date"><b>${esc(String(e.date).slice(8,10))}</b><small>${esc(String(e.date).slice(5,7))}/${esc(String(e.date).slice(0,4))}</small></span>
-    <div class="meta"><b>${esc(e.name)}</b><small>${esc([e.place, e.start && t12(String(e.start).slice(0,5)), 'المسجلون ' + (reg[e.id] || 0) + (+e.cap ? '/' + e.cap : ''), +e.open ? 'التسجيل مفتوح' : 'التسجيل مغلق'].filter(Boolean).join(' · '))}</small></div>
+    <div class="meta"><b>${exOf(e).c ? '<i style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;background:' + exOf(e).c + '"></i>' : ''}${esc(e.name)}</b><small>${esc([e.place, exOf(e).sp && ('برعاية ' + exOf(e).sp), e.start && t12(String(e.start).slice(0,5)), 'المسجلون ' + (reg[e.id] || 0) + (+e.cap ? '/' + e.cap : ''), +e.open ? 'التسجيل مفتوح' : 'التسجيل مغلق'].filter(Boolean).join(' · '))}</small></div>
     <div class="acts"><button class="icon-btn" data-a="qr" title="رابط وQR التسجيل"><svg><use href="#i-mark"/></svg></button><button class="icon-btn" data-a="scan" title="تسجيل الحضور"><svg><use href="#i-finger"/></svg></button><button class="icon-btn" data-a="log" title="السجل"><svg><use href="#i-chart"/></svg></button><button class="icon-btn" data-a="edit" title="تعديل"><svg><use href="#i-edit"/></svg></button>${can(4) ? '<button class="icon-btn danger" data-a="del" title="حذف"><svg><use href="#i-del"/></svg></button>' : ''}</div></div>`).join('')
     || `<div class="empty"><svg><use href="#i-event"/></svg><h3>لا توجد فعاليات</h3><p>أنشئ فعالية، وشارك رابطها أو الـQR مع الجمهور ليسجلوا ويستلموا تذاكرهم.</p></div>`;
   if (!evEdit && !$('evDate').value) $('evDate').value = S.today;
@@ -685,13 +689,13 @@ function evAct(id, a){
   if (a === 'scan') { go('scan'); $('scanEvent').value = id; return; }
   if (a === 'log') { go('reports'); repTab('day'); $('logEvent').value = id; $('logDate').value = String(e.date).slice(0,10); loadDay(); return; }
   if (a === 'qr') { const url = orgLink() + '#ev-' + id; return ask(e.name, 'رابط تسجيل الجمهور في هذه الفعالية', [], {info: `<div class="linkbox"><canvas id="evQr" width="240" height="240"></canvas><div style="min-width:0;flex:1"><code class="num">${esc(url)}</code><div class="row" style="margin-top:10px"><button type="button" class="btn sm" id="evCopy">نسخ</button><button type="button" class="btn sm" id="evQrSave">حفظ QR</button></div></div></div>`, okText: 'إغلاق', after(){ qrCanvas($('evQr'), url); $('evCopy').onclick = () => copy(url); $('evQrSave').onclick = () => qrPoster(url, e.name, 'سجّل حضورك واستلم تذكرتك'); }}); }
-  if (a === 'edit') { evEdit = id; $('evTitle').textContent = 'تعديل الفعالية'; $('evCancel').hidden = false; $('evName').value = e.name; $('evPlace').value = e.place || ''; $('evDate').value = String(e.date).slice(0,10); $('evStart').value = String(e.start || '').slice(0,5); $('evEnd').value = String(e.end || '').slice(0,5); $('evDesc').value = e.desc || ''; $('evCap').value = +e.cap || 0; $('evOpen').checked = +e.open === 1; $('evCert').checked = +e.cert === 1; $('evName').focus(); return; }
+  if (a === 'edit') { evEdit = id; $('evTitle').textContent = 'تعديل الفعالية'; $('evCancel').hidden = false; $('evName').value = e.name; $('evPlace').value = e.place || ''; $('evDate').value = String(e.date).slice(0,10); $('evStart').value = String(e.start || '').slice(0,5); $('evEnd').value = String(e.end || '').slice(0,5); { const X = exOf(e); $('evDesc').value = X.desc; $('evColor').value = X.c || '#2f7a76'; $('evColor2').value = X.c2 || '#c9a227'; $('evSp').value = X.sp; $('evColor').dataset.set = X.c ? '1' : ''; } $('evCap').value = +e.cap || 0; $('evOpen').checked = +e.open === 1; $('evCert').checked = +e.cert === 1; $('evName').focus(); return; }
   if (a === 'del') ask('حذف الفعالية؟', e.name, [], {danger:true}).then(ok => ok && api('eventDelete', {id}).then(() => { S.events = S.events.filter(x => x.id !== id); fillEvents(); renderEvents(); }).catch(x => toast(x.message, true)));
 }
-function resetEv(){ evEdit = ''; $('eventForm').reset(); $('evTitle').textContent = 'فعالية جديدة'; $('evCancel').hidden = true; $('evDate').value = S.today; $('evOpen').checked = $('evCert').checked = true; $('evCap').value = 0; }
+function resetEv(){ evEdit = ''; $('eventForm').reset(); $('evTitle').textContent = 'فعالية جديدة'; $('evCancel').hidden = true; $('evDate').value = S.today; $('evColor').value = '#2f7a76'; $('evColor2').value = '#c9a227'; $('evColor').dataset.set = ''; $('evOpen').checked = $('evCert').checked = true; $('evCap').value = 0; }
 async function saveEvent(e){
   e.preventDefault();
-  const d = {id: evEdit || undefined, name: $('evName').value.trim(), place: $('evPlace').value.trim(), date: $('evDate').value, start: $('evStart').value, end: $('evEnd').value, desc: $('evDesc').value.trim(), cap: +$('evCap').value || 0, open: $('evOpen').checked ? 1 : 0, cert: $('evCert').checked ? 1 : 0};
+  const d = {id: evEdit || undefined, name: $('evName').value.trim(), place: $('evPlace').value.trim(), date: $('evDate').value, start: $('evStart').value, end: $('evEnd').value, desc: exPack($('evDesc').value.trim(), ($('evColor').dataset.set || $('evColor').value !== '#2f7a76') ? $('evColor').value : '', ($('evColor2').value !== '#c9a227') ? $('evColor2').value : '', $('evSp').value), cap: +$('evCap').value || 0, open: $('evOpen').checked ? 1 : 0, cert: $('evCert').checked ? 1 : 0};
   try { const r = await api('eventSave', d); const i = S.events.findIndex(x => x.id === r.event.id); i >= 0 ? S.events[i] = r.event : S.events.push(r.event); fillEvents(); resetEv(); renderEvents(); toast('حُفظت الفعالية'); } catch(x){ toast(x.message, true); }
 }
 function copy(t){ (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('نُسخ الرابط')).catch(() => { prompt('انسخ الرابط', t); }); }
@@ -1059,3 +1063,5 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
   }
   setInterval(mk,1000);
 })();
+
+;document.addEventListener('input', function(e){ if (e.target && e.target.id === 'evColor') e.target.dataset.set = '1'; });
