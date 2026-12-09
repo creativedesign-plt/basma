@@ -287,8 +287,11 @@
         <label class="f">موقع الدورة<input class="in" id="evPlace" maxlength="80" placeholder="القاعة / المدينة / رابط الدورة"></label>
         <label class="f">الجهات الراعية (اختياري)<input class="in" id="evSp" maxlength="110" placeholder="اسم الجهة الراعية، يمكن كتابة أكثر من جهة"></label>
         <div class="grid2"><label class="f">لون الدورة<input class="in" type="color" id="evColor" value="#2f7a76" style="height:44px;padding:4px"></label><label class="f">اللون الثانوي<input class="in" type="color" id="evColor2" value="#c9a227" style="height:44px;padding:4px"></label></div>
-        <div class="grid3"><label class="f">التاريخ<input class="in" type="date" id="evDate" required></label><label class="f">البداية<input class="in" type="time" id="evStart"></label><label class="f">النهاية<input class="in" type="time" id="evEnd"></label></div>
+        <div class="grid3"><label class="f">تاريخ البداية<input class="in" type="date" id="evDate" required></label><label class="f">البداية<input class="in" type="time" id="evStart"></label><label class="f">النهاية<input class="in" type="time" id="evEnd"></label></div>
+        <label class="f">تاريخ النهاية (للدورات متعددة الأيام، اتركه فارغًا ليوم واحد)<input class="in" type="date" id="evEndDate"></label>
+        <label class="f">أيام مستثناة (ما عدا)، مثال: الجمعة، 2026-12-18<input class="in" id="evEx" maxlength="70" placeholder="الجمعة، السبت أو تواريخ محددة"></label>
         <label class="f">وصف مختصر يظهر للجمهور<input class="in" id="evDesc" maxlength="300"></label>
+        <div class="f">شعارات تظهر أسفل البطاقة (اختياري)<div class="stack" style="gap:6px"><label class="f" style="font-weight:400">شعار الدورة<input type="file" accept="image/*" data-evm="0"></label><label class="f" style="font-weight:400">شعار الجهة الراعية 1<input type="file" accept="image/*" data-evm="1"></label><label class="f" style="font-weight:400">شعار الجهة الراعية 2<input type="file" accept="image/*" data-evm="2"></label><label class="f" style="font-weight:400">شعار الجهة الراعية 3<input type="file" accept="image/*" data-evm="3"></label><label class="f" style="font-weight:400">شعار الجهة الراعية 4<input type="file" accept="image/*" data-evm="4"></label><small class="muted">عند التعديل: اتركها فارغة للإبقاء على الشعارات الحالية. اختر الصورة وستُصغَّر تلقائيًا.</small></div></div>
         <div class="grid2"><label class="f">السعة (0 = بلا حد)<input class="in" type="number" min="0" id="evCap" value="0"></label><div class="f">خيارات<div class="row" style="gap:6px"><label class="chk"><input type="checkbox" id="evOpen" checked> تسجيل الجمهور مفتوح</label><label class="chk"><input type="checkbox" id="evCert" checked> شهادة للحاضرين</label></div></div></div>
       </div>
       <div class="row" style="margin-top:16px"><button class="btn primary">حفظ الفعالية</button><button type="button" class="btn" id="evCancel" hidden>إلغاء</button></div>
@@ -480,6 +483,6 @@
 <script src="config.js"></script>
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/qrgen.js"></script>
-<script src="app.js?v=17"></script>
+<script src="app.js?v=19"></script>
 </body>
 </html>
