@@ -663,3 +663,19 @@ body{background-image:radial-gradient(520px 520px at 100% -8%,color-mix(in srgb,
 .ring,.pring{filter:drop-shadow(0 8px 14px rgba(11,42,44,.18))}
 .vcard,.ticket{box-shadow:0 24px 50px -26px rgba(11,42,44,.55)!important;overflow:hidden}
 @media(max-width:760px){.panel{padding:18px;border-radius:22px!important}.panel::before{display:none}}
+/* ===== شاشة الدخول v2: دوائر ===== */
+.gate{background:radial-gradient(700px 700px at 88% 6%,rgba(212,162,76,.28),transparent 62%),radial-gradient(640px 640px at 6% 96%,rgba(43,181,140,.22),transparent 62%),linear-gradient(135deg,#EAF3F1,#F6F1E6)!important;overflow:hidden}
+.gate::before,.gate::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.gate::before{width:520px;height:520px;inset-inline-start:-160px;top:-170px;border:46px solid rgba(11,42,44,.06)}
+.gate::after{width:360px;height:360px;inset-inline-end:-110px;bottom:-120px;border:34px solid rgba(212,162,76,.18)}
+.gate-card{border-radius:36px!important;box-shadow:0 40px 90px -40px rgba(11,42,44,.55),0 0 0 1px rgba(255,255,255,.8)!important;overflow:hidden;position:relative;z-index:1}
+.gside{background:radial-gradient(260px 260px at 90% 8%,rgba(234,199,131,.35),transparent 70%),linear-gradient(160deg,#0F4A4A,#0B2A2C)!important;border-radius:0!important;position:relative;overflow:hidden}
+.gside::after{content:"";position:absolute;width:240px;height:240px;border-radius:50%;inset-inline-start:-90px;bottom:-90px;border:30px solid rgba(255,255,255,.07);pointer-events:none}
+.gate-card .logo,.gate-card .gate-logo,.gate-card img.org,.gate-card .gmain>div:first-child img{border-radius:50%}
+.gate-card .in,.gate-card input{border-radius:999px!important;padding-inline:20px!important;background:#F3F8F7!important;border:1.5px solid #D5E3E0!important}
+.gate-card .in:focus,.gate-card input:focus{border-color:#D4A24C!important;box-shadow:0 0 0 4px rgba(212,162,76,.22)!important;outline:none}
+.gate-card .btn,.gate-card button.big{border-radius:999px!important}
+.gate-card .btn.primary,.gate-card .btn.big{background:linear-gradient(135deg,#0B2A2C,#1B6461)!important;box-shadow:0 16px 30px -14px rgba(11,42,44,.85)!important;color:#fff}
+.gtabs,.gate-card .seg{border-radius:999px!important}
+.gtabs button,.gate-card .seg button{border-radius:999px!important}
+.gs-steps .s-p,.gs-steps>*>:first-child{border-radius:50%}
