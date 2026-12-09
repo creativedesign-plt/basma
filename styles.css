@@ -779,3 +779,8 @@ header.top .logo svg{color:#0f5f58}
 :root[data-theme="dark"] select.in option{background:var(--surface);color:var(--ink)}
 header.top .logo{height:54px!important;align-items:center}
 header.top .logo img{height:54px!important;width:auto!important;max-width:150px!important;object-fit:contain}
+
+/* header name: full, no truncation; dark printer button */
+header.top .brand b,.top .brand b{max-width:none!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap}
+header.top .brand,.top .brand{flex-shrink:0}
+:root[data-theme="dark"] #printBtn{color:var(--ink)!important;border-color:rgba(255,255,255,.28)!important;background:rgba(255,255,255,.07)!important}
