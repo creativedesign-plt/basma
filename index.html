@@ -284,7 +284,9 @@
       <h3 id="evTitle">فعالية جديدة</h3>
       <div class="stack" style="margin-top:14px">
         <label class="f">اسم الفعالية<input class="in" id="evName" required maxlength="80" placeholder="ملتقى أولياء الأمور"></label>
-        <label class="f">المكان<input class="in" id="evPlace" maxlength="80" placeholder="المسرح الرئيسي"></label>
+        <label class="f">موقع الدورة<input class="in" id="evPlace" maxlength="80" placeholder="القاعة / المدينة / رابط الدورة"></label>
+        <label class="f">الجهات الراعية (اختياري)<input class="in" id="evSp" maxlength="110" placeholder="اسم الجهة الراعية، يمكن كتابة أكثر من جهة"></label>
+        <div class="grid2"><label class="f">لون الدورة<input class="in" type="color" id="evColor" value="#2f7a76" style="height:44px;padding:4px"></label><label class="f">اللون الثانوي<input class="in" type="color" id="evColor2" value="#c9a227" style="height:44px;padding:4px"></label></div>
         <div class="grid3"><label class="f">التاريخ<input class="in" type="date" id="evDate" required></label><label class="f">البداية<input class="in" type="time" id="evStart"></label><label class="f">النهاية<input class="in" type="time" id="evEnd"></label></div>
         <label class="f">وصف مختصر يظهر للجمهور<input class="in" id="evDesc" maxlength="300"></label>
         <div class="grid2"><label class="f">السعة (0 = بلا حد)<input class="in" type="number" min="0" id="evCap" value="0"></label><div class="f">خيارات<div class="row" style="gap:6px"><label class="chk"><input type="checkbox" id="evOpen" checked> تسجيل الجمهور مفتوح</label><label class="chk"><input type="checkbox" id="evCert" checked> شهادة للحاضرين</label></div></div></div>
@@ -478,6 +480,6 @@
 <script src="config.js"></script>
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/qrgen.js"></script>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>
