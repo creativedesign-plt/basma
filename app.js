@@ -1,3 +1,4 @@
+window.BASMA_LOGO='icons/cd-logo.png';
 /* بصمة — منصة الحضور الذكي | Creative Design © 2026
    الواجهة: كل البيانات على خادم المؤسسة، والمتصفح لا يحفظ إلا الجلسة المؤقتة وقائمة التسجيلات المعلّقة. */
 'use strict';
@@ -84,7 +85,7 @@ async function api(a, d, opt){
 function ridges(svg, size, n, opt){
   opt = opt || {}; const cx = size/2, cy = size*.56; let seed = opt.seed || 7;
   const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-  let out = opt.grad ? '<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3D79C"/><stop offset=".55" stop-color="#D4A24C"/><stop offset="1" stop-color="#2BB58C"/></linearGradient></defs>' : '';
+  let out = opt.grad ? '<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BFE3DC"/><stop offset=".55" stop-color="#4A9A94"/><stop offset="1" stop-color="#2B6070"/></linearGradient></defs>' : '';
   for (let i = 0; i < n; i++) {
     const r = 9 + i * (size*.021), gap = rnd() * Math.PI * 2, gw = .25 + rnd() * .35, ph = rnd() * 6;
     let d = '', pen = false;
@@ -130,7 +131,7 @@ async function drawCard(cv, p, code, set){
   // خطوط البصمة على رأس البطاقة
   g.strokeStyle = 'rgba(255,255,255,.10)'; g.lineWidth = 2;
   for (let i = 0; i < 12; i++) { g.beginPath(); g.ellipse(150, 200, 30 + i*22, 40 + i*27, 0, Math.PI*1.04, Math.PI*1.96); g.stroke(); }
-  g.fillStyle = '#D4A24C'; g.fillRect(0,170,W,7);
+  g.fillStyle = '#4A9A94'; g.fillRect(0,170,W,7);
   // الشعار والمؤسسة
   const lg = await getLogo(set.logo);
   g.fillStyle = '#fff'; g.beginPath(); g.roundRect(W-150, 30, 112, 112, 28); g.fill();
@@ -158,7 +159,7 @@ async function drawCard(cv, p, code, set){
   // التذييل
   g.fillStyle = '#F1EEE6'; g.fillRect(0, H-62, W, 62);
   g.textAlign = 'right'; g.fillStyle = '#56686A'; g.font = '400 19px "Readex Pro"'; g.fillText('هذه البطاقة شخصية ومؤمّنة بتوقيع رقمي — لا يجوز إعارتها', W-40, H-24);
-  g.textAlign = 'left'; g.fillStyle = '#B08436'; g.font = '700 22px "El Messiri"'; g.fillText('بصمة', 40, H-23);
+  g.textAlign = 'left'; g.fillStyle = '#2F7A76'; g.font = '700 22px "El Messiri"'; g.fillText('بصمة', 40, H-23);
   g.restore();
 }
 function fit(g, s, w){ s = String(s); if (g.measureText(s).width <= w) return s; while (s.length > 2 && g.measureText(s + '…').width > w) s = s.slice(0,-1); return s + '…'; }
@@ -340,7 +341,7 @@ async function boot(date){
 }
 function index(){ S.byId = {}; S.people.forEach(p => S.byId[p.id] = p); }
 function brand(){
-  const st = S.set; $('brandName').textContent = st.org || 'بصمة'; $('brandSub').textContent = st.sub || 'منصة الحضور الذكي';
+  const st = S.set; if (CFG.org) st.org = CFG.org; $('brandName').textContent = st.org || 'بصمة'; $('brandSub').textContent = st.sub || 'منصة الحضور الذكي';
   $('brandLogo').innerHTML = st.logo ? `<img src="${esc(st.logo)}" alt="">` : '<svg><use href="#i-finger"/></svg>';
   $('homeOrg').textContent = $('scanOrg').textContent = st.org || '';
   ls.set('basma_org', st.org || ''); document.title = (st.org ? st.org + ' | ' : '') + 'بصمة';
@@ -929,4 +930,75 @@ async function init(){
   if (t && u && S.srv) { S.tok = t; try { S.user = JSON.parse(u); } catch(e){} if (S.user) { try { if (S.user.r === 'member') await startPortal(); else { await api('me', {}); await startApp(); } } catch(e){ endSession(''); } } }
 }
 document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
+})();
+
+;
+/* بصمة v2 — الشريط العلوي، التكبير، شاشة الترحيب */
+(function(){
+  var LS = { g:function(k){try{return localStorage.getItem(k)}catch(e){return null}}, s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
+  var LOGO = window.BASMA_LOGO || '';
+  /* تكبير/تصغير */
+  var z = parseInt(LS.g('basma_zoom') || '100', 10); if (!(z >= 20 && z <= 200)) z = 100;
+  function applyZoom(){ document.documentElement.style.zoom = z / 100; var v = document.getElementById('zv'); if (v) v.textContent = z + '%'; LS.s('basma_zoom', String(z)); }
+  /* شريط الأعلى */
+  var bar = document.createElement('div'); bar.id = 'cdbar';
+  bar.innerHTML = '<div class="cb-r"><div class="cb-brand"><svg class="cb-mk" viewBox="0 0 40 40" width="30" height="30"><rect width="40" height="40" rx="11" fill="#1F5C66"/><g fill="none" stroke="#9FE0D4" stroke-width="1.7" stroke-linecap="round"><path d="M12 25c0-6 3.6-10 8-10s8 4 8 10"/><path d="M15.5 27c0-4.3 2-7 4.5-7s4.5 2.700 4.500 7"/><path d="M19.500 29.500c0-2.500.2-4 .5-4s.5 1.500.5 4"/><path d="M9 21c1-6 5.500-10 11-10s10 4 11 10"/></g></svg><span class="cb-wm">بصمة</span></div></div>' +
+    '<div class="cb-l"><button type="button" id="cbAdmin" class="ib" title="لوحة الإدارة" aria-label="لوحة الإدارة"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><circle cx="12" cy="10" r="2.2"/><path d="M8.5 16c.8-1.6 2-2.3 3.5-2.3s2.7.7 3.5 2.3"/></svg></button><button type="button" id="cbSrv" class="ib" title="الخادم" aria-label="الخادم"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>' +
+    '<span class="zwrap" id="zWrap"><button type="button" class="ib" id="cbZoom" title="التكبير والتصغير" aria-label="التكبير والتصغير"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M20 20l-4.800-4.800M10.500 8v5M8 10.500h5"/></svg></button><span class="zpan"><button type="button" id="zOut" aria-label="تصغير">−</button><span class="zv" id="zv">100%</span><button type="button" id="zIn" aria-label="تكبير">+</button></span></span></div>';
+  document.body.insertBefore(bar, document.body.firstChild);
+  document.getElementById('zOut').onclick = function(){ z = Math.max(20, z - 10); applyZoom(); };
+  document.getElementById('zIn').onclick = function(){ z = Math.min(200, z + 10); applyZoom(); };
+  document.getElementById('zv').onclick = function(){ z = 100; applyZoom(); };
+  applyZoom();
+  document.getElementById('cbZoom').onclick = function(){ document.getElementById('zWrap').classList.toggle('open'); };
+  document.getElementById('cbAdmin').onclick = function(){
+    var w = document.getElementById('welcome'); if (w) w.remove();
+    var app = document.getElementById('app'), gate = document.getElementById('gate');
+    if (app && !app.hidden) { var b = document.querySelector('#nav [data-go="settings"]') || document.querySelector('#nav [data-go="home"]'); if (b) b.click(); window.scrollTo(0, 0); return; }
+    if (gate && !gate.hidden) { var t = document.querySelector('#gTabs [data-g="staff"]'); if (t) t.click(); var u = document.getElementById('lgUser'); if (u) { u.scrollIntoView({block:'center'}); u.focus(); } }
+  };
+  document.getElementById('cbSrv').onclick = function(){
+    var app = document.getElementById('app'), gate = document.getElementById('gate');
+    if (app && !app.hidden) { var b = document.querySelector('#nav [data-go="settings"]'); if (b) b.click(); window.scrollTo(0,0); return; }
+    var a = Array.prototype.slice.call(document.querySelectorAll('a,button')).filter(function(x){return /خادم/.test(x.textContent||'')&&x.id!=='cbSrv'})[0]; if (a) a.click();
+  };
+  /* شاشة الترحيب */
+  var qs = (window.BASMA_CONFIG && window.BASMA_CONFIG.qs) || location.search || '';
+  var hasSession = !!(LS.g('basma_t') && LS.g('basma_u'));
+  var deep = /[?&]ev=/.test(qs) || /#(ev-|join|member)/.test(location.hash);
+  if ((!LS.g('basma_welcome') || /[?&]welcome=1/.test(qs)) && !hasSession && !deep) {
+    var w = document.createElement('div'); w.id = 'welcome';
+    var paths = '', seed = 5, rnd = function(){ return (seed = (seed * 9301 + 49297) % 233280) / 233280; };
+    for (var i = 0; i < 15; i++) {
+      var r = 9 + i * 3.8, gap = rnd() * 6.28, gw = .3 + rnd() * .4, d = '', pen = false;
+      for (var k = 0; k <= 90; k++) { var t = k / 90 * 6.2832; if (((t - gap + 12.57) % 6.2832) < gw) { pen = false; continue; }
+        var rr = r + Math.sin(t * 3 + i) * (1 + i * .1), x = 75 + Math.cos(t) * rr, y = 88 - Math.sin(t) * rr * 1.1 - (Math.sin(t) > 0 ? i * .9 : 0);
+        d += (pen ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); pen = true; }
+      paths += '<path d="' + d + '" style="--len:400;animation-delay:' + (i * .09) + 's" pathLength="400"/>';
+    }
+    w.innerHTML = '<div class="w-in"><div class="w-mark"><svg viewBox="0 0 150 170"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7CC4BB"/><stop offset=".6" stop-color="#3E8E8A"/><stop offset="1" stop-color="#2B6070"/></linearGradient></defs>' + paths + '</svg></div>' +
+      '<h1>بصمة</h1><p class="w-sub">منصة الحضور الذكي للمدارس ومراكز التدريب والفعاليات</p>' +
+      '<div class="w-chips"><span>QR وباركود</span><span>بطاقات ذكية</span><span>جلسات ودورات</span><span>تقارير وشهادات</span></div>' +
+      '<button type="button" class="w-go" id="wGo">ابدأ الآن</button>' +
+      '<div class="w-by">' + (LOGO ? '<img src="' + LOGO + '" alt="Creative Design">' : '') + '<span>تصميم وتطوير Creative Design 2026</span></div></div>';
+    document.body.appendChild(w);
+    document.getElementById('wGo').onclick = function(){ LS.s('basma_welcome', '1'); w.classList.add('out'); setTimeout(function(){ w.remove(); }, 650); };
+  }
+})();
+/* بوابة الدخول: لوحتان (نموذج يمين + لوحة داكنة) */
+(function(){
+  var card = document.getElementById('loginForm'); if (!card || card.querySelector('.gmain')) return;
+  var main = document.createElement('div'); main.className = 'gmain';
+  while (card.firstChild) main.appendChild(card.firstChild);
+  card.appendChild(main);
+  var h = new Date().getHours(), greet = h < 12 ? 'صباح الخير' : (h < 18 ? 'مساء الخير' : 'مساء النور');
+  var rings = ''; for (var i = 1; i <= 9; i++) rings += '<ellipse cx="190" cy="250" rx="' + (16 + i * 17) + '" ry="' + (22 + i * 21) + '"/>';
+  var side = document.createElement('aside'); side.className = 'gside';
+  side.innerHTML = '<svg class="gs-art" viewBox="0 0 380 500" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">' + rings + '</svg>' +
+    '<div class="gs-top"><span class="gs-mk"><svg viewBox="0 0 40 40" width="38" height="38"><rect width="40" height="40" rx="11" fill="#9FE0D4" fill-opacity=".16"/><g fill="none" stroke="#BDEFE5" stroke-width="1.7" stroke-linecap="round"><path d="M12 25c0-6 3.6-10 8-10s8 4 8 10"/><path d="M15.500 27c0-4.300 2-7 4.500-7s4.500 2.700 4.500 7"/><path d="M9 21c1-6 5.500-10 11-10s10 4 11 10"/></g></svg></span><span class="gs-name">بصمة<small>منصة الحضور الذكي</small></span></div>' +
+    '<div class="gs-hello">' + greet + '</div><h2 class="gs-title">بوابة الدخول</h2>' +
+    '<ol class="gs-steps"><li class="on"><b>١</b><span><i>من أنت؟</i><em>اختر نوع الدخول</em></span></li><li><b>٢</b><span><i>بياناتك</i><em>اسم المستخدم وكلمة المرور</em></span></li><li><b>٣</b><span><i>أهلًا بك</i><em>تفتح لك لوحة الحضور</em></span></li></ol>' +
+    '<div class="gs-tip">بياناتك تذهب إلى خادم المؤسسة فقط</div>';
+  card.appendChild(side);
+  var tabs = main.querySelector('#gTabs'); if (tabs) tabs.addEventListener('click', function(){ var l = side.querySelectorAll('.gs-steps li'); l[0].className = ''; l[1].className = 'on'; });
 })();
