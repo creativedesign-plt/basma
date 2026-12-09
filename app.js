@@ -1079,3 +1079,151 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
 })();
 
 ;document.addEventListener('input', function(e){ if (e.target && e.target.id === 'evColor') e.target.dataset.set = '1'; });
+
+/* ===== طباعة البطاقات المتقدمة: أحجام، عدة بطاقات على A4، تعديل قبل الطباعة، PDF/صورة ===== */
+(function(){
+  if (window.__basmaPrinter) return; window.__basmaPrinter = 1;
+  const $$ = id => document.getElementById(id);
+  const SIZES = [
+    ['85.6x54', 'بطاقة بنكية 85.6×54 مم'],
+    ['100x63', 'متوسطة 100×63 مم'],
+    ['105x66', 'كبيرة 105×66 مم'],
+    ['126x79', 'شارة مؤتمر 126×79 مم'],
+    ['custom', 'عرض مخصص (مم)']
+  ];
+  const A4 = [210, 297], DPI = 300, MM = DPI / 25.4;
+  let st = {list: [], codes: {}, single: null, pages: [], busy: false};
+
+  function css(){
+    if ($$('prCss')) return; const s = document.createElement('style'); s.id = 'prCss';
+    s.textContent = '#mPrint .sheet{max-width:760px}#mPrint .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}#mPrint label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#56686a}#mPrint .pvw{background:#e9efee;border-radius:16px;padding:12px;text-align:center;margin-top:12px}#mPrint .pvw canvas{max-width:100%;max-height:360px;box-shadow:0 6px 24px rgba(0,0,0,.18);background:#fff;border-radius:4px}#mPrint h4{margin:14px 0 4px;font-size:14px}#mPrint .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}'
+      + '@media print{body.printing2>*:not(#printArea){display:none!important}body.printing2 #printArea{display:block!important}body.printing2 #printArea img{display:block;width:210mm;height:297mm;page-break-after:always;margin:0;border:0;border-radius:0}@page{size:A4;margin:0}}';
+    document.head.appendChild(s);
+  }
+  function ui(){
+    if ($$('mPrint')) return; css();
+    const d = document.createElement('div'); d.className = 'modal'; d.id = 'mPrint';
+    d.innerHTML = '<div class="sheet"><h3 style="margin:0 0 4px">طباعة البطاقات</h3><div class="small" id="prInfo"></div>'
+      + '<h4>الحجم والتخطيط على A4</h4><div class="pgrid">'
+      + '<label class="f">حجم البطاقة<select class="in slim" id="prSize">' + SIZES.map(s => '<option value="' + s[0] + '">' + s[1] + '</option>').join('') + '</select></label>'
+      + '<label class="f" id="prCwBox" style="display:none">العرض (مم)<input class="in slim" id="prCw" type="number" min="40" max="190" value="90"></label>'
+      + '<label class="f">الهامش (مم)<input class="in slim" id="prMar" type="number" min="0" max="30" value="10"></label>'
+      + '<label class="f">المسافة بين البطاقات (مم)<input class="in slim" id="prGap" type="number" min="0" max="20" value="4"></label>'
+      + '<label class="f" id="prCopBox">عدد النسخ<input class="in slim" id="prCop" type="number" min="1" max="60" value="1"></label>'
+      + '<label class="f">خطوط القص<select class="in slim" id="prCut"><option value="1">إظهار</option><option value="0">بدون</option></select></label></div>'
+      + '<h4>تعديل قبل الطباعة</h4><div class="pgrid">'
+      + '<label class="f">اسم المؤسسة<input class="in slim" id="prOrg"></label>'
+      + '<label class="f">السطر الفرعي<input class="in slim" id="prSub"></label>'
+      + '<label class="f">اللون الأساسي<input class="in slim" id="prCol" type="color"></label>'
+      + '<label class="f">لون التمييز<input class="in slim" id="prAcc" type="color"></label>'
+      + '<label class="f pone">الاسم<input class="in slim" id="prNm"></label>'
+      + '<label class="f pone">الصفة<input class="in slim" id="prCat"></label>'
+      + '<label class="f pone">الجهة/القسم<input class="in slim" id="prDept"></label>'
+      + '<label class="f pone">الرقم<input class="in slim" id="prEmp"></label></div>'
+      + '<div class="pvw"><canvas id="prPrev"></canvas><div class="small" id="prPages" style="margin-top:8px"></div></div>'
+      + '<div class="row" style="margin-top:14px"><button class="btn primary" id="prPrint">طباعة</button><button class="btn gold" id="prPdf">حفظ PDF</button><button class="btn" id="prImg">حفظ صورة</button><button class="btn" id="prRefresh">تحديث المعاينة</button><span class="spacer"></span><button class="btn" id="prClose">إغلاق</button></div></div>';
+    document.body.appendChild(d);
+    $$('prClose').onclick = () => d.classList.remove('on');
+    $$('prSize').onchange = () => { $$('prCwBox').style.display = $$('prSize').value === 'custom' ? '' : 'none'; refresh(); };
+    ['prCw','prMar','prGap','prCop','prCut','prOrg','prSub','prCol','prAcc','prNm','prCat','prDept','prEmp'].forEach(i => $$(i).addEventListener('change', refresh));
+    $$('prRefresh').onclick = refresh;
+    $$('prPrint').onclick = () => out('print'); $$('prPdf').onclick = () => out('pdf'); $$('prImg').onclick = () => out('img');
+  }
+  function cfg(){
+    let w; const v = $$('prSize').value;
+    if (v === 'custom') w = Math.max(40, Math.min(190, +$$('prCw').value || 90)); else w = +v.split('x')[0];
+    const h = Math.round(w * 638 / 1012 * 10) / 10, m = Math.max(0, +$$('prMar').value || 0), gap = Math.max(0, +$$('prGap').value || 0);
+    const cols = Math.floor((A4[0] - 2*m + gap) / (w + gap)), rows = Math.floor((A4[1] - 2*m + gap) / (h + gap));
+    return {w, h, m, gap, cols, rows, per: Math.max(0, cols * rows), cut: $$('prCut').value === '1', cop: Math.max(1, +$$('prCop').value || 1)};
+  }
+  function setOf(){ return Object.assign({}, S.set, {org: $$('prOrg').value || S.set.org, sub: $$('prSub').value || S.set.sub, color: $$('prCol').value, accent: $$('prAcc').value}); }
+  function itemList(){
+    if (st.single) { const p = Object.assign({}, st.single, {name: $$('prNm').value, cat: $$('prCat').value, dept: $$('prDept').value, emp: $$('prEmp').value}); const n = cfg().cop; return Array.from({length: n}, () => ({p, code: st.codes[st.single.id]})); }
+    return st.list.filter(p => st.codes[p.id]).map(p => ({p, code: st.codes[p.id]}));
+  }
+  async function buildPages(scale){
+    const c = cfg(); if (c.per < 1) throw new Error('الحجم أكبر من الصفحة، قلل العرض أو الهامش');
+    const items = itemList(), set = setOf(), pages = [], k = scale || 1;
+    const base = document.createElement('canvas'); base.width = 1012; base.height = 638;
+    const pw = Math.round(A4[0] * MM * k), ph = Math.round(A4[1] * MM * k);
+    const gw = c.cols * c.w + (c.cols - 1) * c.gap, gx = (A4[0] - gw) / 2;
+    for (let i = 0; i < items.length; i += c.per) {
+      const pg = document.createElement('canvas'); pg.width = pw; pg.height = ph; const g = pg.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, pw, ph); g.imageSmoothingQuality = 'high';
+      for (let j = 0; j < c.per && i + j < items.length; j++) {
+        const it = items[i + j], col = j % c.cols, row = Math.floor(j / c.cols);
+        await drawCard(base, it.p, it.code, set);
+        const x = (gx + col * (c.w + c.gap)) * MM * k, y = (c.m + row * (c.h + c.gap)) * MM * k, w = c.w * MM * k, h = c.h * MM * k;
+        g.drawImage(base, x, y, w, h);
+        if (c.cut) { g.strokeStyle = '#9aa'; g.lineWidth = Math.max(1, .25 * MM * k / 3); g.setLineDash([6 * k, 6 * k]); g.strokeRect(x - 1, y - 1, w + 2, h + 2); g.setLineDash([]); }
+      }
+      pages.push(pg);
+    }
+    return pages;
+  }
+  async function refresh(){
+    if (st.busy) return; st.busy = true;
+    try {
+      const c = cfg(); const n = itemList().length;
+      $$('prInfo').textContent = n + ' بطاقة · الحجم ' + c.w + '×' + c.h + ' مم · ' + (c.per ? c.per + ' في الصفحة (' + c.cols + '×' + c.rows + ')' : 'الحجم لا يناسب A4');
+      if (!n) { $$('prPages').textContent = 'لا توجد بطاقات'; return; }
+      const small = await buildPages(.28); const v = $$('prPrev'); v.width = small[0].width; v.height = small[0].height; v.getContext('2d').drawImage(small[0], 0, 0);
+      $$('prPages').textContent = 'معاينة الصفحة 1 من ' + small.length + (small.length > 1 ? ' (كل الصفحات تُطبع)' : '');
+    } catch(e){ $$('prPages').textContent = e.message; } finally { st.busy = false; }
+  }
+  const b64 = u => { const s = atob(u.split(',')[1]), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
+  function makePdf(jpgs, pw, ph){
+    const enc = new TextEncoder(), parts = [], off = []; let len = 0;
+    const add = d => { const b = typeof d === 'string' ? enc.encode(d) : d; parts.push(b); len += b.length; };
+    const obj = (n, d) => { off[n] = len; add(n + ' 0 obj\n'); add(d); add('\nendobj\n'); };
+    add('%PDF-1.4\n'); const N = jpgs.length, W = 595.28, H = 841.89;
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Kids [' + jpgs.map((_, i) => (3 + i * 3) + ' 0 R').join(' ') + '] /Count ' + N + ' >>');
+    jpgs.forEach((j, i) => {
+      const pn = 3 + i * 3, cn = pn + 1, im = pn + 2;
+      obj(pn, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /XObject << /Im0 ' + im + ' 0 R >> >> /Contents ' + cn + ' 0 R >>');
+      const cs = 'q ' + W + ' 0 0 ' + H + ' 0 0 cm /Im0 Do Q'; obj(cn, '<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream');
+      off[im] = len; add(im + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + pw + ' /Height ' + ph + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + j.length + ' >>\nstream\n'); add(j); add('\nendstream\nendobj\n');
+    });
+    const total = 3 + N * 3, xo = len; add('xref\n0 ' + total + '\n0000000000 65535 f \n');
+    for (let i = 1; i < total; i++) add(String(off[i]).padStart(10, '0') + ' 00000 n \n');
+    add('trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xo + '\n%%EOF');
+    return new Blob(parts, {type: 'application/pdf'});
+  }
+  async function out(kind){
+    if (st.busy) return toast('انتظر انتهاء التجهيز'); st.busy = true; const btn = $$(kind === 'print' ? 'prPrint' : kind === 'pdf' ? 'prPdf' : 'prImg'); busy(btn, true);
+    try {
+      const pages = await buildPages(1); if (!pages.length) throw new Error('لا توجد بطاقات');
+      const nm = 'بطاقات-' + (st.single ? st.single.name : ($$('bulkDept') && $$('bulkDept').value) || 'الكل');
+      if (kind === 'pdf') { const j = pages.map(p => b64(p.toDataURL('image/jpeg', .93))); saveBlob(makePdf(j, pages[0].width, pages[0].height), nm + '.pdf'); }
+      else if (kind === 'img') {
+        if (pages.length === 1) saveBlob(await new Promise(r => pages[0].toBlob(r, 'image/png')), nm + '.png');
+        else { const z = new JSZip(); for (let i = 0; i < pages.length; i++) z.file('صفحة-' + (i + 1) + '.png', await new Promise(r => pages[i].toBlob(r, 'image/png'))); saveBlob(await z.generateAsync({type: 'blob'}), nm + '.zip'); }
+      } else {
+        $$('printArea').innerHTML = pages.map(p => '<img src="' + p.toDataURL('image/jpeg', .92) + '">').join('');
+        document.body.classList.add('printing2'); setTimeout(() => { window.print(); setTimeout(() => { document.body.classList.remove('printing2'); $$('printArea').innerHTML = ''; }, 800); }, 300);
+      }
+    } catch(e){ toast(e.message, true); } finally { st.busy = false; busy(btn, false); }
+  }
+  function fill(){ const s = S.set || {}; $$('prOrg').value = s.org || ''; $$('prSub').value = s.sub || ''; $$('prCol').value = /^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '#0F3B3A'; $$('prAcc').value = /^#[0-9a-f]{6}$/i.test(s.accent || '') ? s.accent : '#C9A227'; }
+  window.openPrinter = async function(opts){
+    ui(); opts = opts || {}; fill(); st.single = null; st.list = []; st.codes = {};
+    document.querySelectorAll('#mPrint .pone').forEach(e => e.style.display = opts.person ? '' : 'none'); $$('prCopBox').style.display = opts.person ? '' : 'none';
+    try {
+      if (opts.person) {
+        const p = opts.person; st.single = p; const cd = opts.code || (await api('cardCodes', {ids: [p.id]})).codes[p.id]; st.codes[p.id] = cd;
+        $$('prNm').value = p.name || ''; $$('prCat').value = p.cat || ''; $$('prDept').value = p.dept || ''; $$('prEmp').value = p.emp || '';
+      } else {
+        const list = filt(S.people, $$('bulkCat').value, $$('bulkDept').value).sort((a, b) => (a.dept || '').localeCompare(b.dept || '', 'ar') || a.name.localeCompare(b.name, 'ar'));
+        if (!list.length) return toast('لا يوجد أشخاص في هذا الاختيار', true);
+        st.list = list; for (let i = 0; i < list.length; i += 400) Object.assign(st.codes, (await api('cardCodes', {ids: list.slice(i, i + 400).map(p => p.id)})).codes);
+      }
+    } catch(e){ return toast(e.message, true); }
+    $$('mPrint').classList.add('on'); refresh();
+  };
+  function hook(){
+    const pb = $$('printBtn'); if (pb && !pb.dataset.pr) { pb.dataset.pr = 1; const nb = pb.cloneNode(true); nb.id = 'printBtn'; nb.dataset.pr = 1; nb.lastChild.textContent = 'طباعة متقدمة'; pb.parentNode.replaceChild(nb, pb); nb.addEventListener('click', e => { e.stopImmediatePropagation(); openPrinter(); }); }
+    const cp = $$('cardPrint'); if (cp && !cp.dataset.pr) { cp.dataset.pr = 1; const nb = cp.cloneNode(true); nb.id = 'cardPrint'; nb.dataset.pr = 1; cp.parentNode.replaceChild(nb, cp); nb.addEventListener('click', () => { $$('mCard').classList.remove('on'); openPrinter({person: cardP, code: cardCode}); }); }
+  }
+  hook(); setInterval(hook, 1500);
+})();
