@@ -1267,3 +1267,17 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
   }
   new MutationObserver(add).observe(document.documentElement,{childList:true,subtree:true});add();
 })();
+
+/* premium polish: count-up numbers */
+(function(){
+  function run(el){
+    if(el.dataset.cu)return;var t=parseInt(String(el.textContent).replace(/[^\d]/g,''),10);
+    if(isNaN(t)||t<=0||t>100000||!/^\s*\d+\s*$/.test(el.textContent))return;
+    el.dataset.cu='1';var s=performance.now(),d=Math.min(900,300+t*8);
+    (function f(n){var p=Math.min(1,(n-s)/d),e=1-Math.pow(1-p,3);el.textContent=Math.round(t*e);
+      if(p<1)requestAnimationFrame(f);else setTimeout(function(){delete el.dataset.cu},400)})(s);
+  }
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var q;new MutationObserver(function(m){clearTimeout(q);q=setTimeout(function(){
+    document.querySelectorAll('.stat b').forEach(run)},40)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
