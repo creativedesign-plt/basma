@@ -1497,7 +1497,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
     var ev = r.event, hd = ev.start && ev.end ? (hrs(r.perDay) + ' ساعة/يوم') : 'لم تُحدَّد ساعات البداية والنهاية';
     var rows = r.list.map(function(p, i){
       var pct = r.days ? Math.min(100, Math.round(p.days * 100 / r.days)) : 0;
-      return '<tr><td>' + esc(p.name) + '</td><td class="num">' + p.days + ' / ' + r.days + '<div class="bar"><i style="width:' + pct + '%"></i></div></td><td class="num">' + hrs(p.mins) + ' / ' + hrs(r.total) + (p.outMins >= 6 ? '<div class="small muted">+ ' + hrs(p.outMins) + ' ساعة خارج النافذة (لا تُحسب)</div>' : '') + '</td><td class="num ' + (p.late ? 'late' : '') + '">' + (p.late ? p.late + ' (' + p.lateMins + ' د)' : '0') + '</td><td class="num">' + (p.noOut || 0) + '</td><td><button type="button" class="btn sm" data-i="' + i + '">شهادة حضور</button></td></tr>';
+      return '<tr><td>' + esc(p.name) + '</td><td class="num">' + p.days + ' / ' + r.days + '<div class="bar"><i style="width:' + pct + '%"></i></div></td><td class="num">' + hrs(p.mins) + ' / ' + hrs(r.total) + (p.outMins >= 6 ? '<div class="small muted">خارج النافذة: <span class="num">' + hrs(p.outMins) + '</span> ساعة (لا تُحسب)</div>' : '') + '</td><td class="num ' + (p.late ? 'late' : '') + '">' + (p.late ? p.late + ' (' + p.lateMins + ' د)' : '0') + '</td><td class="num">' + (p.noOut || 0) + '</td><td><button type="button" class="btn sm" data-i="' + i + '">شهادة حضور</button></td></tr>';
     }).join('');
     w.querySelector('.box').innerHTML = '<header><div><h3>' + esc(ev.name) + '</h3><small>' + esc(ev.date) + (ev.endDate > ev.date ? ' إلى ' + esc(ev.endDate) : '') + ' · ' + esc(hd) + (ev.ex ? ' · ما عدا: ' + esc(ev.ex) : '') + '</small></div><button type="button" class="btn sm" id="evrepX">إغلاق</button></header>' +
       '<div class="kp"><div><b>' + r.days + '</b><small>أيام الدورة الفعلية</small></div><div><b>' + hrs(r.total) + '</b><small>ساعات الدورة</small></div><div><b>' + r.list.length + '</b><small>مسجّلون</small></div></div>' +
@@ -1511,11 +1511,11 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
     var fam = '"' + (window.BASMA_CARD_FONT || 'Cairo') + '", Cairo, Tahoma, sans-serif';
     try { await document.fonts.load('700 60px ' + fam); await document.fonts.load('400 30px ' + fam); } catch (x) {}
     var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d'); g.direction = 'rtl'; g.textAlign = 'center';
-    var gold = '#c9a227', teal = '#0f5f58', ink = '#12303a';
-    g.fillStyle = '#fffdf8'; g.fillRect(0, 0, W, H);
+    var gold = '#C79436', teal = '#1F4A56', ink = '#1E3340';
+    g.fillStyle = '#FBFCFB'; g.fillRect(0, 0, W, H);
     g.strokeStyle = teal; g.lineWidth = 14; g.strokeRect(50, 50, W - 100, H - 100);
     g.strokeStyle = gold; g.lineWidth = 4; g.strokeRect(78, 78, W - 156, H - 156);
-    g.fillStyle = 'rgba(15,95,88,.05)'; g.beginPath(); g.arc(W / 2, H / 2 + 40, 420, 0, 7); g.fill();
+    g.fillStyle = 'rgba(31,74,86,.05)'; g.beginPath(); g.arc(W / 2, H / 2 + 40, 420, 0, 7); g.fill();
     var logo = window.BASMA_ORGLOGO || window.BASMA_LOGO;
     if (logo) { try { var im = new Image(); im.src = logo; await im.decode(); var s = Math.min(190 / im.height, 380 / im.width); g.drawImage(im, W / 2 - im.width * s / 2, 120, im.width * s, im.height * s); } catch (x) {} }
     g.fillStyle = teal; g.font = '700 44px ' + fam; g.fillText(set.org || '', W / 2, 370);
