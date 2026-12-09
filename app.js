@@ -10,7 +10,7 @@ const qa = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RANK = {owner:5, manager:4, supervisor:3, gate:2, viewer:1, member:0};
 const ls = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k,v); } catch(e){} } };
-const ss = { get(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k,v); } catch(e){} } };
+const ss = ls; /* الجلسة تبقى بعد التحديث */
 const SRV_RX = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]{20,140}\/exec$/;
 const S = { srv:'', tok:'', user:null, set:{}, people:[], att:[], events:[], today:'', cats:[], roles:{}, view:'', skew:0, byId:{}, recent:[], sound: ls.get('basma_sound') !== '0', last:{} };
 const PAGES = [
