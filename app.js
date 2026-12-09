@@ -1212,7 +1212,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
   };
   function hook(){
     const pb = $$('printBtn'); if (pb && !pb.dataset.pr) { pb.dataset.pr = 1; const nb = pb.cloneNode(true); nb.id = 'printBtn'; nb.dataset.pr = 1; nb.lastChild.textContent = 'طباعة متقدمة'; pb.parentNode.replaceChild(nb, pb); nb.addEventListener('click', e => { e.stopImmediatePropagation(); openPrinter(); }); }
-    const cp = $$('cardPrint'); if (cp && !cp.dataset.pr) { cp.dataset.pr = 1; const nb = cp.cloneNode(true); nb.id = 'cardPrint'; nb.dataset.pr = 1; cp.parentNode.replaceChild(nb, cp); nb.addEventListener('click', () => { $$('mCard').classList.remove('on'); openPrinter({person: cardP, code: cardCode}); }); }
+    const cp = $$('cardPrint'); if (cp && !cp.dataset.pr) { cp.dataset.pr = 1; const nb = cp.cloneNode(true); nb.id = 'cardPrint'; nb.dataset.pr = 1; cp.parentNode.replaceChild(nb, cp); nb.addEventListener('click', e => { e.stopImmediatePropagation(); $$('mCard').classList.remove('on'); openPrinter({person: cardP, code: cardCode}); }); }
   }
   hook(); setInterval(hook, 1500);
 })();
