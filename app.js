@@ -336,7 +336,7 @@ async function startApp(){
 }
 async function boot(date){
   const r = await api('bootstrap', {date: date || undefined});
-  S.set = r.settings || {}; S.people = r.people || []; S.att = r.att || []; S.events = r.events || []; S.today = r.today; S.cats = r.cats || []; S.roles = r.roles || {};
+  S.set = r.settings || {}; S.people = r.people || []; S.att = r.att || []; S.events = r.events || []; S.today = r.today; S.cats = ['مدرب','مدربة','متدرب','متدربة','إداري','منسق','منظم','مسيّر','مشرف']; S.roles = r.roles || {};
   S.skew = r.serverTime - Date.now(); index(); brand(); fillCats(); fillEvents(); renderAll();
 }
 function index(){ S.byId = {}; S.people.forEach(p => S.byId[p.id] = p); }
@@ -427,18 +427,42 @@ function enterScan(){
   setTimeout(() => { if (!matchMedia('(pointer:coarse)').matches) $('manualCode').focus(); }, 50);
 }
 async function startCam(){
-  if (!('BarcodeDetector' in window)) { $('camMsg').textContent = 'متصفح هذا الجهاز لا يدعم قراءة الكاميرا. استخدم Chrome على أندرويد أو الكمبيوتر، أو قارئ باركود، أو اكتب الرقم.'; return; }
+  if (stream) return;
+  const msg = $('camMsg'); msg.textContent = 'جارٍ طلب إذن الكاميرا…';
   try {
-    det = det || new BarcodeDetector({formats: ['qr_code','code_128','code_39','ean_13']});
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw {name: 'NoMedia'};
+    if ('BarcodeDetector' in window && !det) {
+      let fm = ['qr_code','code_128','code_39','ean_13'];
+      try { const sup = await BarcodeDetector.getSupportedFormats(); const f = fm.filter(x => sup.indexOf(x) >= 0); if (f.length) fm = f; } catch(_){}
+      try { det = new BarcodeDetector({formats: fm}); } catch(_){ try { det = new BarcodeDetector(); } catch(__){} }
+    }
     const id = $('camSel').value;
-    stream = await navigator.mediaDevices.getUserMedia({video: id ? {deviceId: {exact: id}} : {facingMode: 'environment', width: {ideal: 1280}}, audio: false});
-    const v = $('video'); v.srcObject = stream; await v.play();
+    const tries = (id ? [{video: {deviceId: {exact: id}}}] : []).concat([{video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}}}, {video: {facingMode: 'environment'}}, {video: true}]);
+    let err = null;
+    for (const c of tries) {
+      try { c.audio = false; stream = await navigator.mediaDevices.getUserMedia(c); break; }
+      catch(e){ err = e; if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) break; }
+    }
+    if (!stream) throw err || {name: 'Unknown'};
+    const v = $('video'); v.setAttribute('playsinline', ''); v.muted = true; v.srcObject = stream;
+    try { await v.play(); } catch(_){ await new Promise(r => setTimeout(r, 300)); await v.play(); }
+    msg.textContent = '';
     v.hidden = false; $('camIdle').hidden = true; $('brk').hidden = false; $('sweep').hidden = false; $('camStop').hidden = false;
-    const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
-    if (cams.length > 1) { $('camSel').hidden = false; $('camSel').innerHTML = cams.map((c,i) => `<option value="${esc(c.deviceId)}">${esc(c.label || 'كاميرا ' + (i+1))}</option>`).join(''); }
-    const loop = async () => { if (!stream) return; try { const r = await det.detect(v); if (r[0]) onCode(r[0].rawValue); } catch(e){} scanLoop = setTimeout(loop, 220); };
+    try {
+      const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+      if (cams.length > 1) { $('camSel').hidden = false; $('camSel').innerHTML = cams.map((c,i) => `<option value="${esc(c.deviceId)}">${esc(c.label || 'كاميرا ' + (i+1))}</option>`).join(''); }
+    } catch(_){}
+    if (!det) { msg.textContent = 'الكاميرا تعمل لكن القراءة التلقائية غير مدعومة هنا. اكتب الرقم أو استخدم قارئ باركود.'; return; }
+    const loop = async () => { if (!stream) return; try { if (v.readyState >= 2) { const r = await det.detect(v); if (r[0]) onCode(r[0].rawValue); } } catch(e){} scanLoop = setTimeout(loop, 200); };
     loop();
-  } catch(e){ $('camMsg').textContent = 'تعذّر تشغيل الكاميرا: اسمح للمتصفح باستخدامها، أو افتح المنصة من رابطها المباشر (لا من داخل موقع آخر).'; }
+  } catch(e){
+    if (stream) { try { stream.getTracks().forEach(t => t.stop()); } catch(_){} stream = null; }
+    const n = (e && e.name) || '';
+    msg.textContent = n === 'NotAllowedError' || n === 'SecurityError' ? 'الإذن مرفوض: اضغط أيقونة القفل بجانب العنوان ← الأذونات ← الكاميرا ← السماح، ثم أعد التحميل واضغط تشغيل الكاميرا.'
+      : n === 'NotReadableError' || n === 'AbortError' ? 'الكاميرا مشغولة بتطبيق آخر. أغلق التطبيقات التي تستخدمها ثم اضغط تشغيل الكاميرا مرة أخرى.'
+      : n === 'NotFoundError' || n === 'OverconstrainedError' ? 'لم يتم العثور على كاميرا في هذا الجهاز.'
+      : 'تعذّر تشغيل الكاميرا (' + (n || 'خطأ') + '). افتح المنصة من رابطها المباشر في Chrome ثم اسمح بالكاميرا.';
+  }
 }
 function stopCam(){ clearTimeout(scanLoop); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; const v = $('video'); if (v) { v.hidden = true; $('camIdle').hidden = false; $('brk').hidden = true; $('sweep').hidden = true; $('camStop').hidden = true; } }
 function onCode(code, manual){
@@ -1013,3 +1037,25 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
 })();
 
 ;setInterval(function(){var go=document.getElementById('gateOrg');var n=(window.BASMA_CONFIG&&BASMA_CONFIG.org)||'مركز سما القدرات للتدريب';if(go&&go.textContent!==n)go.textContent=n;},700);
+
+;(function(){
+  var ROLES=['مدرب','مدربة','متدرب','متدربة','إداري','منسق','منظم','مسيّر','مشرف'];
+  function mk(){
+    if(document.getElementById('bulkAddBox')) return;
+    var fn=document.getElementById('formNew'); if(!fn) return;
+    var host=fn.closest('.card')||fn.parentNode.parentNode;
+    var d=document.createElement('div'); d.id='bulkAddBox'; d.className='card'; d.style.cssText='margin-top:14px;padding:14px';
+    d.innerHTML='<h3 style="margin:0 0 8px">إضافة أسماء دفعة واحدة</h3><p class="muted" style="margin:0 0 8px">اكتب أو الصق الأسماء، اسم في كل سطر (يمكن إضافة القسم بعد فاصلة: الاسم، القسم)</p><label class="f">الصفة<select class="in" id="baCat">'+ROLES.map(function(r){return '<option>'+r+'</option>'}).join('')+'</select></label><textarea class="in" id="baText" rows="6" style="width:100%;margin-top:8px" placeholder="محمد أحمد&#10;سارة علي"></textarea><button type="button" class="btn pri" id="baGo" style="margin-top:8px">إضافة الأسماء</button>';
+    host.parentNode.insertBefore(d,host.nextSibling);
+    document.getElementById('baGo').onclick=async function(){
+      var cat=document.getElementById('baCat').value;
+      var list=document.getElementById('baText').value.split(/\n+/).map(function(l){var p=l.split(/[،,\t]/);return {name:(p[0]||'').replace(/\s+/g,' ').trim(),dept:(p[1]||'').trim(),cat:cat}}).filter(function(x){return x.name});
+      if(!list.length) return toast('اكتب اسمًا واحدًا على الأقل',true);
+      var b=this; busy(b,true);
+      try{ var a=0,u=0; for(var i=0;i<list.length;i+=300){ var r=await api('personsImport',{list:list.slice(i,i+300)}); a+=r.added; u+=r.updated; }
+        document.getElementById('baText').value=''; toast('أُضيف '+a+(u?('، حُدّث '+u):'')); await boot(); renderPeople();
+      }catch(e){ toast(e.message,true); } finally{ busy(b,false); }
+    };
+  }
+  setInterval(mk,1000);
+})();
