@@ -709,7 +709,8 @@ function resetEv(){ evEdit = ''; $('eventForm').reset(); $('evTitle').textConten
 async function saveEvent(e){
   e.preventDefault();
   const d = {id: evEdit || undefined, name: $('evName').value.trim(), place: $('evPlace').value.trim(), date: $('evDate').value, start: $('evStart').value, end: $('evEnd').value, desc: exPack($('evDesc').value.trim(), ($('evColor').dataset.set || $('evColor').value !== '#2f7a76') ? $('evColor').value : '', ($('evColor2').value !== '#c9a227') ? $('evColor2').value : '', $('evSp').value, $('evEndDate').value, $('evEx').value), cap: +$('evCap').value || 0, open: $('evOpen').checked ? 1 : 0, cert: $('evCert').checked ? 1 : 0};
-  try { const r = await api('eventSave', d); const i = S.events.findIndex(x => x.id === r.event.id); i >= 0 ? S.events[i] = r.event : S.events.push(r.event); try { await evUploadMedia(r.event.id); } catch(m){ toast('حُفظت الفعالية لكن تعذّر رفع الشعار: ' + m.message, true); } fillEvents(); resetEv(); renderEvents(); toast('حُفظت الفعالية'); } catch(x){ toast(x.message, true); }
+  try { const r = await api('eventSave', d); const i = S.events.findIndex(x => x.id === r.event.id); i >= 0 ? S.events[i] = r.event : S.events.push(r.event); try { const nl = $('evNames').value.split(/\n+/).map(l => { const p = l.split(/[،,\t]/); return {name: (p[0] || '').replace(/\s+/g, ' ').trim(), dept: (p[1] || '').trim(), cat: $('evNamesCat').value, ev: r.event.id}; }).filter((x, i, a) => x.name && a.findIndex(y => y.name === x.name) === i); if (nl.length) { let a = 0, u = 0; for (let i = 0; i < nl.length; i += 300) { const q = await api('personsImport', {list: nl.slice(i, i + 300)}); a += q.added; u += q.updated; } toast('رُبط ' + (a + u) + ' اسم بالفعالية (جديد ' + a + ')'); await boot(); } } catch(m){ toast('حُفظت الفعالية لكن تعذّر حفظ الأسماء: ' + m.message, true); }
+  try { await evUploadMedia(r.event.id); } catch(m){ toast('حُفظت الفعالية لكن تعذّر رفع الشعار: ' + m.message, true); } fillEvents(); resetEv(); renderEvents(); toast('حُفظت الفعالية'); } catch(x){ toast(x.message, true); }
 }
 function copy(t){ (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('نُسخ الرابط')).catch(() => { prompt('انسخ الرابط', t); }); }
 async function qrPoster(url, title, sub){
@@ -1062,11 +1063,11 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
     var fn=document.getElementById('formNew'); if(!fn) return;
     var host=fn.closest('.card')||fn.parentNode.parentNode;
     var d=document.createElement('div'); d.id='bulkAddBox'; d.className='card'; d.style.cssText='margin-top:14px;padding:14px';
-    d.innerHTML='<h3 style="margin:0 0 8px">إضافة أسماء دفعة واحدة</h3><p class="muted" style="margin:0 0 8px">اكتب أو الصق الأسماء، اسم في كل سطر (يمكن إضافة القسم بعد فاصلة: الاسم، القسم)</p><label class="f">الصفة<select class="in" id="baCat">'+ROLES.map(function(r){return '<option>'+r+'</option>'}).join('')+'</select></label><textarea class="in" id="baText" rows="6" style="width:100%;margin-top:8px" placeholder="محمد أحمد&#10;سارة علي"></textarea><button type="button" class="btn pri" id="baGo" style="margin-top:8px">إضافة الأسماء</button>';
+    d.innerHTML='<h3 style="margin:0 0 8px">إضافة أسماء دفعة واحدة</h3><p class="muted" style="margin:0 0 8px">اكتب أو الصق الأسماء، اسم في كل سطر (يمكن إضافة القسم بعد فاصلة: الاسم، القسم)</p><label class="f">الصفة<select class="in" id="baCat">'+ROLES.map(function(r){return '<option>'+r+'</option>'}).join('')+'</select></label><label class="f">ربط بفعالية (اختياري)<select class="in" id="baEv"><option value="">بدون ربط</option></select></label><textarea class="in" id="baText" rows="6" style="width:100%;margin-top:8px" placeholder="محمد أحمد&#10;سارة علي"></textarea><button type="button" class="btn pri" id="baGo" style="margin-top:8px">إضافة الأسماء</button>';
     host.parentNode.insertBefore(d,host.nextSibling);
     document.getElementById('baGo').onclick=async function(){
-      var cat=document.getElementById('baCat').value;
-      var list=document.getElementById('baText').value.split(/\n+/).map(function(l){var p=l.split(/[،,\t]/);return {name:(p[0]||'').replace(/\s+/g,' ').trim(),dept:(p[1]||'').trim(),cat:cat}}).filter(function(x){return x.name});
+      var cat=document.getElementById('baCat').value, evId=document.getElementById('baEv').value;
+      var list=document.getElementById('baText').value.split(/\n+/).map(function(l){var p=l.split(/[،,\t]/);return {name:(p[0]||'').replace(/\s+/g,' ').trim(),dept:(p[1]||'').trim(),cat:cat,ev:evId}}).filter(function(x,i,a){return x.name&&a.findIndex(function(y){return y.name===x.name})===i});
       if(!list.length) return toast('اكتب اسمًا واحدًا على الأقل',true);
       var b=this; busy(b,true);
       try{ var a=0,u=0; for(var i=0;i<list.length;i+=300){ var r=await api('personsImport',{list:list.slice(i,i+300)}); a+=r.added; u+=r.updated; }
@@ -1074,7 +1075,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
       }catch(e){ toast(e.message,true); } finally{ busy(b,false); }
     };
   }
-  setInterval(mk,1000);
+  setInterval(function(){ mk(); var s=document.getElementById('baEv'); if(s&&typeof S!=='undefined'&&S.events){ var sig=S.events.map(function(e){return e.id}).join(); if(s.dataset.sig!==sig){ s.dataset.sig=sig; s.innerHTML='<option value="">بدون ربط</option>'+S.events.map(function(e){return '<option value="'+e.id+'">'+String(e.name).replace(/</g,'')+'</option>'}).join(''); } } },1000);
 })();
 
 ;document.addEventListener('input', function(e){ if (e.target && e.target.id === 'evColor') e.target.dataset.set = '1'; });
