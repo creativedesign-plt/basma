@@ -2185,3 +2185,24 @@ document.addEventListener('change',function(e){var s=e.target;if(!s||!s.dataset|
   window.basmaOpenOwnerPanel=openCms;
 })();
 
+/* Basma: authenticated toolbar arrangement. Leave the public/login toolbar alone. */
+(() => {
+  const app=document.getElementById('app'), bar=document.getElementById('cdbar');
+  const header=app?.querySelector(':scope > header.top'), row=header?.querySelector('.top-in');
+  const tools=row?.querySelector('.top-tools'), brand=row?.querySelector('.brand');
+  const who=document.getElementById('whoBtn'), theme=document.getElementById('themeBtn');
+  const group=bar?.querySelector('.cb-l'), menu=document.getElementById('userMenu');
+  if(!tools||!brand||!who||!theme||!group||!menu)return;
+  const origin=document.createComment('Public utility slot');group.after(origin);
+  const dock=document.createElement('div');dock.className='basma-exact-utilities';
+  tools.append(dock);
+  const word=document.createElement('span');word.className='basma-account-caption';word.textContent='الحساب';who.append(word);
+  who.setAttribute('aria-label','خيارات الحساب');who.setAttribute('aria-controls','userMenu');
+  const syncMenu=()=>who.setAttribute('aria-expanded',String(!menu.hidden));
+  new MutationObserver(syncMenu).observe(menu,{attributes:true,attributeFilter:['hidden']});syncMenu();
+  function sync(){
+    if(!app.hidden){ if(group.parentElement===dock)return;row.classList.add('basma-exact-row');brand.after(who);dock.append(theme,group); }
+    else if(group.parentElement===dock){ row.classList.remove('basma-exact-row');origin.before(group);tools.insertBefore(theme,dock);tools.insertBefore(who,dock); }
+  }
+  new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:['hidden']});sync();
+})();
