@@ -980,7 +980,7 @@ function afterScan(r){
 const STAFF_RX = /مدرب|مدربة|مدير|مديرة|وكيل|وكيلة|منسق|منسقة|منظم|مشرف|مشرفة|إداري|اداري|معلم|معلمة|مسيّر|ميسر|ميسّر|موظف|عضو هيئة|محاضر/;
 function scanHello(p, res, rec, st){
   const ev = (S.events || []).find(e => e.id === (rec && rec.event)) || null, X = ev ? exOf(ev) : {}, par = X.par ? S.events.find(e => e.id === X.par) : null, PX = par ? exOf(par) : {};
-  const C1 = X.c || PX.c || '#2f7a76', C2 = X.c2 || PX.c2 || '#c9a227';
+  const C1 = X.c || PX.c || '#5b3f9e', C2 = X.c2 || PX.c2 || '#c9a227';
   const tm = rec ? (res === 'out' ? rec.out : rec.in) : '', staff = STAFF_RX.test(String(p.cat || ''));
   const mins = t => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
   let mode = 'ok';
@@ -997,8 +997,8 @@ function scanHello(p, res, rec, st){
       half: [['مرحبا مليون… ليش تأخرت علينا؟ 😅','فاتك نص الدرس يا '],['يا هلا… وين كنت؟ ⌛','تأخرت علينا مرة يا ']],
       out: [['في أمان الله 👋','سعدنا بحضورك يا '],['مع السلامة 🌙','نشوفك بكرة يا ']] };
   const [h1, h2] = pick(T[mode]);
-  const chip = mode === 'out' ? ['🚪 انصراف', '#5b6b8c'] : mode === 'half' ? ['⌛ متأخر (بعد نصف الوقت)', '#d0566b'] : mode === 'late' ? ['⏰ متأخر', '#d98a1e'] : ['✅ حاضر', '#2d9d78'];
-  const em = mode === 'out' ? '👋' : mode === 'half' ? '😅' : mode === 'late' ? '⏰' : staff ? '🌟' : pick(['🎉','🌟','✨','🤩']);
+  const chip = mode === 'out' ? ['انصراف', '#8a86a3'] : mode === 'half' ? ['متأخر — بعد نصف الوقت', '#c9707f'] : mode === 'late' ? ['متأخر', '#d4a04c'] : ['حاضر', '#5fae8e'];
+  const em = mode === 'out' ? '👋' : mode === 'half' ? '⏳' : mode === 'late' ? '⏰' : staff ? '🌿' : pick(['🌟','✨','🌿','☺️']);
   let w = document.getElementById('shPop'); if (w) w.remove();
   w = document.createElement('div'); w.id = 'shPop'; w.style.setProperty('--a', C1); w.style.setProperty('--b', C2);
   const bits = Array.from({length: 18}, (_, i) => `<i style="--i:${i};--x:${Math.round(Math.random() * 100)};--d:${(Math.random() * 1.2).toFixed(2)}s;--s:${(6 + Math.random() * 10).toFixed(0)}px"></i>`).join('');
@@ -1234,7 +1234,7 @@ function renderEvents(){
   Object.values(kids).forEach(a => a.sort((x,y) => x.name.localeCompare(y.name,'ar')));
   const card = (e, sub) => { const X = exOf(e), ks = kids[e.id] || []; return `<div class="item${sub ? ' sub-ev' : ''}" data-id="${esc(e.id)}"><span class="ev-date"><b>${esc(String(e.date).slice(8,10))}</b><small>${esc(String(e.date).slice(5,7))}/${esc(String(e.date).slice(0,4))}</small></span>
     <div class="meta"><b>${X.c ? '<i style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;background:' + X.c + '"></i>' : ''}${esc(e.name)}${sub ? ' <span class="tag s-v">فرعي</span>' : ''}${!sub && ks.length ? ' <span class="tag s-p">برنامج رئيسي · ' + ks.length + ' فرعية</span>' : ''}</b><small>${esc([[e.place, X.hall].filter(Boolean).join(' · '), X.fac && ('🧑‍🏫 ' + X.fac), X.sp && ('برعاية ' + X.sp), rangeTxt(e), (() => { const H = evHoursOf(e); return H && H.total ? '⏱️ ' + hrsTxt(H.total) + ' تدريبية' : ''; })(), 'المسجلون ' + (reg[e.id] || 0) + (+e.cap ? '/' + e.cap : ''), +e.open ? 'التسجيل مفتوح' : 'التسجيل مغلق'].filter(Boolean).join(' · '))}</small></div>
-    <div class="acts"><span class="trio"><button type="button" class="trio-b t1" data-a="claim" title="رابط استلام البطاقات"><i>🎟️</i><small>البطاقات</small></button><button type="button" class="trio-b t2" data-a="qr" title="رابط وQR الاشتراك"><i>📝</i><small>الاشتراك</small></button><button type="button" class="trio-b t3" data-a="cer" title="رابط الحفل الختامي"><i>🎓</i><small>الحفل الختامي</small></button><button type="button" class="trio-b t5" data-a="stats" title="الإحصائيات والمنحنيات والتصدير"><i>📊</i><small>الإحصائيات</small></button><button type="button" class="trio-b t4" data-a="roster" title="الأعضاء والإحصاءات والتعديل"><i>👥</i><small>الأعضاء</small></button></span><button class="icon-btn" data-a="scan" title="تسجيل الحضور"><svg><use href="#i-finger"/></svg></button><button class="icon-btn" data-a="log" title="السجل"><svg><use href="#i-chart"/></svg></button><button class="icon-btn" data-a="rep" title="تقرير الدورة والشهادات"><svg><use href="#i-card"/></svg></button><button class="icon-btn" data-a="edit" title="تعديل"><svg><use href="#i-edit"/></svg></button>${can(4) ? '<button class="icon-btn danger" data-a="del" title="حذف"><svg><use href="#i-del"/></svg></button>' : ''}</div></div>`; };
+    <div class="acts"><span class="trio"><button type="button" class="trio-b t1" data-a="claim" title="رابط استلام البطاقات"><i>🎟️</i><small>البطاقات</small></button><button type="button" class="trio-b t2" data-a="qr" title="رابط وQR الاشتراك"><i>📝</i><small>الاشتراك</small></button><button type="button" class="trio-b t3" data-a="cer" title="رابط الحفل الختامي"><i>🎓</i><small>الحفل الختامي</small></button><button type="button" class="trio-b t5" data-a="stats" title="الإحصائيات والمنحنيات والتصدير"><i>📊</i><small>الإحصائيات</small></button><button type="button" class="trio-b t6" data-a="fb" title="ردود الحفل الختامي والمخططات"><i>💬</i><small>ردود الحفل</small></button><button type="button" class="trio-b t4" data-a="roster" title="الأعضاء والإحصاءات والتعديل"><i>👥</i><small>الأعضاء</small></button></span><button class="icon-btn" data-a="scan" title="تسجيل الحضور"><svg><use href="#i-finger"/></svg></button><button class="icon-btn" data-a="log" title="السجل"><svg><use href="#i-chart"/></svg></button><button class="icon-btn" data-a="rep" title="تقرير الدورة والشهادات"><svg><use href="#i-card"/></svg></button><button class="icon-btn" data-a="edit" title="تعديل"><svg><use href="#i-edit"/></svg></button>${can(4) ? '<button class="icon-btn danger" data-a="del" title="حذف"><svg><use href="#i-del"/></svg></button>' : ''}</div></div>`; };
   const mains = evs.filter(e => !exOf(e).par);
   let html = '';
   mains.forEach(e => { html += card(e, false); (kids[e.id] || []).forEach(k => { html += card(k, true); }); });
@@ -1313,6 +1313,7 @@ function evAct(id, a){
   const e = S.events.find(x => x.id === id); if (!e) return;
   if (a === 'roster') return evRoster(e);
   if (a === 'stats') return courseStats(e);
+  if (a === 'fb') return window.basmaFeedback(e);
   if (a === 'claim') { const par = exOf(e).par, main = par ? (S.events.find(x => x.id === par) || e) : e; return claimTools(main, par ? e : null); }
   if (a === 'cer') return cerTools(e);
   if (a === 'qr' && !exOf(e).par && S.events.some(x => exOf(x).par === e.id)) return joinTools(e);
@@ -1659,6 +1660,80 @@ function linkBox(title, sub, url, ev, mode){
 }
 function joinTools(e){ const url = linkFor('join', e.id); return linkBox('📝 الاشتراك — ' + e.name, 'يمسح الطالب الرمز، يختار دورته من دورات البرنامج، ويسجّل ويستلم تذكرته فورًا', url, e, 'register'); }
 function cerTools(e){ const par = exOf(e).par, main = par ? (S.events.find(x => x.id === par) || e) : e, url = linkFor('cer', main.id, par ? e.id : ''); return linkBox('🎓 الحفل الختامي — ' + e.name, 'صفحة الحفل: لوحة الخريجين، واستلام البطاقة، والدخول للشهادة', url, e, 'ceremony'); }
+
+/* ===== الحفل الختامي: ترحيب متحرك + استمارة الرأي (تعديل خلال 10 دقائق) ===== */
+const FB_SRC = ['صديق أو قريب','يوتيوب','سناب شات','تويتر / إكس','انستقرام','تيك توك','واتساب','المدرسة / الجهة','إعلان'];
+const FB_BEN = ['استفدت كثيرًا','استفدت','إلى حدٍّ ما','لم أستفد'];
+function fbIntro(prog, course){
+  const d = document.createElement('div'); d.id = 'fbIntro';
+  d.innerHTML = `<div class="fi-bg" aria-hidden="true">${Array.from({length: 22}, (_, i) => `<i style="--i:${i};--x:${Math.round(Math.random() * 100)};--d:${(Math.random() * 2).toFixed(2)}s"></i>`).join('')}</div><div class="fi-in"><div class="fi-em">🌿</div><h1 class="fi-h">يا هلا ومرحبا</h1><h2 class="fi-h2">نورتونا ✨</h2><p class="fi-p">حيّاكم الله في الحفل الختامي<br><b>${esc(course || prog || '')}</b></p><button class="fi-go">ابدأ 👇</button></div>`;
+  document.body.appendChild(d);
+  const go = () => { d.classList.add('bye'); setTimeout(() => d.remove(), 600); };
+  d.querySelector('.fi-go').onclick = go; setTimeout(go, 4200);
+}
+function fbForm(host, ev, prog, course){
+  if (!host) return; const key = 'basma_fb_' + ev; let saved = null; try { saved = JSON.parse(localStorage.getItem(key) || 'null'); } catch(_){}
+  const draw = (data, mode) => {
+    data = data || {};
+    if (mode === 'done') {
+      const left = Math.max(0, (saved && saved.until || 0) - Date.now());
+      host.innerHTML = `<div class="fb-done"><div class="fb-ok">💜</div><h3>شكرًا لك يا ${esc(String(data.name || '').split(' ')[0])}! وصل رأيك</h3>${left > 0 ? `<p>تقدر تعدّل ردّك خلال <b class="num" id="fbLeft"></b> — بعدها يُعتمد تلقائيًا ✅</p><button class="btn" id="fbEdit">✏️ تعديل ردّي</button>` : '<p>تم اعتماد ردّك ✅</p>'}</div>`;
+      if (left > 0) { const tick = () => { const l = Math.max(0, saved.until - Date.now()), el = $('fbLeft'); if (!el) return; if (l <= 0) return draw(data, 'done'); el.textContent = Math.floor(l / 60000) + ':' + String(Math.floor(l / 1000) % 60).padStart(2, '0'); setTimeout(tick, 1000); }; tick(); $('fbEdit').onclick = () => draw(data, 'edit'); }
+      return;
+    }
+    host.innerHTML = `<form class="fb-form" id="fbF" autocomplete="off"><div class="fb-t">💬 شاركنا رأيك</div><p class="fb-s">رأيك يهمّنا ويساعدنا نطوّر برامجنا</p>
+      <div class="fb-row"><label>👤 الاسم<input class="in" name="name" required maxlength="80" value="${esc(data.name || '')}" placeholder="اسمك الكريم"></label><label class="fb-age">🎂 العمر<input class="in num" name="age" type="number" min="5" max="99" value="${esc(data.age || '')}" placeholder="مثال: 17"></label></div>
+      <div class="fb-q">📣 من أين تعرّفت علينا؟</div><div class="fb-chips" data-g="src">${FB_SRC.concat(['أخرى']).map(x => `<button type="button" class="fb-chip${(data.src || '') === x || (x === 'أخرى' && data.src && !FB_SRC.includes(data.src)) ? ' on' : ''}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+      <input class="in fb-other" name="srcOther" maxlength="60" placeholder="اكتب المصدر" ${data.src && !FB_SRC.includes(data.src) ? `value="${esc(data.src)}"` : 'hidden'}>
+      <div class="fb-q">⭐ تقييمك للدورة</div><div class="fb-stars" data-g="rate">${[1,2,3,4,5].map(n => `<button type="button" data-v="${n}" class="${n <= (+data.rate || 0) ? 'on' : ''}">★</button>`).join('')}</div>
+      <div class="fb-q">🎯 هل استفدت من الدورة؟</div><div class="fb-chips" data-g="benefit">${FB_BEN.map(x => `<button type="button" class="fb-chip${data.benefit === x ? ' on' : ''}" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+      <label class="fb-l">💡 أكثر شيء أعجبك<textarea class="in" name="likes" rows="2" maxlength="600">${esc(data.likes || '')}</textarea></label>
+      <label class="fb-l">🛠️ اقتراحاتك لنا<textarea class="in" name="suggest" rows="2" maxlength="600">${esc(data.suggest || '')}</textarea></label>
+      <button class="btn gold fb-send">${mode === 'edit' ? '💾 حفظ التعديل' : '🚀 إرسال رأيي'}</button></form>`;
+    const f = $('fbF');
+    f.querySelectorAll('[data-g]').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+      if (g.dataset.g === 'rate') { const n = +b.dataset.v; g.dataset.val = n; g.querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.v <= n)); return; }
+      g.querySelectorAll('.fb-chip').forEach(x => x.classList.toggle('on', x === b)); g.dataset.val = b.dataset.v; if (g.dataset.g === 'src') { const o = f.querySelector('.fb-other'); o.hidden = b.dataset.v !== 'أخرى'; if (!o.hidden) o.focus(); } }));
+    f.querySelector('[data-g="rate"]').dataset.val = data.rate || ''; f.querySelector('[data-g="benefit"]').dataset.val = data.benefit || '';
+    f.querySelector('[data-g="src"]').dataset.val = data.src ? (FB_SRC.includes(data.src) ? data.src : 'أخرى') : '';
+    f.onsubmit = async e => { e.preventDefault(); const fd = new FormData(f), srcV = f.querySelector('[data-g="src"]').dataset.val;
+      const d = {ev, name: fd.get('name').trim(), age: fd.get('age'), src: srcV === 'أخرى' ? (fd.get('srcOther') || 'أخرى').trim() : srcV, rate: f.querySelector('[data-g="rate"]').dataset.val, benefit: f.querySelector('[data-g="benefit"]').dataset.val, likes: fd.get('likes'), suggest: fd.get('suggest')};
+      if (mode === 'edit' && saved) { d.id = saved.id; d.k = saved.k; }
+      const btn = f.querySelector('.fb-send'); btn.disabled = true; btn.textContent = '⏳ جارٍ الإرسال…';
+      try { const r = await api('pubFeedback', d, {noTok: true}); saved = {id: r.id, k: r.k, until: r.until, data: d}; try { localStorage.setItem(key, JSON.stringify(saved)); } catch(_){} draw(d, 'done'); host.scrollIntoView({behavior: 'smooth', block: 'center'}); }
+      catch(x) { toast(x.message, true); btn.disabled = false; btn.textContent = mode === 'edit' ? '💾 حفظ التعديل' : '🚀 إرسال رأيي'; } };
+  };
+  if (saved && saved.id) draw(saved.data, 'done'); else draw({}, 'new');
+}
+/* ===== 💬 ردود الحفل الختامي (لوحة الإدارة) ===== */
+window.basmaFeedback = async function(e){
+  const X = exOf(e), kids = S.events.filter(k => exOf(k).par === e.id), ids = [e.id].concat(kids.map(k => k.id)), par = X.par ? S.events.find(x => x.id === X.par) : null;
+  const C1 = X.c || (par && exOf(par).c) || '#5b3f9e', C2 = X.c2 || (par && exOf(par).c2) || '#e7b44c';
+  let m = document.getElementById('fbAdm'); if (m) m.remove(); m = document.createElement('div'); m.id = 'fbAdm'; m.className = 'fb-adm'; m.innerHTML = '<div class="cs-card"><div class="cs-load">⏳ جارٍ تحميل الردود…</div></div>'; document.body.appendChild(m);
+  m.addEventListener('click', ev => { if (ev.target === m || ev.target.closest('[data-x]')) m.remove(); });
+  let list = []; try { list = (await api('feedbackList', {ids})).list || []; } catch(x) { m.querySelector('.cs-card').innerHTML = '<div class="cs-load">' + esc(x.message) + '</div><button class="btn" data-x>إغلاق</button>'; return; }
+  const render = () => {
+    const n = list.length, rated = list.filter(x => x.rate), avg = rated.length ? (rated.reduce((s, x) => s + x.rate, 0) / rated.length) : 0;
+    const cnt = (k, keys) => { const o = {}; (keys || []).forEach(x => o[x] = 0); list.forEach(x => { const v = x[k] || 'غير محدد'; o[v] = (o[v] || 0) + 1; }); return Object.entries(o).filter(([, v]) => v || keys).sort((a, b) => b[1] - a[1]); };
+    const bars = (rows, cols) => `<div class="cs-bars">${rows.map(([t, v], i) => `<div class="cs-br"><span>${esc(t)}</span><div class="cs-bt"><i style="width:${n ? v * 100 / n : 0}%;background:${cols[i % cols.length]}"></i></div><b class="num">${v}</b></div>`).join('')}</div>`;
+    const ben = cnt('benefit', FB_BEN), src = cnt('src'), stars = [5,4,3,2,1].map(s => [s + ' ★', list.filter(x => x.rate === s).length]);
+    const ages = [['أقل من 15', x => x < 15], ['15–18', x => x >= 15 && x <= 18], ['19–25', x => x >= 19 && x <= 25], ['26–40', x => x >= 26 && x <= 40], ['أكبر من 40', x => x > 40]].map(([t, f]) => [t, list.filter(x => +x.age && f(+x.age)).length]);
+    const benPct = n ? Math.round(list.filter(x => x.benefit === FB_BEN[0] || x.benefit === FB_BEN[1]).length * 100 / n) : 0;
+    const head = `<div class="cs-hero" style="--a:${C1};--b:${C2}"><div><small>💬 ردود الحفل الختامي</small><h3>${esc(e.name)}</h3><p>آراء الحضور وتقييماتهم</p></div><button class="icon-btn cs-x" data-x title="إغلاق">✕</button></div>`;
+    const kp = `<div class="cs-kp"><div><b class="num">${n}</b><small>💬 رد</small></div><div><b class="num">${avg.toFixed(1)}</b><small>⭐ متوسط التقييم</small></div><div><b class="num">${benPct}%</b><small>🎯 استفادوا</small></div><div><b class="num">${src[0] ? esc(src[0][0]) : '—'}</b><small>📣 أكثر مصدر</small></div></div>`;
+    const ch = `<div class="cs-grid"><div class="cs-box"><h4>⭐ التقييم</h4>${bars(stars, ['#f2b705'])}</div><div class="cs-box"><h4>🎯 الاستفادة</h4>${bars(ben, ['#2d9d78', C1, C2, '#d0566b'])}</div><div class="cs-box"><h4>📣 من أين تعرّفوا علينا</h4>${bars(src.slice(0, 8), [C1, C2, '#2d9d78', '#3a86ff', '#d0566b'])}</div><div class="cs-box"><h4>🎂 الأعمار</h4>${bars(ages, [C2, C1])}</div></div>`;
+    const tbl = `<div class="cs-tools"><button class="btn" data-ex="xlsx">📗 تصدير إكسل</button></div><div class="cs-tw"><table class="cs-t"><thead><tr><th>الاسم</th><th>العمر</th><th>المصدر</th><th>التقييم</th><th>الاستفادة</th><th>أعجبه</th><th>اقتراحات</th><th></th></tr></thead><tbody>${list.length ? list.map((x, i) => `<tr><td><b>${esc(x.name)}</b></td><td class="num">${esc(x.age)}</td><td>${esc(x.src)}</td><td class="fb-st">${'★'.repeat(x.rate)}<span>${'★'.repeat(5 - x.rate)}</span></td><td>${esc(x.benefit)}</td><td class="fb-tx">${esc(x.likes)}</td><td class="fb-tx">${esc(x.suggest)}</td><td class="fb-ac">${can(3) ? `<button class="icon-btn" data-ed="${i}" title="تعديل">✏️</button><button class="icon-btn" data-del="${i}" title="حذف">🗑️</button>` : ''}</td></tr>`).join('') : '<tr><td colspan="8" class="cs-empty">لا توجد ردود بعد — شارك رابط 🎓 الحفل الختامي مع الحضور</td></tr>'}</tbody></table></div>`;
+    m.querySelector('.cs-card').innerHTML = head + kp + ch + tbl;
+  };
+  render();
+  m.addEventListener('click', async ev => {
+    const ex = ev.target.closest('[data-ex]'); if (ex) { const rows = [['الاسم', 'العمر', 'المصدر', 'التقييم', 'الاستفادة', 'أكثر ما أعجبه', 'اقتراحات', 'الوقت']].concat(list.map(x => [x.name, x.age, x.src, x.rate, x.benefit, x.likes, x.suggest, new Date(x.ts).toLocaleString('ar-SA-u-ca-gregory')])); try { await xlsx(rows, 'ردود-الحفل-' + e.name, 'ردود الحفل الختامي — ' + e.name); } catch(x) { toast(x.message, true); } return; }
+    const del = ev.target.closest('[data-del]'); if (del) { const x = list[+del.dataset.del]; if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = '❓'; del.title = 'اضغط مرة ثانية لتأكيد الحذف'; toast('اضغط 🗑️ مرة ثانية لتأكيد حذف رد ' + x.name); return; } try { await api('feedbackSave', {id: x.id, del: 1}); list.splice(+del.dataset.del, 1); render(); toast('تم حذف الرد'); } catch(y) { toast(y.message, true); } return; }
+    const ed = ev.target.closest('[data-ed]'); if (ed) { const i = +ed.dataset.ed, x = list[i], tr = ed.closest('tr');
+      tr.innerHTML = `<td><input class="in" data-k="name" value="${esc(x.name)}"></td><td><input class="in num" data-k="age" style="width:60px" value="${esc(x.age)}"></td><td><input class="in" data-k="src" value="${esc(x.src)}"></td><td><select class="in" data-k="rate">${[0,1,2,3,4,5].map(n => `<option ${n === x.rate ? 'selected' : ''}>${n}</option>`).join('')}</select></td><td><select class="in" data-k="benefit">${[''].concat(FB_BEN).map(b => `<option ${b === x.benefit ? 'selected' : ''}>${b}</option>`).join('')}</select></td><td><textarea class="in" data-k="likes">${esc(x.likes)}</textarea></td><td><textarea class="in" data-k="suggest">${esc(x.suggest)}</textarea></td><td><button class="btn sm" data-sv="${i}">💾</button></td>`; return; }
+    const sv = ev.target.closest('[data-sv]'); if (sv) { const i = +sv.dataset.sv, tr = sv.closest('tr'), d = {id: list[i].id}; tr.querySelectorAll('[data-k]').forEach(el => d[el.dataset.k] = el.value); try { await api('feedbackSave', d); Object.assign(list[i], d, {rate: +d.rate}); render(); toast('تم حفظ التعديل'); } catch(y) { toast(y.message, true); } }
+  });
+};
 async function cerScreen(){
   const id = cerRoute(); if (!id) return;
   ['portal','gate','app'].forEach(k => { if ($(k)) $(k).hidden = true; }); const w = $('welcome'); if (w) w.remove();
@@ -1674,8 +1749,10 @@ async function cerScreen(){
     const claim = claimURL(id) + (course ? '&course=' + encodeURIComponent(course.id) : ''), portal = (() => { const u = new URL(orgLink()); u.hash = 'member'; return u.toString(); })();
     mount(`<div class="cer-badge">🎓</div><div class="cer-eyebrow">✨ الحفل الختامي ✨</div><h1>${esc(r.program.name)}</h1>${course ? `<h2>${esc(course.name)}</h2>` : ''}
       <p class="cer-lead">مبارك لكل من أتمّ الرحلة 🌟 شكرًا لحضوركم والتزامكم</p>
+      <div id="fbHost"></div>
       <div class="cer-acts"><a class="btn gold" href="${esc(claim)}">🎟️ استلم بطاقتك</a><a class="btn glass" href="${esc(portal)}">📜 شهادتي وحضوري</a></div>
       ${people.length ? `<div class="cer-count">🏅 ${people.length} ${people.length > 10 ? 'متخرجًا' : 'متخرجين'}</div><input class="in cer-q" id="cerQ" placeholder="🔎 ابحث عن اسمك"><div class="cer-wall" id="cerWall">${people.map(m => `<span class="cer-name">🎓 ${esc(m.name)}</span>`).join('')}</div>` : ''}`);
+    try { fbIntro(r.program.name, course && course.name); fbForm($('fbHost'), course ? course.id : id, r.program, course); } catch(_){}
     const q = $('cerQ'); if (q) q.oninput = () => { const v = q.value.trim(); qa('#cerWall .cer-name').forEach(n => n.hidden = v && !n.textContent.includes(v)); };
   } catch(e){ mount('<div class="cer-badge">🎓</div><h1>الحفل الختامي</h1><p role="alert">' + esc(e.message) + '</p>'); }
 }

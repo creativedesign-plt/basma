@@ -1108,9 +1108,9 @@ body.kiosk .k-welcome:not(.grand) .kw-hi{background:linear-gradient(100deg,var(-
 #cStats{position:fixed;inset:0;z-index:300;background:rgba(30,20,50,.5);backdrop-filter:blur(4px);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}
 .cs-card{background:var(--bg,#fff);width:min(980px,100%);border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(30,20,60,.3);padding-bottom:18px}
 .cs-load{padding:40px;text-align:center;font-weight:700}
-.cs-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:22px 24px;color:#fff;background:radial-gradient(circle at 15% 0,var(--b) 0,transparent 45%),linear-gradient(135deg,var(--a),#1e1533)}
+.cs-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:22px 24px;color:#4a4060;background:linear-gradient(135deg,color-mix(in srgb,var(--a) 12%,#fff),#fff 75%);border-bottom:1px solid color-mix(in srgb,var(--a) 15%,#fff)}.cs-hero h3{color:var(--a)}
 .cs-hero h3{margin:4px 0;font-size:24px}.cs-hero p{margin:0;opacity:.9;font-size:13px}.cs-hero small{opacity:.85}
-.cs-x{color:#fff;background:rgba(255,255,255,.15);border:0;border-radius:50%;width:36px;height:36px;font-size:16px;cursor:pointer}
+.cs-x{color:#5d5473;background:#f3f0f8;border:0;border-radius:50%;width:36px;height:36px;font-size:16px;cursor:pointer}
 .cs-tools{display:flex;flex-wrap:wrap;gap:8px;padding:14px 20px 0}
 .cs-kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;padding:14px 20px}
 .cs-kp>div{background:#F6F3FB;border-radius:14px;padding:12px;text-align:center}.cs-kp b{display:block;font-size:24px;color:#3b2a6e}.cs-kp small{color:#6b6380}
@@ -1118,34 +1118,59 @@ body.kiosk .k-welcome:not(.grand) .kw-hi{background:linear-gradient(100deg,var(-
 .cs-box{border:1px solid #ece6f5;border-radius:16px;padding:14px;text-align:center;min-width:0}.cs-box h4{margin:0 0 8px;font-size:14px}
 .cs-wide{grid-column:span 2}.cs-full{grid-column:1/-1}@media(max-width:620px){.cs-wide{grid-column:auto}}
 .cs-donut{width:130px;height:130px}.cs-line{width:100%;height:auto}
-.cs-bars{display:flex;flex-direction:column;gap:8px;text-align:right}.cs-br{display:grid;grid-template-columns:120px 1fr 30px;gap:8px;align-items:center;font-size:12px}
+.cs-bars{display:flex;flex-direction:column;gap:8px;text-align:right}.cs-br{display:grid;grid-template-columns:minmax(70px,auto) minmax(60px,1fr) 24px;gap:8px;align-items:center;font-size:12px}
 .cs-bt{height:12px;border-radius:8px;background:#f0ecf6;overflow:hidden}.cs-bt i{display:block;height:100%;border-radius:8px}
 .cs-tw{padding:14px 20px 0;overflow-x:auto}.cs-q{margin-bottom:8px;max-width:320px}
 .cs-t{width:100%;border-collapse:collapse;font-size:13px}.cs-t th{background:#F3EEFA;padding:8px;text-align:right}.cs-t td{padding:7px 8px;border-bottom:1px solid #f0ecf6}
 .cs-pb{display:inline-block;width:70px;height:8px;border-radius:6px;background:#f0ecf6;overflow:hidden;vertical-align:middle;margin-inline-end:6px}.cs-pb i{display:block;height:100%}
 .cs-empty{padding:24px;color:#888}
-/* ترحيب البصمة */
-#shPop{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(20,12,40,.35);backdrop-filter:blur(3px);animation:shIn .25s ease}
+/* ترحيب البصمة — هادئ بهوية الدورة */
+#shPop{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(40,30,70,.18);backdrop-filter:blur(2px);animation:shIn .3s ease}
 #shPop.bye{animation:shOut .45s ease forwards}
-.sh-card{position:relative;overflow:hidden;width:min(440px,92vw);padding:30px 24px 22px;border-radius:28px;text-align:center;color:#fff;background:radial-gradient(circle at 20% 0,var(--b) 0,transparent 55%),radial-gradient(circle at 100% 100%,color-mix(in srgb,var(--b) 50%,transparent) 0,transparent 45%),linear-gradient(150deg,var(--a),#1b1230);box-shadow:0 30px 80px rgba(20,10,50,.45);animation:shPopIn .6s cubic-bezier(.2,1.4,.4,1)}
-.sh-em{font-size:64px;line-height:1;animation:shBounce 1.1s ease-in-out infinite;filter:drop-shadow(0 8px 16px rgba(0,0,0,.3))}
-.sh-h1{font-size:26px;font-weight:800;margin-top:10px;animation:shUp .5s .15s both}
-.sh-h2{font-size:17px;opacity:.95;margin-top:4px;animation:shUp .5s .3s both}.sh-h2 b{color:var(--b);filter:brightness(1.3)}
-.sh-name{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px auto 0;padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.12);width:fit-content;max-width:100%;animation:shUp .5s .45s both}
-.sh-name b{display:block;font-size:16px}.sh-name small{opacity:.8;font-size:12px}
-.sh-meta{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;animation:shUp .5s .6s both}
-.sh-chip,.sh-time{padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px}.sh-time{background:rgba(255,255,255,.16)}
-.sh-ev{margin-top:12px;font-size:12px;opacity:.75}
-.sh-rings{position:absolute;inset:0;pointer-events:none}.sh-rings span{position:absolute;left:50%;top:70px;width:120px;height:120px;margin:-60px;border:2px solid var(--b);border-radius:50%;opacity:0;animation:shRing 2.4s ease-out infinite}
-.sh-rings span:nth-child(2){animation-delay:.8s}.sh-rings span:nth-child(3){animation-delay:1.6s}
-.sh-bits i{position:absolute;top:-20px;left:calc(var(--x)*1%);width:var(--s);height:var(--s);border-radius:3px;background:var(--b);opacity:.9;animation:shFall 2.6s var(--d) linear infinite}
-.sh-bits i:nth-child(3n){background:#fff;border-radius:50%}.sh-bits i:nth-child(3n+1){background:var(--a);filter:brightness(1.6)}
-.sh-card.half .sh-em{animation:shShake .8s ease-in-out infinite}
-@keyframes shIn{from{opacity:0}}@keyframes shOut{to{opacity:0;transform:scale(.96)}}
-@keyframes shPopIn{from{transform:scale(.6) translateY(30px);opacity:0}}
-@keyframes shUp{from{transform:translateY(14px);opacity:0}}
-@keyframes shBounce{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(4deg)}}
-@keyframes shShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
-@keyframes shRing{0%{transform:scale(.4);opacity:.8}100%{transform:scale(3.2);opacity:0}}
-@keyframes shFall{to{transform:translateY(560px) rotate(540deg)}}
+.sh-card{position:relative;overflow:hidden;width:min(400px,90vw);padding:26px 22px 20px;border-radius:24px;text-align:center;color:#2f2645;background:linear-gradient(180deg,color-mix(in srgb,var(--a) 9%,#fff) 0,#fff 70%);border:1px solid color-mix(in srgb,var(--a) 18%,#fff);box-shadow:0 18px 50px rgba(60,40,110,.18);animation:shPopIn .5s cubic-bezier(.2,1.1,.4,1)}
+.sh-card::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,var(--a),color-mix(in srgb,var(--a) 45%,#fff))}
+.sh-em{font-size:44px;line-height:1;display:inline-grid;place-items:center;width:78px;height:78px;border-radius:50%;background:color-mix(in srgb,var(--a) 10%,#fff);animation:shFloat 2.6s ease-in-out infinite}
+.sh-h1{font-size:23px;font-weight:800;margin-top:12px;color:var(--a);animation:shUp .5s .1s both}
+.sh-h2{font-size:16px;color:#5d5473;margin-top:4px;animation:shUp .5s .2s both}.sh-h2 b{color:#2f2645}
+.sh-name{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px auto 0;padding:8px 14px;border-radius:16px;background:#faf8fd;border:1px solid #efeaf6;width:fit-content;max-width:100%;animation:shUp .5s .3s both}
+.sh-name b{display:block;font-size:15px}.sh-name small{color:#7a7190;font-size:12px}
+.sh-meta{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;animation:shUp .5s .4s both}
+.sh-chip,.sh-time{padding:5px 13px;border-radius:999px;font-weight:700;font-size:13px}.sh-chip{color:#fff}.sh-time{background:#f3f0f8;color:#4a4060}
+.sh-ev{margin-top:10px;font-size:12px;color:#8a82a0}
+.sh-rings{position:absolute;inset:0;pointer-events:none}.sh-rings span{position:absolute;left:50%;top:65px;width:90px;height:90px;margin:-45px;border:1.5px solid color-mix(in srgb,var(--a) 35%,#fff);border-radius:50%;opacity:0;animation:shRing 3.2s ease-out infinite}
+.sh-rings span:nth-child(2){animation-delay:1.05s}.sh-rings span:nth-child(3){animation-delay:2.1s}
+.sh-bits i{position:absolute;bottom:-14px;left:calc(var(--x)*1%);width:9px;height:9px;border-radius:50%;background:color-mix(in srgb,var(--a) 22%,#fff);animation:shRise 6s var(--d) ease-in infinite}
+.sh-bits i:nth-child(n+9){display:none}.sh-bits i:nth-child(3n){width:6px;height:6px;background:color-mix(in srgb,var(--b) 35%,#fff)}
+.sh-card.half .sh-em{animation:shTilt 1.6s ease-in-out infinite}
+@keyframes shIn{from{opacity:0}}@keyframes shOut{to{opacity:0;transform:translateY(6px)}}
+@keyframes shPopIn{from{transform:translateY(16px) scale(.96);opacity:0}}
+@keyframes shUp{from{transform:translateY(8px);opacity:0}}
+@keyframes shFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes shTilt{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg)}}
+@keyframes shRing{0%{transform:scale(.7);opacity:.7}100%{transform:scale(2.4);opacity:0}}
+@keyframes shRise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-420px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.sh-card,.sh-em,.sh-bits i,.sh-rings span{animation:none!important}}
+/* الحفل الختامي — الترحيب والاستمارة */
+.trio-b.t6{background:#EAF7F3}
+#fbIntro{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;text-align:center;color:#3d2c6e;background:radial-gradient(circle at 15% 15%,#efe7fb 0,transparent 45%),radial-gradient(circle at 85% 85%,#f6efe3 0,transparent 45%),#fbf9fe;overflow:hidden;transition:opacity .7s,transform .7s}
+#fbIntro.bye{opacity:0;transform:translateY(-10px)}
+.fi-bg i{position:absolute;bottom:-20px;left:calc(var(--x)*1%);width:10px;height:10px;border-radius:50%;background:#e4d8f6;animation:fiUp 9s var(--d) ease-in infinite}
+.fi-bg i:nth-child(n+13){display:none}.fi-bg i:nth-child(3n){width:6px;height:6px;background:#eedcb6}
+.fi-em{font-size:40px;display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;background:#fff;box-shadow:0 8px 24px rgba(91,63,158,.12);animation:fiFloat 3s ease-in-out infinite}
+.fi-h{font-size:clamp(32px,9vw,52px);margin:16px 0 0;font-weight:800;color:#5b3f9e;animation:fiIn .9s .2s both}
+.fi-h2{font-size:clamp(22px,6vw,32px);margin:2px 0 0;font-weight:700;color:#b08a3e;animation:fiIn .9s .6s both}
+.fi-p{font-size:16px;color:#6b6082;animation:fiIn .9s 1s both}
+.fi-go{margin-top:12px;border:1px solid #d9cdef;border-radius:999px;padding:10px 26px;font:inherit;font-weight:700;font-size:15px;color:#5b3f9e;background:#fff;cursor:pointer;animation:fiIn .9s 1.3s both}
+@keyframes fiUp{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-100vh);opacity:0}}@keyframes fiFloat{50%{transform:translateY(-6px)}}@keyframes fiIn{from{opacity:0;transform:translateY(14px)}}
+.fb-form,.fb-done{margin:18px 0;padding:18px;border-radius:20px;background:#fff;color:#2b2140;text-align:right;border:1px solid #eee8f6;box-shadow:0 6px 22px rgba(60,40,110,.08)}
+.fb-t{font-size:20px;font-weight:800}.fb-s{margin:2px 0 12px;color:#6b6380;font-size:13px}
+.fb-row{display:grid;grid-template-columns:1fr 110px;gap:10px}.fb-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.fb-q{margin:14px 0 6px;font-weight:700;font-size:14px}
+.fb-chips{display:flex;flex-wrap:wrap;gap:6px}.fb-chip{border:1px solid #e1d9ef;background:#faf8fd;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.fb-chip.on{background:#efe8fa;color:#4a3386;border-color:#b9a5e0;font-weight:700}
+.fb-other{margin-top:8px}
+.fb-stars{display:flex;gap:4px;direction:ltr;justify-content:flex-end}.fb-stars button{border:0;background:none;font-size:34px;color:#ddd;cursor:pointer;transition:transform .15s}.fb-stars button.on{color:#f2b705}.fb-stars button:hover{transform:scale(1.2)}
+.fb-l{margin-top:12px}.fb-send{width:100%;margin-top:16px;font-size:16px}
+.fb-done{text-align:center}.fb-ok{font-size:44px;animation:fiFloat 3s ease-in-out infinite}
+.fb-st{color:#f2b705;white-space:nowrap}.fb-st span{color:#ddd}.fb-tx{max-width:220px;font-size:12px}.fb-ac{white-space:nowrap}
+.fb-adm{position:fixed;inset:0;z-index:300;background:rgba(30,20,50,.5);backdrop-filter:blur(4px);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}
