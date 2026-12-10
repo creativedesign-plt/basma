@@ -1471,7 +1471,7 @@ document.addEventListener('change',function(e){var s=e.target;if(!s||!s.dataset|
     lastScan=Date.now();
     var nmEl=document.getElementById('kwName');
     if(res==='out'){w.classList.remove('grand');hi.textContent=pick(FARE);if(nmEl){nmEl.textContent=nm;nmEl.hidden=false}sub.textContent='دامت أيامكم عامرة، ونراكم قريبًا';kwgShow(nm,true,sub.textContent,'<span class="w">'+hi.textContent+'</span>')}
-    else{hi.innerHTML='<span class="w">مرحبًا</span> <span class="w w2">مليونًا</span>';if(nmEl){nmEl.textContent=nm;nmEl.hidden=false}sub.textContent=(new Date().getHours()<12?'صباح الخير':'مساء الخير')+'، يومًا موفقًا بإذن الله';kwBurst(w);w.classList.add('grand');kwgShow(nm,false,sub.textContent,hi.innerHTML)}
+    else{hi.innerHTML='<span class="w">مرحبا</span> <span class="w w2">مليون</span>';if(nmEl){nmEl.textContent=nm;nmEl.hidden=false}sub.textContent=(new Date().getHours()<12?'صباح الخير':'مساء الخير')+'، يومًا موفقًا بإذن الله';kwBurst(w);w.classList.add('grand');kwgShow(nm,false,sub.textContent,hi.innerHTML)}
     w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop');
     clearTimeout(hT);hT=setTimeout(function(){w.classList.remove('pop');idleLine()},4200);
   };
