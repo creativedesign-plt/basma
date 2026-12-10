@@ -1453,12 +1453,16 @@ document.addEventListener('change',function(e){var s=e.target;if(!s||!s.dataset|
   function kwgShow(nm,out,sub,hiHTML){
     var g=document.getElementById('kwGate');
     if(!g){g=document.createElement('div');g.id='kwGate';document.body.appendChild(g)}
-    g.innerHTML='<div class="kwg-card"><div class="kw-burst"></div><div class="kwg-hi">'+hiHTML+'</div><div class="kwg-name"></div><div class="kwg-rule"><span>\u2726</span></div><div class="kwg-sub"></div><div class="kwg-org"></div></div>';
+    g.innerHTML='<div class="kwg-halo"></div><div class="kwg-card"><div class="kw-burst"></div><div class="kwg-hi">'+hiHTML+'</div><div class="kwg-name"></div><div class="kwg-rule"><span>\u2726</span></div><div class="kwg-sub"></div><div class="kwg-org"></div></div><div class="kwg-confetti"></div><div class="kwg-emoburst"></div>';
     g.querySelector('.kwg-name').textContent=nm;
     g.querySelector('.kwg-sub').textContent=sub;
     g.querySelector('.kwg-org').textContent=orgName();
     var r=g.querySelector('.kw-burst');
     for(var i=0;i<18;i++){var sp=document.createElement('i');var a=Math.random()*Math.PI*2,d=90+Math.random()*130;sp.style.setProperty('--dx',(Math.cos(a)*d).toFixed(0)+'px');sp.style.setProperty('--dy',(Math.sin(a)*d).toFixed(0)+'px');sp.style.setProperty('--dl',(Math.random()*0.25).toFixed(2)+'s');r.appendChild(sp)}
+    var cf=g.querySelector('.kwg-confetti'),cols=['c1','c2','c3'];
+    for(var ci=0;ci<46;ci++){var cp=document.createElement('i');cp.className='kwg-conf '+cols[ci%3];cp.style.left=(Math.random()*100).toFixed(1)+'%';cp.style.setProperty('--dl',(Math.random()*1.1).toFixed(2)+'s');cp.style.setProperty('--dr',(2.1+Math.random()*1.4).toFixed(2)+'s');cp.style.setProperty('--sz',(7+Math.random()*8).toFixed(0)+'px');cp.style.setProperty('--sw',(Math.random()*160-80).toFixed(0)+'px');cp.style.setProperty('--rot',(360+Math.random()*540).toFixed(0)+'deg');if(Math.random()<.4)cp.style.setProperty('--br','50%');cf.appendChild(cp)}
+    var eb=g.querySelector('.kwg-emoburst'),EM=['🎉','✨','🎊','⭐','💛'];
+    for(var ei=0;ei<10;ei++){var em=document.createElement('i');em.className='kwg-emo';em.textContent=EM[ei%5];var a2=Math.random()*Math.PI*2,d2=170+Math.random()*240;em.style.setProperty('--dx',(Math.cos(a2)*d2).toFixed(0)+'px');em.style.setProperty('--dy',(Math.sin(a2)*d2).toFixed(0)+'px');em.style.setProperty('--dl',(Math.random()*0.3).toFixed(2)+'s');em.style.setProperty('--rot',(Math.random()*320-160).toFixed(0)+'deg');em.style.setProperty('--fs',(18+Math.random()*14).toFixed(0)+'px');eb.appendChild(em)}
     g.classList.remove('on');void g.offsetWidth;g.classList.add('on');
     clearTimeout(g._t);g._t=setTimeout(function(){g.classList.remove('on')},4200);
   }
