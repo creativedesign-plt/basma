@@ -965,8 +965,8 @@ body.kiosk #cdbar{display:none!important}
 #kwGate .kwg-conf.c3{background:linear-gradient(180deg,#FFFFFF,#DCE9E7)}
 @keyframes kwgConf{0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:0}8%{opacity:1}100%{transform:translate3d(var(--sw,40px),110vh,0) rotate(var(--rot,540deg));opacity:.9}}
 #kwGate .kwg-emoburst{position:absolute;left:50%;top:46%;z-index:3;pointer-events:none}
-#kwGate .kwg-emo{position:absolute;font-style:normal;font-size:var(--fs,24px);opacity:0;filter:drop-shadow(0 3px 6px rgba(8,26,30,.3));animation:kwgEmo 1.6s var(--dl,0s) cubic-bezier(.2,.9,.3,1) forwards}
-@keyframes kwgEmo{0%{transform:translate(0,0) scale(.3) rotate(0deg);opacity:0}12%{opacity:1}68%{opacity:1}100%{transform:translate(var(--dx,120px),var(--dy,-140px)) scale(1.2) rotate(var(--rot,160deg));opacity:0}}
+#kwGate .kwg-emo{position:absolute;font-style:normal;font-size:var(--fs,24px);opacity:0;filter:drop-shadow(0 3px 6px rgba(8,26,30,.3));animation:kwgEmo 2.3s var(--dl,0s) cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes kwgEmo{0%{transform:translate(0,0) scale(.3) rotate(0deg);opacity:0}10%{opacity:1}78%{opacity:1}100%{transform:translate(var(--dx,120px),var(--dy,-140px)) scale(1.2) rotate(var(--rot,160deg));opacity:0}}
 :root[data-theme="dark"] #kwGate .kwg-card::after{background:linear-gradient(105deg,transparent,rgba(255,255,255,.28),transparent)}
 /* === Idle kiosk liveliness (v56) === */
 body.kiosk::before{content:'';position:fixed;left:-10%;bottom:6%;width:46vw;height:46vw;border-radius:50%;background:radial-gradient(circle,rgba(62,142,138,.2),transparent 70%);animation:kwIdleDrift 11s ease-in-out infinite;pointer-events:none;z-index:0}
