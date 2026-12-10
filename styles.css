@@ -908,3 +908,5 @@ body.kiosk .k-welcome{display:block;position:relative;text-align:center;padding:
 @media(prefers-reduced-motion:reduce){.k-welcome *{animation:none!important}}
 body.kiosk .stage-cam .cam{border-radius:28px;box-shadow:0 0 0 3px rgba(199,148,54,.5),0 18px 55px rgba(31,74,86,.3)}
 body.kiosk .stage-side .clock{text-shadow:0 4px 24px rgba(31,74,86,.18)}
+body.kiosk #cdbar{display:none!important}
+:root[data-theme="dark"] .k-welcome .kw-hi{background:linear-gradient(100deg,#BFE3DE,#7FBFB9 38%,#D9B25F 62%,#BFE3DE);background-size:220% 100%;-webkit-background-clip:text;background-clip:text}
