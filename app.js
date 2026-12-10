@@ -66,7 +66,7 @@ function setNet(on){ const p = $('netPill'); if (!p) return; p.classList.toggle(
 /* ---------------- الخادم ---------------- */
 function srvFromUrl(){ const o = new URLSearchParams(location.search).get('o'); return o && /^AKfycb[\w-]{20,130}$/.test(o) ? 'https://script.google.com/macros/s/' + o + '/exec' : ''; }
 function orgLink(){ const m = S.srv.match(/\/s\/([\w-]+)\/exec/); return location.origin + location.pathname + (m ? '?o=' + m[1] : ''); }
-async function syncClock(){ try { const r = await fetch(S.srv, {cache:'no-store', credentials:'omit'}); const j = await r.json(); if (j.t) S.skew = j.t - Date.now(); } catch(e){} }
+async function syncClock(){ try { const r = await fetch(S.srv + (S.srv.indexOf('?') >= 0 ? '&' : '?') + 'ping=1', {cache:'no-store', credentials:'omit'}); const j = await r.json(); if (j && typeof j.t === 'number') S.skew = j.t - Date.now(); } catch(e){} }
 let _jsqrP = null;
 function loadJsQR(){ if (window.jsQR) return Promise.resolve(); if (!_jsqrP) _jsqrP = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'vendor/jsqr.min.js'; sc.onload = () => res(); sc.onerror = () => rej(new Error('jsqr')); document.head.appendChild(sc); }); return _jsqrP; }
 async function api(a, d, opt){
@@ -690,14 +690,14 @@ async function startApp(){
   $('gate').hidden = true; $('portal').hidden = true; $('app').hidden = false;
   $('whoName').textContent = S.user.n; $('whoRole').textContent = S.user.rl; $('whoAv').textContent = (S.user.n || '؟').trim()[0];
   buildNav(); applyNeeds();
-  { const _bc = ls.get('bootCache'); if (_bc) { try { const _j = JSON.parse(_bc); if (_j && _j.r && _j.r.settings) applyBoot(_j.r); } catch(e){} } }
+  { const _bc = ls.get('bootCache'); if (_bc) { try { const _j = JSON.parse(_bc); if (_j && _j.r && _j.r.settings) applyBoot(_j.r, _j.at); } catch(e){} } }
   try { await boot(); } catch(e){ toast(e.message, true); }
   const h = location.hash.replace('#',''); go(PAGES.some(p => p.k === h) ? h : (rank() === 2 ? 'scan' : 'home'));
   flushQueue();
 }
-function applyBoot(r){
+function applyBoot(r, at){
   S.set = r.settings || {}; if (!S.set.logo && window.BASMA_ORGLOGO) S.set.logo = window.BASMA_ORGLOGO; S.people = r.people || []; { const _h = new Set((S.set && S.set.hiddenIds) || []); S.hiddenSet = _h; S.hidden = S.people.filter(x => _h.has(x.id)); S.people = S.people.filter(x => !_h.has(x.id)); } S.att = r.att || []; S.events = r.events || []; S.today = r.today; S.cats = ['مدرب','مدربة','متدرب','متدربة','إداري','منسق','منظم','مسيّر','مشرف']; S.roles = r.roles || {};
-  S.skew = r.serverTime - Date.now(); index(); brand(); fillCats(); fillEvents(); renderAll();
+  if (typeof r.serverTime === 'number') S.skew = r.serverTime - (at || Date.now()); index(); brand(); fillCats(); fillEvents(); renderAll();
 }
 async function boot(date){
   const r = await api('bootstrap', {date: date || undefined});
