@@ -96,7 +96,7 @@ function cmpQR(g, code, x, y, s){
   drawQR(g, code, x + pad, y + pad, s, shade(CP_DEEP, -.25));
   return t;
 }
-function cmpRole(g, p){ const c = String(p.cat || ''); if (c === 'متدرب' || !c) return 'مشارك'; return c; }
+function cmpRole(p){ const c = String((p && p.cat) || ''); if (c === 'متدرب' || !c) return 'مشارك'; return c; }
 
 async function drawCard(cv, p, code, set){
   if (cv.height > cv.width) return drawCardP(cv, p, code, set);
