@@ -411,8 +411,9 @@ function pickEvent(id){
 }
 async function register(){
   const err = $('lgErr'); err.textContent = '';
-  const d = {event: pickEv && pickEv.id, name: $('vName').value.trim(), phone: $('vPhone').value.trim(), cat: $('vCat').value, email: $('vMail').value.trim(), hp: $('vHp').value};
+  const d = {event: pickEv && pickEv.id, name: $('vName').value.trim(), phone: $('vPhone').value.trim(), cat: catPick('vCat','vCatOther'), email: $('vMail').value.trim(), hp: $('vHp').value};
   if (d.name.split(/\s+/).length < 2) { err.textContent = 'اكتب اسمك الثنائي على الأقل'; return; }
+  if (!d.cat) { err.textContent = 'اكتب صفتك في خانة «أخرى»'; return; }
   if (!/^05\d{8}$/.test(d.phone)) { err.textContent = 'رقم الجوال يبدأ بـ 05 ومكوّن من 10 أرقام'; return; }
   busy($('vGo'), true);
   try { const r = await api('pubRegister', d, {noTok:true}); showTicket(r); }
@@ -536,7 +537,7 @@ function cats(){ const u = [...new Set(S.people.map(p => p.cat).filter(Boolean))
 function depts(cat){ return [...new Set(S.people.filter(p => !cat || p.cat === cat).map(p => p.dept).filter(Boolean))].sort((a,b) => a.localeCompare(b,'ar')); }
 function fillCats(){
   qa('.catSel').forEach(s => { const v = s.value; s.innerHTML = '<option value="">كل الفئات</option>' + cats().map(c => `<option>${esc(c)}</option>`).join(''); s.value = v; });
-  $('fCat').innerHTML = S.cats.map(c => `<option>${esc(c)}</option>`).join('');
+  $('fCat').innerHTML = S.cats.map(c => `<option>${esc(c)}</option>`).join('') + '<option value="__other">أخرى…</option>';
   $('deptList').innerHTML = depts().map(d => `<option value="${esc(d)}">`).join('');
 }
 function fillDept(sel, cat, all){ const v = sel.value, ds = depts(cat); sel.innerHTML = `<option value="">${all || 'كل الصفوف والأقسام'}</option>` + ds.map(d => `<option>${esc(d)}</option>`).join(''); sel.value = ds.includes(v) ? v : ''; if (['boardDept','bulkDept','logDept'].includes(sel.id)) sel.hidden = !ds.length; }
@@ -722,7 +723,7 @@ function pickFile(accept, cb){ const i = document.createElement('input'); i.type
 function editPerson(p){
   editId = p ? p.id : ''; fPhoto = null;
   $('formTitle').textContent = p ? 'تعديل: ' + p.name : 'إضافة شخص'; $('fCancel').hidden = !p;
-  $('fName').value = p ? p.name : ''; $('fCat').value = p ? p.cat : (S.cats[0] || 'طالب'); $('fDept').value = p ? p.dept || '' : '';
+  $('fName').value = p ? p.name : ''; $('fCat').value = p ? p.cat : (S.cats[0] || 'طالب'); { const _co = $('fCatOther'); if (p && p.cat && $('fCat').value !== p.cat) { $('fCat').value = '__other'; _co.value = p.cat; _co.hidden = false; } else { _co.value = ''; _co.hidden = true; } } $('fDept').value = p ? p.dept || '' : '';
   $('fEmp').value = p ? p.emp || '' : ''; $('fNid').value = p ? p.nid || '' : ''; $('fPhone').value = p ? String(p.phone || '').replace(/^966/, '0') : '';
   $('fMail').value = p ? p.email || '' : ''; $('fPlace').value = p ? p.place || '' : ''; $('fCountry').value = p ? p.country || '' : ''; $('fNote').value = p ? p.note || '' : '';
   $('fNid').pattern = p && /•/.test(p.nid || '') ? '.*' : '[0-9]{10}';
@@ -733,7 +734,8 @@ function setPhotoPrev(src){ $('fPhotoPrev').innerHTML = src ? `<img src="${esc(s
 async function onPhoto(f){ if (!f) return; try { fPhoto = await shrinkImg(f, 260, 44000); setPhotoPrev(fPhoto); } catch(e){ toast(e.message, true); } }
 async function savePerson(e){
   e.preventDefault(); const p = editId ? S.byId[editId] : null, nid = $('fNid').value.trim();
-  const d = {id: editId || undefined, name: $('fName').value.trim(), cat: $('fCat').value, dept: $('fDept').value.trim(), emp: $('fEmp').value.trim(), phone: $('fPhone').value.trim(), email: $('fMail').value.trim(), note: $('fNote').value.trim(), place: $('fPlace').value.trim(), country: $('fCountry').value.trim()};
+  const d = {id: editId || undefined, name: $('fName').value.trim(), cat: catPick('fCat','fCatOther'), dept: $('fDept').value.trim(), emp: $('fEmp').value.trim(), phone: $('fPhone').value.trim(), email: $('fMail').value.trim(), note: $('fNote').value.trim(), place: $('fPlace').value.trim(), country: $('fCountry').value.trim()};
+  if (!d.cat) { toast('اختر الصفة أو اكتبها في خانة «أخرى»', true); return; }
   if (/•/.test(nid)) d.keepNid = 1; else d.nid = nid;
   if (fPhoto !== null) d.photo = fPhoto; else if (p) d.keepPhoto = 1;
   busy($('fSave'), true);
@@ -813,10 +815,10 @@ async function importFile(f){
     impList = rows.slice(hi + 1).map(r => { const g = k => map[k] != null ? String(r[map[k]] || '').trim() : '';
       let phone = g('phone').replace(/\D/g, ''); if (/^5\d{8}$/.test(phone)) phone = '0' + phone;
       const dept = [g('grade'), g('cls')].filter(Boolean).join(' / ');
-      return {name: g('name').replace(/\s+/g, ' '), cat: S.cats.includes(g('cat')) ? g('cat') : '', dept, emp: g('emp').replace(/\.0$/, ''), nid: g('nid').replace(/\D/g, ''), phone, email: g('email'), note: g('note')}; }).filter(x => x.name.length > 2);
+      return {name: g('name').replace(/\s+/g, ' '), cat: g('cat').slice(0, 30), dept, emp: g('emp').replace(/\.0$/, ''), nid: g('nid').replace(/\D/g, ''), phone, email: g('email'), note: g('note')}; }).filter(x => x.name.length > 2);
     const found = Object.keys(map).map(k => ({name:'الاسم', cat:'الصفة', grade:'الصف', cls:'الفصل/القسم', emp:'الرقم', nid:'الهوية', phone:'الجوال', email:'البريد', note:'ملاحظات'}[k])).join('، ');
     $('impSub').textContent = impList.length + ' اسم · الأعمدة المقروءة: ' + found;
-    $('impBody').innerHTML = `<div class="row" style="margin-bottom:12px"><label class="f" style="flex:1">الصفة لمن ليس له صفة في الجدول<select class="in" id="impCat">${S.cats.map(c => `<option ${c === defCat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label></div>
+    $('impBody').innerHTML = `<div class="row" style="margin-bottom:12px"><label class="f" style="flex:1">الصفة لمن ليس له صفة في الجدول<select class="in" id="impCat" data-other="impCatOther">${S.cats.map(c => `<option ${c === defCat ? 'selected' : ''}>${esc(c)}</option>`).join('')}<option value="__other">أخرى…</option></select><input class="in" id="impCatOther" placeholder="اكتب الصفة بنفسك…" maxlength="30" hidden style="margin-top:6px"></label></div>
       <div class="row" style="margin-bottom:12px"><label class="f" style="flex:1">ربط الأسماء بفعالية (اختياري)<select class="in" id="impEv"><option value="">بدون ربط</option>${(S.events || []).slice().sort((a,b) => String(b.date||'').localeCompare(String(a.date||''))).map(e => `<option value="${esc(e.id)}">${esc(e.name)}${e.date ? ' — ' + esc(e.date) : ''}</option>`).join('')}</select></label></div>
       <div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>الصفة</th><th>الصف/القسم</th><th>الرقم</th><th>الجوال</th></tr></thead><tbody>${impList.slice(0, 8).map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.cat || '—')}</td><td>${esc(x.dept)}</td><td class="num">${esc(x.emp)}</td><td class="num">${esc(x.phone)}</td></tr>`).join('')}</tbody></table></div>
       ${impList.length > 8 ? `<p class="muted small">و${impList.length - 8} آخرين…</p>` : ''}
@@ -827,7 +829,7 @@ async function importFile(f){
   finally { $('importInput').value = ''; }
 }
 async function runImport(){
-  const cat = $('impCat').value, impEv = $('impEv') ? $('impEv').value : '', list = impList.map(x => Object.assign({}, x, {cat: x.cat || cat}, impEv ? {ev: impEv} : {})); let a = 0, u = 0, s = 0;
+  const cat = catPick('impCat','impCatOther'); if (!cat) { toast('اكتب الصفة في خانة «أخرى»', true); return; } const impEv = $('impEv') ? $('impEv').value : '', list = impList.map(x => Object.assign({}, x, {cat: x.cat || cat}, impEv ? {ev: impEv} : {})); let a = 0, u = 0, s = 0;
   busy($('impGo'), true);
   try { for (let i = 0; i < list.length; i += 300) { $('impProg').textContent = 'جارٍ الإرسال ' + Math.min(list.length, i + 300) + '/' + list.length; const r = await api('personsImport', {list: list.slice(i, i + 300)}); a += r.added; u += r.updated; s += r.skipped; }
     closeModal('mImport'); toast(`أُضيف ${a}، حُدّث ${u}${s ? '، تُجوهل ' + s : ''}`); await boot(); renderPeople();
@@ -1390,10 +1392,11 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
     var fn=document.getElementById('formNew'); if(!fn) return;
     var host=fn.closest('.card')||fn.parentNode.parentNode;
     var d=document.createElement('div'); d.id='bulkAddBox'; d.className='card'; d.style.cssText='margin-top:14px;padding:14px';
-    d.innerHTML='<h3 style="margin:0 0 8px">إضافة أسماء دفعة واحدة</h3><p class="muted" style="margin:0 0 8px">اكتب أو الصق الأسماء، اسم في كل سطر (يمكن إضافة القسم بعد فاصلة: الاسم، القسم)</p><label class="f">الصفة<select class="in" id="baCat">'+ROLES.map(function(r){return '<option>'+r+'</option>'}).join('')+'</select></label><label class="f">ربط بفعالية (اختياري)<select class="in" id="baEv"><option value="">بدون ربط</option></select></label><textarea class="in" id="baText" rows="6" style="width:100%;margin-top:8px" placeholder="محمد أحمد&#10;سارة علي"></textarea><button type="button" class="btn pri" id="baGo" style="margin-top:8px">إضافة الأسماء</button>';
+    d.innerHTML='<h3 style="margin:0 0 8px">إضافة أسماء دفعة واحدة</h3><p class="muted" style="margin:0 0 8px">اكتب أو الصق الأسماء، اسم في كل سطر (يمكن إضافة القسم بعد فاصلة: الاسم، القسم)</p><label class="f">الصفة<select class="in" id="baCat" data-other="baCatOther">'+ROLES.map(function(r){return '<option>'+r+'</option>'}).join('')+'<option value="__other">أخرى…</option></select><input class="in" id="baCatOther" placeholder="اكتب الصفة بنفسك…" maxlength="30" hidden style="margin-top:6px"></label><label class="f">ربط بفعالية (اختياري)<select class="in" id="baEv"><option value="">بدون ربط</option></select></label><textarea class="in" id="baText" rows="6" style="width:100%;margin-top:8px" placeholder="محمد أحمد&#10;سارة علي"></textarea><button type="button" class="btn pri" id="baGo" style="margin-top:8px">إضافة الأسماء</button>';
     host.parentNode.insertBefore(d,host.nextSibling);
     document.getElementById('baGo').onclick=async function(){
-      var cat=document.getElementById('baCat').value, evId=document.getElementById('baEv').value;
+      var _bs=document.getElementById('baCat'),cat=_bs.value==='__other'?document.getElementById('baCatOther').value.trim():_bs.value, evId=document.getElementById('baEv').value;
+      if(!cat) return toast('اكتب الصفة في خانة «أخرى»',true);
       var list=document.getElementById('baText').value.split(/\n+/).map(function(l){var p=l.split(/[،,\t]/);return {name:(p[0]||'').replace(/\s+/g,' ').trim(),dept:(p[1]||'').trim(),cat:cat,ev:evId}}).filter(function(x,i,a){return x.name&&a.findIndex(function(y){return y.name===x.name})===i});
       if(!list.length) return toast('اكتب اسمًا واحدًا على الأقل',true);
       var b=this; busy(b,true);
@@ -1404,6 +1407,9 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
   }
   setInterval(function(){ mk(); var s=document.getElementById('baEv'); var SS=(window.__bs&&window.__bs.S)?window.__bs.S():null; if(s&&SS&&SS.events){ var sig=SS.events.map(function(e){return e.id}).join(); if(s.dataset.sig!==sig){ s.dataset.sig=sig; s.innerHTML='<option value="">بدون ربط</option>'+SS.events.map(function(e){return '<option value="'+e.id+'">'+String(e.name).replace(/</g,'')+'</option>'}).join(''); } } },1000);
 })();
+
+;function catPick(s,i){var e=document.getElementById(s);if(!e)return '';return e.value==='__other'?((document.getElementById(i)||{}).value||'').trim():e.value}
+document.addEventListener('change',function(e){var s=e.target;if(!s||!s.dataset||!s.dataset.other)return;var t=document.getElementById(s.dataset.other);if(!t)return;t.hidden=s.value!=='__other';if(!t.hidden)t.focus()});
 
 ;document.addEventListener('input', function(e){ if (e.target && e.target.id === 'evColor') e.target.dataset.set = '1'; });
 
@@ -1433,19 +1439,27 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
   function ensureW(){
     var host=document.querySelector('.stage-side');if(!host||document.getElementById('kWelcome'))return;
     var w=document.createElement('div');w.id='kWelcome';w.className='k-welcome';
-    w.innerHTML='<div class="kw-orb"></div><div class="kw-hi" id="kwHi">مرحبًا بكم</div><div class="kw-org" id="kwOrg"></div><div class="kw-sub" id="kwSub">قرّبوا بطاقتكم من الكاميرا</div>';
+    w.innerHTML='<div class="kw-orb"></div><div class="kw-hi" id="kwHi">مرحبًا بكم</div><div class="kw-rule"><span>✦</span></div><div class="kw-org" id="kwOrg"></div><div class="kw-sub" id="kwSub">قرّبوا بطاقتكم من الكاميرا</div>';
     host.insertBefore(w,host.firstChild);
   }
   function orgName(){var o=(window.__bs&&window.__bs.S&&window.__bs.S().set&&window.__bs.S().set.org)||(window.BASMA_CONFIG&&BASMA_CONFIG.org)||'';return o}
-  var hT=0;
+  var hT=0,lastScan=0,idleIx=0;
+  var GREET=['أهلًا وسهلًا','حيّاك الله','نورتنا','تشرّفنا بقدومك','سعدنا بحضورك'];
+  var FARE=['في أمان الله','إلى اللقاء','مع السلامة','سعدنا بلقائك'];
+  var IDLE=['مرحبًا بكم','أهلًا وسهلًا بكم','حيّاكم الله','نورتونا'];
+  function pick(a){return a[Math.floor(Math.random()*a.length)]}
+  function idleLine(){var hi=document.getElementById('kwHi'),sub=document.getElementById('kwSub');if(!hi)return;hi.textContent=IDLE[idleIx%IDLE.length];idleIx++;sub.textContent='قرّبوا بطاقتكم من الكاميرا';hi.classList.remove('kwSwap');void hi.offsetWidth;hi.classList.add('kwSwap')}
+  setInterval(function(){if(document.body.classList.contains('kiosk')&&Date.now()-lastScan>4200)idleLine()},5200);
   window.__kHello=function(p,c,res){
     if(!document.body.classList.contains('kiosk'))return;ensureW();
     var w=document.getElementById('kWelcome'),hi=document.getElementById('kwHi'),sub=document.getElementById('kwSub');if(!w)return;
     var nm=String((p&&p.name)||'').trim().split(/\s+/).slice(0,2).join(' ');
     if(c==='a'||!nm)return;
-    hi.textContent=(res==='out'?'في أمان الله ':'أهلًا وسهلًا ')+nm;sub.textContent=res==='out'?'نراك قريبًا':'سعدنا بحضورك';
+    lastScan=Date.now();
+    if(res==='out'){hi.textContent=pick(FARE)+' '+nm;sub.textContent='دامت أيامكم عامرة، ونراكم قريبًا'}
+    else{hi.textContent=pick(GREET)+' '+nm;sub.textContent=(new Date().getHours()<12?'صباح الخير':'مساء الخير')+'، يومًا موفقًا بإذن الله'}
     w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop');
-    clearTimeout(hT);hT=setTimeout(function(){hi.textContent='مرحبًا بكم';sub.textContent='قرّبوا بطاقتكم من الكاميرا';w.classList.remove('pop')},3200);
+    clearTimeout(hT);hT=setTimeout(function(){w.classList.remove('pop');idleLine()},3600);
   };
   setInterval(function(){var o=document.getElementById('kwOrg');if(o&&!o.textContent)o.textContent=orgName();},1500);
   function setK(on){document.body.classList.toggle('kiosk',on);
