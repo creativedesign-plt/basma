@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&family=Noto+Kufi+Arabic:wght@400;500;600&family=Aref+Ruqaa:wght@700&family=Readex+Pro:wght@300;400;500;600;700&family=El+Messiri:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=56">
+<link rel="stylesheet" href="styles.css?v=57">
 </head>
 <body data-view="login">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -288,6 +288,7 @@
       <div class="stack" style="margin-top:14px">
         <label class="f">اسم الفعالية<input class="in" id="evName" required maxlength="80" placeholder="ملتقى أولياء الأمور"></label>
         <label class="f">موقع الدورة<input class="in" id="evPlace" maxlength="80" placeholder="القاعة / المدينة / رابط الدورة"></label>
+        <label class="f">البرنامج الرئيسي (اختياري — يجعل هذه الفعالية برنامجًا فرعيًا تحته)<select class="in" id="evParent"><option value="">بدون — برنامج مستقل</option></select></label>
         <label class="f" style="display:none">الجهات الراعية<input class="in" id="evSp" maxlength="110" placeholder="اسم الجهة الراعية، يمكن كتابة أكثر من جهة"></label>
         <div class="grid2"><label class="f">لون الدورة<input class="in" type="color" id="evColor" value="#2f7a76" style="height:44px;padding:4px"></label><label class="f">اللون الثانوي<input class="in" type="color" id="evColor2" value="#c9a227" style="height:44px;padding:4px"></label></div>
         <div class="grid3"><label class="f">تاريخ البداية<input class="in" type="date" id="evDate" required></label><label class="f">البداية<input class="in" type="time" id="evStart"></label><label class="f">النهاية<input class="in" type="time" id="evEnd"></label></div>
@@ -489,6 +490,6 @@
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/qrgen.js"></script>
 <script src="vendor/jsqr.min.js"></script>
-<script src="app.js?v=56"></script>
+<script src="app.js?v=57"></script>
 </body>
 </html>
