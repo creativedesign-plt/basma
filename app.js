@@ -1853,7 +1853,7 @@ function fbForm(host, ev, prog, course){
     if (mode === 'done') {
       const left = Math.max(0, (saved && saved.until || 0) - Date.now());
       const SAY = ['الله يحييك ويبيّك، وعساك على القوة','يا هلا ومسهلا، حيّاك الله في كل وقت','عساك دوم بخير، والله يعطيك العافية','نوّرتنا والبيت بيتك'];
-      host.innerHTML = `<div class="fb-done"><div class="fbd-h">نوّرتنا يا بعد حيّي!</div><div class="fbd-man"><span class="fbd-ring"></span><img src="${FB_WAVE}" alt=""><span class="fbd-sp s1">✨</span><span class="fbd-sp s2">🤍</span><span class="fbd-sp s3">✨</span></div><p class="fbd-p">يعطيك العافية يا <b>${esc(String(data.name || '').split(' ')[0])}</b>، وشكرًا لحضورك ومشاركتنا رأيك.</p><p class="fbd-say">«${SAY[Math.floor(Math.random() * SAY.length)]}»</p>${left > 0 ? `<p>تقدر تعدّل ردّك خلال <b class="num" id="fbLeft"></b> — بعدها يُعتمد تلقائيًا ✅</p><button class="btn" id="fbEdit">✏️ تعديل ردّي</button>` : '<p>تم اعتماد ردّك ✅</p>'}</div>`;
+      host.innerHTML = `<div class="fb-done"><div class="fbd-h">نوّرتنا يا بعد حيّي!</div><div class="fbd-man"><span class="fbd-blob b1"></span><span class="fbd-blob b2"></span><span class="fbd-ring"></span><span class="fbd-ring r2"></span><div class="fbd-pic"><img src="${FB_WAVE}" alt=""></div><span class="fbd-hi">مرحبا</span><span class="fbd-sp s1">✦</span><span class="fbd-sp s2">✦</span><span class="fbd-sp s3">✧</span><span class="fbd-sp s4">✦</span></div><p class="fbd-p">يعطيك العافية يا <b>${esc(String(data.name || '').split(' ')[0])}</b>، وشكرًا لحضورك ومشاركتنا رأيك.</p><p class="fbd-say">«${SAY[Math.floor(Math.random() * SAY.length)]}»</p>${left > 0 ? `<p>تقدر تعدّل ردّك خلال <b class="num" id="fbLeft"></b> — بعدها يُعتمد تلقائيًا ✅</p><button class="btn" id="fbEdit">✏️ تعديل ردّي</button>` : '<p>تم اعتماد ردّك ✅</p>'}</div>`;
       if (left > 0) { const tick = () => { const l = Math.max(0, saved.until - Date.now()), el = $('fbLeft'); if (!el) return; if (l <= 0) return draw(data, 'done'); el.textContent = Math.floor(l / 60000) + ':' + String(Math.floor(l / 1000) % 60).padStart(2, '0'); setTimeout(tick, 1000); }; tick(); $('fbEdit').onclick = () => draw(data, 'edit'); }
       return;
     }
@@ -2437,9 +2437,9 @@ document.addEventListener('change',function(e){var s=e.target;if(!s||!s.dataset|
   function load(n){ if(!n||loaded[n]||!LIB[n]||LIB[n]==='local')return; loaded[n]=1; var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(n).replace(/%20/g,'+')+':wght@'+LIB[n]+'&display=swap'; document.head.appendChild(l); }
   function apply(set){
     set=set||{}; var r=document.documentElement.style;
-    var DEFS={fontHead:'Cairo',fontBody:'Cairo',fontNum:'Cairo',fontCard:'Amiri'};
-    var stack=function(n){ return n==='Sakkal Majalla' ? '"Sakkal Majalla","Amiri","Cairo",Tahoma,serif' : '"'+n+'","Cairo",Tahoma,sans-serif'; };
-    AREAS.forEach(function(a){ var n=set[a[0]]||DEFS[a[0]]; if(n&&LIB[n]){ load(n); if(n==='Sakkal Majalla') load('Amiri'); if(a[2]) r.setProperty(a[2],stack(n)); } else if(a[2]) r.removeProperty(a[2]); });
+    var DEFS={fontHead:'Sakkal Majalla',fontBody:'Sakkal Majalla',fontNum:'Sakkal Majalla',fontCard:'Amiri'};
+    var stack=function(n){ return n==='Sakkal Majalla' ? '"Sakkal Majalla","Scheherazade New","Amiri",serif' : '"'+n+'","Scheherazade New","Amiri",serif'; };
+    AREAS.forEach(function(a){ var n=set[a[0]]||DEFS[a[0]]; if(n&&LIB[n]){ load(n); if(n==='Sakkal Majalla'){ load('Amiri'); load('Scheherazade New'); } if(a[2]) r.setProperty(a[2],stack(n)); } else if(a[2]) r.removeProperty(a[2]); });
     window.BASMA_CARD_FONT = (set.fontCard && LIB[set.fontCard]) ? set.fontCard : DEFS.fontCard;
     try{ localStorage.setItem('basma_fonts',JSON.stringify({fontHead:set.fontHead||'',fontBody:set.fontBody||'',fontNum:set.fontNum||'',fontCard:set.fontCard||''})); }catch(e){}
   }
@@ -2448,7 +2448,7 @@ document.addEventListener('change',function(e){var s=e.target;if(!s||!s.dataset|
   function build(){
     var host=document.getElementById('fontPick'); if(!host||host.dataset.b)return; host.dataset.b='1';
     var cur={}; try{cur=JSON.parse(localStorage.getItem('basma_fonts')||'{}')}catch(e){}
-    host.innerHTML=AREAS.map(function(a){ return '<label class="f fontrow">'+a[1]+'<select class="in" id="'+a[0]+'Sel" data-k="'+a[0]+'"><option value="">الافتراضي ('+({fontHead:'Cairo',fontBody:'Cairo',fontNum:'Cairo',fontCard:'Amiri'})[a[0]]+')</option>'+Object.keys(LIB).map(function(n){return '<option value="'+n+'">'+(n==='Sakkal Majalla'?'سكّال مجلّة (Sakkal Majalla)':n)+'</option>'}).join('')+'</select><span class="fontprev" id="'+a[0]+'Prev">مركز سما القدرات للتدريب ١٢٣٤ 1234</span></label>'; }).join('');
+    host.innerHTML=AREAS.map(function(a){ return '<label class="f fontrow">'+a[1]+'<select class="in" id="'+a[0]+'Sel" data-k="'+a[0]+'"><option value="">الافتراضي ('+({fontHead:'سكّال مجلّة',fontBody:'سكّال مجلّة',fontNum:'سكّال مجلّة',fontCard:'Amiri'})[a[0]]+')</option>'+Object.keys(LIB).map(function(n){return '<option value="'+n+'">'+(n==='Sakkal Majalla'?'سكّال مجلّة (Sakkal Majalla)':n)+'</option>'}).join('')+'</select><span class="fontprev" id="'+a[0]+'Prev">مركز سما القدرات للتدريب ١٢٣٤ 1234</span></label>'; }).join('');
     host.querySelectorAll('select').forEach(function(s){ s.onchange=function(){ var p=document.getElementById(s.dataset.k+'Prev'); if(s.value){load(s.value);p.style.fontFamily='"'+s.value+'"';}else p.style.fontFamily=''; }; });
     host.fill=function(set){ AREAS.forEach(function(a){ var s=document.getElementById(a[0]+'Sel'); s.value=(set&&set[a[0]])||''; s.onchange(); }); };
   }
