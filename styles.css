@@ -902,6 +902,10 @@ body.kiosk .k-welcome{display:block;position:relative;text-align:center;padding:
 .k-welcome.grand .kw-hi{font-family:'Aref Ruqaa','Amiri',serif;font-size:clamp(46px,7.4vw,92px)}
 .k-welcome .kw-hi .w{display:inline-block;animation:kwWord .85s cubic-bezier(.2,1.35,.3,1) both}
 .k-welcome .kw-hi .w2{animation-delay:.24s}
+.k-welcome.grand .kw-hi{background:none;color:var(--deep,#1F4A56)}
+.k-welcome.grand .kw-hi .w{background:linear-gradient(100deg,var(--deep,#1F4A56),var(--gold,#3E8E8A) 40%,#C79436 60%,var(--deep,#1F4A56));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="dark"] .k-welcome.grand .kw-hi{background:none}
+:root[data-theme="dark"] .k-welcome.grand .kw-hi .w{background-image:linear-gradient(100deg,#BFE3DE,#7FBFB9 38%,#D9B25F 62%,#BFE3DE)}
 .k-welcome .kw-burst{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;overflow:visible}
 .k-welcome .kw-burst i{position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle,#EBCB7A,#C79436);box-shadow:0 0 8px rgba(199,148,54,.7);opacity:0;animation:kwSpark 1.05s var(--dl,0s) ease-out forwards}
 @keyframes kwWord{0%{opacity:0;transform:translateY(30px) scale(.65) rotate(-5deg);filter:blur(5px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
