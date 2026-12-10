@@ -1439,7 +1439,7 @@ document.addEventListener('change',function(e){var s=e.target;if(!s||!s.dataset|
   function ensureW(){
     var host=document.querySelector('.stage-side');if(!host||document.getElementById('kWelcome'))return;
     var w=document.createElement('div');w.id='kWelcome';w.className='k-welcome';
-    w.innerHTML='<div class="kw-orb"></div><div class="kw-hi" id="kwHi">مرحبًا بكم</div><div class="kw-rule"><span>✦</span></div><div class="kw-org" id="kwOrg"></div><div class="kw-sub" id="kwSub">قرّبوا بطاقتكم من الكاميرا</div>';
+    w.innerHTML='<div class="kw-orb"></div><div class="kw-hi" id="kwHi">مرحبًا بكم</div><div class="kw-name" id="kwName" hidden></div><div class="kw-rule"><span>✦</span></div><div class="kw-org" id="kwOrg"></div><div class="kw-sub" id="kwSub">قرّبوا بطاقتكم من الكاميرا</div>';
     host.insertBefore(w,host.firstChild);
   }
   function orgName(){var o=(window.__bs&&window.__bs.S&&window.__bs.S().set&&window.__bs.S().set.org)||(window.BASMA_CONFIG&&BASMA_CONFIG.org)||'';return o}
@@ -1448,7 +1448,8 @@ document.addEventListener('change',function(e){var s=e.target;if(!s||!s.dataset|
   var FARE=['في أمان الله','إلى اللقاء','مع السلامة','سعدنا بلقائك'];
   var IDLE=['مرحبًا بكم','أهلًا وسهلًا بكم','حيّاكم الله','نورتونا'];
   function pick(a){return a[Math.floor(Math.random()*a.length)]}
-  function idleLine(){var hi=document.getElementById('kwHi'),sub=document.getElementById('kwSub');if(!hi)return;hi.textContent=IDLE[idleIx%IDLE.length];idleIx++;sub.textContent='قرّبوا بطاقتكم من الكاميرا';hi.classList.remove('kwSwap');void hi.offsetWidth;hi.classList.add('kwSwap')}
+  function idleLine(){var w=document.getElementById('kWelcome'),hi=document.getElementById('kwHi'),sub=document.getElementById('kwSub'),nmEl=document.getElementById('kwName');if(!hi)return;if(w)w.classList.remove('grand');if(nmEl)nmEl.hidden=true;hi.textContent=IDLE[idleIx%IDLE.length];idleIx++;sub.textContent='قرّبوا بطاقتكم من الكاميرا';hi.classList.remove('kwSwap');void hi.offsetWidth;hi.classList.add('kwSwap')}
+  function kwBurst(w){var r=w.querySelector('.kw-burst');if(!r){r=document.createElement('div');r.className='kw-burst';w.appendChild(r)}r.innerHTML='';for(var i=0;i<18;i++){var sp=document.createElement('i');var a=Math.random()*Math.PI*2,d=70+Math.random()*100;sp.style.setProperty('--dx',(Math.cos(a)*d).toFixed(0)+'px');sp.style.setProperty('--dy',(Math.sin(a)*d).toFixed(0)+'px');sp.style.setProperty('--dl',(Math.random()*0.25).toFixed(2)+'s');r.appendChild(sp)}}
   setInterval(function(){if(document.body.classList.contains('kiosk')&&Date.now()-lastScan>4200)idleLine()},5200);
   window.__kHello=function(p,c,res){
     if(!document.body.classList.contains('kiosk'))return;ensureW();
@@ -1456,10 +1457,11 @@ document.addEventListener('change',function(e){var s=e.target;if(!s||!s.dataset|
     var nm=String((p&&p.name)||'').trim().split(/\s+/).slice(0,2).join(' ');
     if(c==='a'||!nm)return;
     lastScan=Date.now();
-    if(res==='out'){hi.textContent=pick(FARE)+' '+nm;sub.textContent='دامت أيامكم عامرة، ونراكم قريبًا'}
-    else{hi.textContent=pick(GREET)+' '+nm;sub.textContent=(new Date().getHours()<12?'صباح الخير':'مساء الخير')+'، يومًا موفقًا بإذن الله'}
+    var nmEl=document.getElementById('kwName');
+    if(res==='out'){w.classList.remove('grand');hi.textContent=pick(FARE);if(nmEl){nmEl.textContent=nm;nmEl.hidden=false}sub.textContent='دامت أيامكم عامرة، ونراكم قريبًا'}
+    else{hi.innerHTML='<span class="w">مرحبًا</span> <span class="w w2">مليونًا</span>';if(nmEl){nmEl.textContent=nm;nmEl.hidden=false}sub.textContent=(new Date().getHours()<12?'صباح الخير':'مساء الخير')+'، يومًا موفقًا بإذن الله';kwBurst(w);w.classList.add('grand')}
     w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop');
-    clearTimeout(hT);hT=setTimeout(function(){w.classList.remove('pop');idleLine()},3600);
+    clearTimeout(hT);hT=setTimeout(function(){w.classList.remove('pop');idleLine()},4200);
   };
   setInterval(function(){var o=document.getElementById('kwOrg');if(o&&!o.textContent)o.textContent=orgName();},1500);
   function setK(on){document.body.classList.toggle('kiosk',on);
