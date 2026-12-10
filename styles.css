@@ -716,7 +716,7 @@ img{max-width:100%}
 body.kiosk header.top,body.kiosk footer.foot,body.kiosk .dock,body.kiosk .fab{display:none!important}
 body.kiosk .clock{font-size:clamp(84px,14vw,170px)}
 body.kiosk #scanClock{line-height:1}
-#kioskExit{display:none;position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;z-index:9999;font:inherit;padding:8px 14px;border-radius:999px;border:0;background:rgba(15,40,50,.75);color:#fff;cursor:pointer}
+#kioskExit{display:none;position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:14px;z-index:9999;font:inherit;padding:8px 14px;border-radius:999px;border:0;background:rgba(15,40,50,.75);color:#fff;cursor:pointer}
 body.kiosk #kioskExit{display:block}
 
 /* ===== premium polish pass ===== */
