@@ -1041,3 +1041,23 @@ body.kiosk .k-welcome:not(.grand) .kw-hi{background:linear-gradient(100deg,var(-
 #cdbar .zpan #zOut,#cdbar .zpan #zIn{width:40px;height:40px;flex:none;font-size:18px;border:1px solid #ffffff46;background:#ffffff10}
 #cdbar .zpan button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #cdbar .zpan .zv{min-width:44px!important;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* Basma: replace the old authenticated left account block with existing utilities. */
+#app>.top .basma-exact-row{gap:7px}
+.basma-exact-row .brand{flex:0 1 auto!important;min-width:0}
+.basma-exact-row .brand b{max-inline-size:156px;overflow:hidden!important;text-overflow:ellipsis!important}
+.basma-exact-row .nav button{padding-inline:7px}
+.basma-account-caption,.basma-exact-utilities:empty{display:none}
+.basma-exact-row #whoBtn{background:var(--surface);border:1px solid var(--line);padding:6px 10px;white-space:nowrap;flex:none}
+.basma-exact-row #whoAv,.basma-exact-row #whoBtn .who-t{display:none}
+.basma-exact-row .basma-account-caption{display:inline}
+#app>.top:has(.basma-exact-row) #userMenu{inset-inline-start:18px;inset-inline-end:auto}
+.basma-exact-utilities,.basma-exact-utilities .cb-l{display:flex;align-items:center;gap:5px;flex:none}
+.basma-exact-utilities{padding-inline:5px;border-inline-start:1px solid var(--line)}
+.basma-exact-utilities .ib{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:50%;padding:0;display:grid;place-items:center;width:32px;height:32px;cursor:pointer}
+.basma-exact-utilities .zwrap{position:relative;display:flex}
+.basma-exact-utilities .zpan{display:none}
+.basma-exact-utilities .zwrap.open .zpan{position:absolute;left:0;top:calc(100% + 10px);z-index:1;display:flex;align-items:center;gap:4px;min-inline-size:146px;padding:5px;border:1px solid #659299;border-radius:12px;background:#173c48;color:#fff;box-shadow:0 8px 24px #0a252a55;direction:ltr}
+.basma-exact-utilities .zpan button{width:40px;height:40px;color:#fff;background:#ffffff10;border:1px solid #ffffff46;border-radius:50%;cursor:pointer}
+.basma-exact-utilities .zv{min-inline-size:44px;text-align:center;white-space:nowrap}
+@media(min-width:901px) and (max-width:1120px){.basma-exact-row .brand b{max-inline-size:100px}.basma-exact-row .brand small{max-inline-size:110px}.basma-exact-row .nav button{font-size:12px;padding-inline:4px;gap:4px}}
+@media(max-width:550px){.basma-exact-row .brand b,.basma-exact-row .brand small{max-inline-size:clamp(44px,calc(100vw - 297px),120px)}.basma-exact-row #brandLogo,.basma-exact-row #brandLogo img{min-width:0!important;height:36px!important;max-width:36px!important}.basma-exact-utilities{gap:3px;padding-inline:3px}.basma-exact-utilities .cb-l{gap:3px}.basma-exact-utilities .ib,.basma-exact-utilities #themeBtn{width:29px;height:29px}.basma-exact-row .top-tools{gap:4px}}
