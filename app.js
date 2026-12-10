@@ -1775,7 +1775,7 @@ function trioUrls(e){ const {main, course} = progOf(e), hasKids = S.events.some(
 async function progCard(e, url, mode){
   const {main, course} = progOf(e), P = progPal(e), W = 1200, H = 1880, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   try { await loadCampPosterArt(); } catch(_){}
-  try { await Promise.all([document.fonts.load('700 70px "Noto Kufi Arabic"', 'ب'), document.fonts.load('400 40px "Noto Kufi Arabic"', 'ب'), document.fonts.load('150px "Basma Poster Ruqaa"', 'انضم')]); } catch(_){}
+  try { await Promise.all([document.fonts.load('700 70px "Noto Kufi Arabic"', 'ب'), document.fonts.load('400 40px "Noto Kufi Arabic"', 'ب'), document.fonts.load('150px "Basma Poster Ruqaa"', 'انضم')]); await cardPanorama(); await document.fonts.load('400 120px Panorama', 'انضم للمعسكر'); } catch(_){}
   try { await spLoadAll(); } catch(_){}
   g.direction = 'rtl'; g.textAlign = 'center';
   g.save(); g.beginPath(); g.roundRect(0, 0, W, H, 64); g.clip();
@@ -1797,7 +1797,7 @@ async function progCard(e, url, mode){
   const isCamp = isCampCardEvent(e);
   const HL = {register: course ? 'انضم للدورة' : (isCamp ? 'انضم للمعسكر' : 'انضم للبرنامج'), pickup: 'استلم بطاقتك', ceremony: 'شاركنا برأيك'}[mode] || 'انضم الآن';
   const SUB = {register: 'افتح نموذج الانضمام', pickup: 'ابحث عن بطاقة مشاركتك', ceremony: 'افتح تقييم الحفل الختامي'}[mode] || '';
-  g.fillStyle = P.acc; g.font = '138px "Basma Poster Ruqaa", "Aref Ruqaa", serif'; g.fillText(HL, W / 2, 500, W - 160);
+  g.fillStyle = P.acc; g.font = '400 132px Panorama, "Amiri", serif'; g.fillText(HL, W / 2, 500, W - 160);
   g.fillStyle = '#fff'; g.font = '400 40px "Noto Kufi Arabic", sans-serif'; g.fillText(SUB, W / 2, 580);
   // QR
   const bx = 300, by = 640, bs = 600; g.fillStyle = '#fff'; g.beginPath(); g.roundRect(bx, by, bs, bs, 48); g.fill();
@@ -1971,13 +1971,14 @@ function loadCampPosterArt(){
 async function renderCampPoster(url,mode,e){
   const art=await loadCampPosterArt(), c=document.createElement('canvas'); c.width=2479;c.height=3508;
   const g=c.getContext('2d'), scale=3.118*.99;g.drawImage(art,0,0,c.width,c.height);
-  g.direction='rtl';g.textAlign='center';g.fillStyle='#F8D990';g.font=`${(mode==='pickup'?89:72)*scale}px "Basma Poster Ruqaa"`;
+  g.direction='rtl';g.textAlign='center';g.fillStyle='#F8D990';await cardPanorama();await document.fonts.load('400 80px Panorama','استلم');g.font=`${(mode==='register'?70:84)*scale}px Panorama, Amiri, serif`;
   g.fillText(mode==='pickup'?'استلم بطاقتك':mode==='ceremony'?'شاركنا برأيك':'التسجيل في الفعالية',400*scale,(mode==='register'?294:279)*scale,660*scale);
   campPosterQr(g,url,Math.round(159*scale),Math.round(306*scale),Math.round(482*scale));
-  g.fillStyle='#FFF3DE';g.font=`${32*scale}px "Basma Poster Ruqaa"`;
+  g.fillStyle='#FFF3DE';g.font=`${28*scale}px Panorama, Amiri, serif`;
   const pickup=['امسح الرمز، اختر دورتك،','ابحث عن اسمك واستلم بطاقتك'];
   const register=e?.id!==BASMA_CAMP_MAIN?['امسح الرمز للتسجيل في الدورة',e.name]:['امسح الرمز للتسجيل في المعسكر','واستلم تذكرتك'];
   (mode==='pickup'?pickup:mode==='ceremony'?['امسح الرمز لصفحة الحفل الختامي','وشاركنا رأيك في المعسكر']:register).forEach((text,i)=>g.fillText(text,400*scale,(815+33*i)*scale,722*scale));
+  try { const ims = await spColorAll(); if (ims.length) { const x0 = 110, x1 = c.width - 110, y0 = 2840, h = 350; g.fillStyle = '#FFFFFF'; g.beginPath(); g.roundRect(x0, y0, x1 - x0, h, 46); g.fill(); const cw = (x1 - x0 - 80) / ims.length; ims.forEach((im, i) => { const k = Math.min((cw - 50) / im.width, (h - 90) / im.height), w = im.width * k, hh = im.height * k, cx = x1 - 40 - cw * i - cw / 2; g.drawImage(im, cx - w / 2, y0 + (h - hh) / 2, w, hh); if (i) { g.fillStyle = 'rgba(46,33,82,.12)'; g.fillRect(x1 - 40 - cw * i - 2, y0 + 60, 4, h - 120); } }); } } catch(_){}
   return c;
 }
 async function saveCampPoster(url,mode,kind,e){
