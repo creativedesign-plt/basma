@@ -553,6 +553,8 @@ function statusOf(rec, p){
   if (!rec) return {c:'a', t:'غائب'};
   if (rec.manual) return {c: rec.manual === 'غائب' ? 'a' : rec.manual === 'حاضر' ? 'p' : 'v', t: rec.manual};
   if (!rec.in) return {c:'a', t:'غائب'};
+  if(rec.event){const t=arrivalTag(rec);return {c:rec.out?'o':t==='متأخر'?'l':'p',t:rec.out?'انصرف':t||'حاضر',late:rec.arrivalLate||0};}
+  if(rec.timing==='ontime'||rec.timing==='late'){const l=rec.timing==='late';return {c:rec.out?'o':l?'l':'p',t:rec.out?'انصرف':l?'متأخر':'حاضر',late:rec.arrivalLate||0};}
   const c = catT(p), late = toMin(rec.in) - toMin(c.start);
   if (rec.out) return {c:'o', t:'انصرف', late: late > c.grace ? late : 0};
   return late > c.grace ? {c:'l', t:'متأخر', late} : {c:'p', t:'حاضر', late:0};
@@ -881,7 +883,17 @@ async function doScan(code, manual){
 function afterScan(r){
   const p = r.person || {}, rec = r.rec, st = r.status || {};
   if (rec) { const i = S.att.findIndex(x => x.key === rec.key); i >= 0 ? S.att[i] = rec : S.att.push(rec); }
-  const M = {in: [st.c === 'l' ? 'l' : 'p', 'i-check', st.c === 'l' ? 'حضور متأخر ' + st.late + ' دقيقة' : 'تم تسجيل الحضور', true], out: ['o', 'i-exit', 'تم تسجيل الانصراف', true], dup: ['l', 'i-clock', 'مسجّل مسبقًا', 'warn'], done: ['t', 'i-check', 'أتمّ الحضور والانصراف', 'warn'], noin: ['a', 'i-alert', 'لا يوجد حضور مسجّل اليوم', false], info: ['v', 'i-alert', 'حالة اليوم: ' + (rec && rec.manual || ''), 'warn'], bad: ['a', 'i-alert', r.msg || 'بطاقة مرفوضة', false]}[r.res] || ['a','i-alert','غير معروف',false];
+  const M = {in: [st.c === 'l' ? 'l' : 'p', 'i-check', st.c === 'l' ? 'حضور متأخر ' + st.late + ' دقيقة' : st.timing==='ontime' ? 'حضور في الموعد' : 'تم تسجيل الحضور', true], out: ['o', 'i-exit', 'تم تسجيل الانصراف', true], dup: ['l', 'i-clock', 'مسجّل مسبقًا', 'warn'], done: ['t', 'i-check', 'أتمّ الحضور والانصراف', 'warn'], noin: ['a', 'i-alert', 'لا يوجد حضور مسجّل اليوم', false], info: ['v', 'i-alert', 'حالة اليوم: ' + (rec && rec.manual || ''), 'warn'], bad: ['a', 'i-alert', r.msg || 'بطاقة مرفوضة', false]}[r.res] || ['a','i-alert','غير معروف',false];
+  const isCampScan=r.res==='campAbsent'||['f0erAKN6Kw6m','oZbAXshAf5ol','wlUjc1IeLQ5S','J95eDVeMOHsL'].includes(rec?.event);
+  const campMessage=!isCampScan?'':r.res==='campAbsent'?'انتهت مهلة الحضور، أنت غايب':r.res==='in'&&st.timing==='ontime'?'مرحبًا بك، أنت حاضر':r.res==='in'&&st.timing==='late'?'مرحبًا بك لكنك متأخر':'';
+  if(campMessage){
+    const kind=r.res==='campAbsent'?'a':st.timing==='late'?'l':'p';
+    showTk(kind,kind==='a'?'i-alert':'i-check','مرحبًا مليون',p,rec?.in||'');
+    const strip=document.createElement('div');strip.className='tk-time';strip.textContent=(kind==='p'?'🎉 ':kind==='l'?'⏱️ ':'ℹ️ ')+campMessage;$('tk').appendChild(strip);
+    clearTimeout(showTk.h);showTk.h=setTimeout(()=>$('ticket').classList.remove('on'),4200);
+    beep(kind==='p'?true:kind==='l'?'warn':false);try{window.__kHello?.(p,kind,r.res,campMessage);}catch(_){}
+    S.recent.unshift({p,t:campMessage,c:kind,at:hm()});S.recent=S.recent.slice(0,14);renderRecent();return;
+  }
   showTk(M[0], M[1], M[2], p, rec ? (r.res === 'out' ? rec.out : rec.in) : ''); beep(M[3]); try { window.__kHello && window.__kHello(p, M[0], r.res); } catch(_){}
   if (r.res !== 'bad') { S.recent.unshift({p, t: M[2], c: M[0], at: hm()}); S.recent = S.recent.slice(0, 14); renderRecent(); }
 }
@@ -1847,15 +1859,22 @@ document.addEventListener('change',function(e){var s=e.target;if(!s||!s.dataset|
     clearTimeout(g._t);g._t=setTimeout(function(){g.classList.remove('on')},4200);
   }
   setInterval(function(){if(document.body.classList.contains('kiosk')&&Date.now()-lastScan>4200)idleLine()},5200);
-  window.__kHello=function(p,c,res){
+  window.__kHello=function(p,c,res,attendanceMessage){
     if(!document.body.classList.contains('kiosk'))return;ensureW();
     var w=document.getElementById('kWelcome'),hi=document.getElementById('kwHi'),sub=document.getElementById('kwSub');if(!w)return;
     var nm=String((p&&p.name)||'').trim().split(/\s+/).slice(0,2).join(' ');
-    if(c==='a'||!nm)return;
+    if((c==='a'&&!attendanceMessage)||!nm)return;
     lastScan=Date.now();
     var nmEl=document.getElementById('kwName');
+    if(attendanceMessage&&c!=='p'){
+      w.classList.remove('grand','pop');
+      const burst=w.querySelector('.kw-burst');if(burst)burst.replaceChildren();
+      const prior=document.getElementById('kwGate');if(prior){clearTimeout(prior._t);prior.remove();}
+      hi.textContent='مرحبًا مليون';if(nmEl){nmEl.textContent=nm;nmEl.hidden=false;}sub.textContent=attendanceMessage;
+      clearTimeout(hT);hT=setTimeout(idleLine,4200);return;
+    }
     if(res==='out'){w.classList.remove('grand');hi.textContent=pick(FARE);if(nmEl){nmEl.textContent=nm;nmEl.hidden=false}sub.textContent='دامت أيامكم عامرة، ونراكم قريبًا';kwgShow(nm,true,sub.textContent,'<span class="w">'+hi.textContent+'</span>')}
-    else{hi.innerHTML='<span class="w">مرحبا</span> <span class="w w2">مليون</span>';if(nmEl){nmEl.textContent=nm;nmEl.hidden=false}sub.textContent=(new Date().getHours()<12?'صباح الخير':'مساء الخير')+'، يومًا موفقًا بإذن الله';kwBurst(w);w.classList.add('grand');kwgShow(nm,false,sub.textContent,hi.innerHTML)}
+    else{hi.innerHTML='<span class="w">مرحبا</span> <span class="w w2">مليون</span>';if(nmEl){nmEl.textContent=nm;nmEl.hidden=false}sub.textContent=attendanceMessage||((new Date().getHours()<12?'صباح الخير':'مساء الخير')+'، يومًا موفقًا بإذن الله');if(c==='p'||!attendanceMessage){kwBurst(w);w.classList.add('grand');}else w.classList.remove('grand');kwgShow(nm,false,sub.textContent,hi.innerHTML)}
     w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop');
     clearTimeout(hT);hT=setTimeout(function(){w.classList.remove('pop');idleLine()},4200);
   };
