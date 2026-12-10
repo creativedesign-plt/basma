@@ -666,6 +666,10 @@ function renderPubEvents(){
   const want = new URLSearchParams(location.search).get('ev') || (location.hash.match(/^#ev-([\w]+)/) || [])[1];
   if (want && evs.some(e => e.id === want) && !pickEv) pickEvent(want);
 }
+(function vRegPlus(){ const on = () => { const dob = document.getElementById('vDob'), age = document.getElementById('vAge'), nat = document.getElementById('vNat'), no = document.getElementById('vNatOther'); if (!dob || dob.dataset.w) return; dob.dataset.w = 1;
+  dob.addEventListener('change', () => { const d = new Date(dob.value + 'T12:00:00'); if (isNaN(d)) return; const n = new Date(); let a = n.getFullYear() - d.getFullYear(); if (n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) a--; if (a > 0 && a < 100) age.value = a; });
+  nat.addEventListener('change', () => { no.hidden = nat.value !== '__other'; if (!no.hidden) no.focus(); }); };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', on) : on(); setTimeout(on, 1500); })();
 function pickEvent(id){
   pickEv = (pubInfo.events || []).find(e => e.id === id); if (!pickEv) return;
   $('vSel').innerHTML = `<b>${esc(pickEv.name)}</b><small>${esc(dDate(pickEv.date))}${rangeTxt(pickEv) ? ' · ' + esc(rangeTxt(pickEv)) : ''}${pickEv.place ? ' · ' + esc(pickEv.place) : ''}</small>${exOf(pickEv).sp ? '<small>برعاية: ' + esc(exOf(pickEv).sp) + '</small>' : ''}`;
@@ -673,9 +677,13 @@ function pickEvent(id){
 }
 async function register(){
   const err = $('lgErr'); err.textContent = '';
-  const d = {event: pickEv && pickEv.id, name: $('vName').value.trim(), phone: $('vPhone').value.trim(), cat: catPick('vCat','vCatOther'), email: $('vMail').value.trim(), hp: $('vHp').value};
-  if (d.name.split(/\s+/).length < 2) { err.textContent = 'اكتب اسمك الثنائي على الأقل'; return; }
-  if (!d.cat) { err.textContent = 'اكتب صفتك في خانة «أخرى»'; return; }
+  const g = id => ($(id) ? $(id).value.trim() : ''), gender = g('vGender'), nat = g('vNat') === '__other' ? g('vNatOther') : g('vNat');
+  const d = {event: pickEv && pickEv.id, name: $('vName').value.trim().replace(/\s+/g, ' '), phone: $('vPhone').value.trim(), cat: catPick('vCat','vCatOther') || (gender === 'أنثى' ? 'زائرة' : 'زائر'), email: $('vMail').value.trim(), hp: $('vHp').value, full: 1, nid: g('vNid').replace(/\D/g, ''), dob: g('vDob'), age: g('vAge'), gender, country: nat, qual: g('vQual'), interest: g('vInt')};
+  if (d.name.split(' ').length < 4) { err.textContent = 'اكتب اسمك الرباعي'; $('vName').focus(); return; }
+  if (!/^[12]\d{9}$/.test(d.nid)) { err.textContent = 'رقم الهوية / الإقامة 10 أرقام ويبدأ بـ 1 أو 2'; $('vNid').focus(); return; }
+  if (!d.gender) { err.textContent = 'اختر الجنس'; return; }
+  if (!d.country) { err.textContent = 'اختر الجنسية'; return; }
+  if (d.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) { err.textContent = 'البريد الإلكتروني غير صحيح'; return; }
   if (!/^05\d{8}$/.test(d.phone)) { err.textContent = 'رقم الجوال يبدأ بـ 05 ومكوّن من 10 أرقام'; return; }
   busy($('vGo'), true);
   try { const r = await api('pubRegister', d, {noTok:true}); showTicket(r); }
@@ -757,13 +765,25 @@ async function getMyCert(){
 }
 
 /* ================= التطبيق (الفريق) ================= */
+
+function helloBar(){
+  let b = document.getElementById('helloBar'); if (b) b.remove();
+  const nm = String((S.user && S.user.n) || '').trim(), first = nm.split(/\s+/)[0] || '', hr = new Date().getHours();
+  const tod = hr < 12 ? 'صباح الخير' : hr < 17 ? 'مساء الخير' : 'مساء النور';
+  b = document.createElement('div'); b.id = 'helloBar';
+  b.innerHTML = `<span class="hb-wave" aria-hidden="true">👋</span><span class="hb-t">مرحبًا بك يا <b>${esc(first || nm)}</b> <small>· ${esc(tod)} · ${esc((S.user && S.user.rl) || '')}</small></span><span class="hb-sp"></span><button type="button" class="hb-fs" title="ملء الشاشة">⛶</button>`;
+  const app = document.getElementById('app'); if (!app) return; app.insertBefore(b, app.firstChild);
+  b.querySelector('.hb-fs').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch(_){} };
+}
 async function startApp(){
   $('gate').hidden = true; $('portal').hidden = true; $('app').hidden = false;
   $('whoName').textContent = S.user.n; $('whoRole').textContent = S.user.rl; $('whoAv').textContent = (S.user.n || '؟').trim()[0];
   buildNav(); applyNeeds();
-  { const _bc = ls.get('bootCache'); if (_bc) { try { const _j = JSON.parse(_bc); if (_j && _j.r && _j.r.settings) applyBoot(_j.r, _j.at); } catch(e){} } }
+  helloBar();
+  const _start = () => { const h = location.hash.replace('#',''); go(PAGES.some(p => p.k === h) ? h : (rank() === 2 ? 'scan' : 'home')); };
+  let _fast = false; { const _bc = ls.get('bootCache'); if (_bc) { try { const _j = JSON.parse(_bc); if (_j && _j.r && _j.r.settings) { applyBoot(_j.r, _j.at); _start(); _fast = true; } } catch(e){} } }
   try { await boot(); } catch(e){ toast(e.message, true); }
-  const h = location.hash.replace('#',''); go(PAGES.some(p => p.k === h) ? h : (rank() === 2 ? 'scan' : 'home'));
+  if (!_fast) _start(); else { try { const cur = (document.querySelector('.view.on') || {}).id; if (cur === 'v-home' && typeof renderHome === 'function') renderHome(); } catch(_){} }
   flushQueue();
 }
 function applyBoot(r, at){
@@ -837,6 +857,7 @@ function renderHome(){
   qa('#stats .stat').forEach(b => b.onclick = () => { homeFilter = b.dataset.k === 'all' ? '' : b.dataset.k; renderHome(); });
   fillDept($('boardDept'), $('boardCat').value);
   renderBoard();
+  try { renderHub(); } catch(e){ console.error(e); }
 }
 function renderBoard(){
   const q = $('boardSearch').value.trim(), cat = $('boardCat').value, dept = $('boardDept').value;
@@ -1308,6 +1329,84 @@ async function courseStats(e){
     if (k === 'pdf') { const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0;left:-9999px'; document.body.appendChild(f); f.contentDocument.open(); f.contentDocument.write(repHTML()); f.contentDocument.close(); setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch(_){} setTimeout(() => f.remove(), 4000); }, 400); return; }
     if (k === 'fb') { return (window.basmaFeedback ? window.basmaFeedback(e) : toast('ردود الحفل الختامي تظهر هنا بعد تفعيل استمارة الحفل')); }
   });
+}
+
+/* ===== الشاشة الرئيسية: الأعضاء والبرامج ===== */
+const HUB = {tab: '', prog: '', sub: '', q: '', sel: new Set()};
+function evStatus(e){ const X = exOf(e), t = (S.today || new Date().toISOString().slice(0,10)).slice(0,10), a = String(e.date || '').slice(0,10), b = X.ed && X.ed > a ? X.ed : a; if (!a) return ['قريبًا','soon']; if (b < t) return ['منتهي','done']; if (a > t) return ['قريبًا','soon']; return ['جارٍ الآن','live']; }
+function evColors(e){ const X = exOf(e), par = X.par ? S.events.find(x => x.id === X.par) : null, P = par ? exOf(par) : {}; return [X.c || P.c || '#5b3f9e', X.c2 || P.c2 || '#c9a227']; }
+function waNum(p){ let n = String(p || '').replace(/\D/g, ''); if (/^05\d{8}$/.test(n)) n = '966' + n.slice(1); else if (/^5\d{8}$/.test(n)) n = '966' + n; return n.length >= 9 ? n : ''; }
+function regOf(p){ return String(p.reg || '').split(',').filter(Boolean); }
+function exInfo(p){ const a = String(p.extra || '').split('|'); return {dob: a[0] || '', gender: a[1] || '', qual: a[2] || '', interest: a[3] || '', age: a[4] || ''}; }
+function personRow(p){
+  const evs = regOf(p).map(id => S.events.find(e => e.id === id)).filter(Boolean), wa = waNum(p.phone), I = exInfo(p);
+  const tags = evs.slice(0, 3).map(e => { const [c] = evColors(e); return `<span class="pr-tag" style="--c:${c}">${esc(e.name)}</span>`; }).join('') + (evs.length > 3 ? `<span class="pr-tag">+${evs.length - 3}</span>` : '');
+  const meta = [p.cat, p.dept, p.country, I.age && (I.age + ' سنة'), I.qual].filter(Boolean).map(esc).join(' · ');
+  return `<div class="pr" data-id="${esc(p.id)}"><label class="pr-ck"><input type="checkbox" data-ck="${esc(p.id)}" ${HUB.sel.has(p.id) ? 'checked' : ''}></label>${av(p)}
+    <div class="pr-main"><b>${esc(p.name)}</b><small>${meta}</small><div class="pr-tags">${tags}</div></div>
+    <div class="pr-ct">${p.phone ? `<span class="num" dir="ltr">${esc(p.phone)}</span>` : '<span class="muted">—</span>'}${p.email ? `<small dir="ltr">${esc(p.email)}</small>` : ''}</div>
+    ${p.note ? `<div class="pr-note" title="ملاحظة">📝 ${esc(p.note)}</div>` : '<div class="pr-note muted"></div>'}
+    <div class="pr-acts">${wa ? `<a class="pr-b wa" target="_blank" rel="noopener" href="https://wa.me/${wa}" title="واتساب">💬</a>` : ''}${p.email ? `<a class="pr-b" href="mailto:${esc(p.email)}" title="بريد">✉️</a>` : ''}<button class="pr-b" data-card="${esc(p.id)}" title="البطاقة">🎟️</button>${can(3) ? `<button class="pr-b" data-edit="${esc(p.id)}" title="تعديل">✏️</button>` : ''}</div></div>`;
+}
+function msgBar(list){
+  const n = HUB.sel.size;
+  return `<div class="msgbar ${n ? 'on' : ''}"><div class="mb-top"><b>✅ ${n} محدد</b><button class="btn sm" data-mb="all">تحديد الكل (${list.length})</button><button class="btn sm" data-mb="none">إلغاء التحديد</button></div>
+    ${n ? `<div class="mb-body"><textarea class="in" id="mbText" rows="3" placeholder="اكتب الرسالة… يمكنك استخدام {الاسم} و{الدورة} و{ملاحظة} لتتخصص لكل شخص">${esc(HUB.msg || '')}</textarea>
+    <div class="mb-acts"><button class="btn gold sm" data-mb="wa">💬 واتساب</button><button class="btn sm" data-mb="mail">✉️ بريد موحّد</button><button class="btn sm" data-mb="each">✍️ رسالة مختلفة لكل شخص</button></div><div id="mbOut"></div></div>` : ''}</div>`;
+}
+function fillMsg(t, p, ev){ return String(t || '').replace(/\{الاسم\}/g, String(p.name || '').split(' ')[0]).replace(/\{الاسم الكامل\}/g, p.name || '').replace(/\{الدورة\}/g, ev ? ev.name : '').replace(/\{ملاحظة\}/g, p.note || ''); }
+function renderHub(){
+  const host = document.getElementById('hub'); if (!host || !S.people) return;
+  const evs = (S.events || []).filter(e => String(e.active) !== '0'), mains = evs.filter(e => !exOf(e).par);
+  const tiles = `<div class="hub-tiles"><button class="hub-t ${HUB.tab === 'm' ? 'on' : ''}" data-tab="m"><span class="ht-ic">👥</span><span><b>الأعضاء</b><small>${S.people.length} عضو في المركز</small></span></button><button class="hub-t ${HUB.tab === 'p' ? 'on' : ''}" data-tab="p"><span class="ht-ic">📚</span><span><b>البرامج</b><small>${mains.length} برنامج · ${evs.length - mains.length} دورة فرعية</small></span></button></div>`;
+  let body = '';
+  if (HUB.tab === 'p' && !HUB.prog) {
+    const order = {live: 0, soon: 1, done: 2};
+    body = `<div class="hub-h"><h3>📚 البرامج</h3></div><div class="pg-grid">${mains.slice().sort((a, b) => order[evStatus(a)[1]] - order[evStatus(b)[1]] || String(b.date).localeCompare(String(a.date))).map(e => {
+      const [c1, c2] = evColors(e), st = evStatus(e), kids = evs.filter(k => exOf(k).par === e.id), ids = [e.id].concat(kids.map(k => k.id)), n = S.people.filter(p => regOf(p).some(r => ids.includes(r))).length, H = evHoursOf(e);
+      return `<button class="pg" data-prog="${esc(e.id)}" style="--a:${c1};--b:${c2}"><span class="pg-st ${st[1]}">${st[1] === 'live' ? '🟢' : st[1] === 'soon' ? '🕒' : '✔️'} ${st[0]}</span><b>${esc(e.name)}</b><small>${esc(rangeTxt(e) || dDate(String(e.date).slice(0,10)))}</small><span class="pg-m"><span>👥 ${n}</span>${kids.length ? `<span>📂 ${kids.length} دورات</span>` : ''}${H && H.total ? `<span>⏱️ ${hrsTxt(H.total)}</span>` : ''}</span></button>`; }).join('') || '<div class="cs-empty">لا توجد برامج بعد — أضفها من «الفعاليات»</div>'}</div>`;
+  } else if (HUB.tab) {
+    let list = S.people, head = '';
+    if (HUB.tab === 'p') {
+      const e = evs.find(x => x.id === HUB.prog); if (!e) { HUB.prog = ''; return renderHub(); }
+      const kids = evs.filter(k => exOf(k).par === e.id), ids = HUB.sub ? [HUB.sub] : [e.id].concat(kids.map(k => k.id)), [c1, c2] = evColors(e), st = evStatus(e), X = exOf(e), H = evHoursOf(e);
+      list = S.people.filter(p => regOf(p).some(r => ids.includes(r)));
+      head = `<div class="pg-head" style="--a:${c1};--b:${c2}"><button class="btn sm" data-back="1">→ البرامج</button><div class="pgh-t"><span class="pg-st ${st[1]}">${st[0]}</span><h3>${esc(e.name)}</h3><small>${esc([rangeTxt(e), [e.place, X.hall].filter(Boolean).join(' · '), X.fac && '🧑‍🏫 ' + X.fac, H && H.total ? '⏱️ ' + hrsTxt(H.total) + ' تدريبية' : ''].filter(Boolean).join(' · '))}</small></div>
+        <div class="pgh-acts"><button class="trio-b t5" data-ea="stats"><i>📊</i><small>الإحصائيات</small></button><button class="trio-b t1" data-ea="claim"><i>🎟️</i><small>البطاقات</small></button><button class="trio-b t2" data-ea="qr"><i>📝</i><small>الاشتراك</small></button><button class="trio-b t3" data-ea="cer"><i>🎓</i><small>الحفل</small></button><button class="trio-b t6" data-ea="fb"><i>💬</i><small>الردود</small></button></div></div>
+        ${kids.length ? `<div class="sub-chips"><button class="fb-chip ${!HUB.sub ? 'on' : ''}" data-sub="">الكل</button>${kids.map(k => `<button class="fb-chip ${HUB.sub === k.id ? 'on' : ''}" data-sub="${esc(k.id)}">${esc(k.name)} · ${S.people.filter(p => regOf(p).includes(k.id)).length}</button>`).join('')}</div>` : ''}`;
+    } else head = `<div class="hub-h"><h3>👥 أعضاء المركز</h3></div>`;
+    const q = HUB.q.trim(); const shown = q ? list.filter(p => (p.name + ' ' + (p.phone || '') + ' ' + (p.cat || '')).includes(q)) : list;
+    body = head + `<div class="hub-tools"><input class="in" id="hubQ" placeholder="🔎 ابحث بالاسم أو الجوال" value="${esc(HUB.q)}"><span class="muted">${shown.length} شخص</span>${can(3) ? '<button class="btn sm" data-addp="1">➕ إضافة عضو</button>' : ''}</div>` + msgBar(shown) + `<div class="pr-list">${shown.slice(0, 400).map(personRow).join('') || '<div class="cs-empty">لا يوجد أعضاء هنا بعد</div>'}</div>`;
+    HUB._shown = shown;
+  }
+  host.innerHTML = tiles + body;
+  const qi = document.getElementById('hubQ'); if (qi) qi.oninput = () => { HUB.q = qi.value; clearTimeout(renderHub.t); renderHub.t = setTimeout(() => { renderHub(); const n = document.getElementById('hubQ'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); };
+  const mt = document.getElementById('mbText'); if (mt) mt.oninput = () => HUB.msg = mt.value;
+  if (!host.dataset.w) { host.dataset.w = 1; host.addEventListener('click', hubClick); host.addEventListener('change', ev => { const c = ev.target.closest('[data-ck]'); if (c) { c.checked ? HUB.sel.add(c.dataset.ck) : HUB.sel.delete(c.dataset.ck); renderHub(); } }); }
+}
+function hubClick(ev){
+  const t = ev.target.closest('[data-tab],[data-prog],[data-back],[data-sub],[data-card],[data-edit],[data-mb],[data-ea],[data-addp]'); if (!t) return;
+  const d = t.dataset, P = id => S.people.find(p => p.id === id);
+  if (d.tab) { HUB.tab = HUB.tab === d.tab && !HUB.prog ? '' : d.tab; HUB.prog = ''; HUB.sub = ''; HUB.sel.clear(); return renderHub(); }
+  if (d.prog) { HUB.prog = d.prog; HUB.sub = ''; HUB.sel.clear(); renderHub(); document.getElementById('hub').scrollIntoView({behavior: 'smooth'}); return; }
+  if (d.back) { HUB.prog = ''; HUB.sub = ''; return renderHub(); }
+  if (d.sub !== undefined && t.classList.contains('fb-chip')) { HUB.sub = d.sub; return renderHub(); }
+  if (d.card) { const p = P(d.card); if (p) openCard(p); return; }
+  if (d.edit) { const p = P(d.edit); if (p) { go('people'); editPerson(p); } return; }
+  if (d.addp) { go('people'); try { (document.querySelector('[data-a="addPerson"],#addPerson,#pAdd') || {}).click?.(); } catch(_){} return; }
+  if (d.ea) { return evAct(HUB.sub || HUB.prog, d.ea); }
+  if (d.mb) {
+    const shown = HUB._shown || [];
+    if (d.mb === 'all') { shown.forEach(p => HUB.sel.add(p.id)); return renderHub(); }
+    if (d.mb === 'none') { HUB.sel.clear(); return renderHub(); }
+    const sel = S.people.filter(p => HUB.sel.has(p.id)), txt = (document.getElementById('mbText') || {}).value || '', ev = HUB.prog ? S.events.find(e => e.id === (HUB.sub || HUB.prog)) : null, out = document.getElementById('mbOut');
+    if (!txt.trim() && d.mb !== 'each') { toast('اكتب نص الرسالة أولًا', true); return; }
+    if (d.mb === 'wa') { out.innerHTML = `<div class="mb-q"><small>اضغط على كل اسم لفتح واتساب برسالته الجاهزة:</small>${sel.map(p => { const w = waNum(p.phone); return w ? `<a class="mb-l" target="_blank" rel="noopener" href="https://wa.me/${w}?text=${encodeURIComponent(fillMsg(txt, p, ev))}" onclick="this.classList.add('done')">💬 ${esc(p.name)}</a>` : `<span class="mb-l off">⚠️ ${esc(p.name)} — بلا جوال</span>`; }).join('')}</div>`; return; }
+    if (d.mb === 'mail') { const ms = sel.filter(p => p.email).map(p => p.email); if (!ms.length) { toast('لا يوجد بريد للمحددين', true); return; } const uni = !/\{/.test(txt);
+      out.innerHTML = uni ? `<div class="mb-q"><a class="btn gold sm" href="mailto:?bcc=${encodeURIComponent(ms.join(','))}&subject=${encodeURIComponent(ev ? ev.name : ((S.set && S.set.org) || ''))}&body=${encodeURIComponent(txt)}">✉️ فتح البريد لـ ${ms.length} شخص</a></div>` : `<div class="mb-q">${sel.filter(p => p.email).map(p => `<a class="mb-l" href="mailto:${esc(p.email)}?subject=${encodeURIComponent(ev ? ev.name : '')}&body=${encodeURIComponent(fillMsg(txt, p, ev))}" onclick="this.classList.add('done')">✉️ ${esc(p.name)}</a>`).join('')}</div>`; return; }
+    if (d.mb === 'each') { out.innerHTML = `<div class="mb-each">${sel.map(p => `<div class="mb-e"><b>${esc(p.name)}</b><textarea class="in" rows="2" data-pid="${esc(p.id)}">${esc(fillMsg(txt, p, ev))}</textarea><span>${waNum(p.phone) ? `<button class="btn sm" data-send="wa" data-pid="${esc(p.id)}">💬</button>` : ''}${p.email ? `<button class="btn sm" data-send="mail" data-pid="${esc(p.id)}">✉️</button>` : ''}</span></div>`).join('')}</div>`;
+      out.onclick = e2 => { const b = e2.target.closest('[data-send]'); if (!b) return; const p = P(b.dataset.pid), m = out.querySelector(`textarea[data-pid="${b.dataset.pid}"]`).value; const u = b.dataset.send === 'wa' ? `https://wa.me/${waNum(p.phone)}?text=${encodeURIComponent(m)}` : `mailto:${p.email}?subject=${encodeURIComponent(ev ? ev.name : '')}&body=${encodeURIComponent(m)}`; window.open(u, '_blank'); b.textContent = '✓'; }; return; }
+  }
 }
 function evAct(id, a){
   const e = S.events.find(x => x.id === id); if (!e) return;

@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&family=Noto+Kufi+Arabic:wght@400;500;600;700&family=Aref+Ruqaa:wght@700&family=Readex+Pro:wght@300;400;500;600;700&family=El+Messiri:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=68">
+<link rel="stylesheet" href="styles.css?v=69">
 </head>
 <body data-view="login">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -80,11 +80,19 @@
     <div id="gVisit" class="stack" hidden>
       <div id="vEvents" class="vev"></div>
       <div id="vForm" class="stack" hidden>
-        <div class="vsel" id="vSel"></div>
-        <label class="f lt">الاسم الثلاثي<input class="in" id="vName" maxlength="80" autocomplete="name"></label>
-        <div class="grid2"><label class="f lt">الجوال<input class="in" id="vPhone" dir="ltr" maxlength="10" inputmode="tel" placeholder="05xxxxxxxx" autocomplete="tel"></label>
-        <label class="f lt">الصفة<select class="in" id="vCat" data-other="vCatOther"><option>زائر</option><option>زائرة</option><option>ضيف</option><option value="__other">أخرى…</option></select><input class="in" id="vCatOther" placeholder="اكتب الصفة بنفسك…" maxlength="30" hidden style="margin-top:6px"></label></div>
-        <label class="f lt">البريد (اختياري)<input class="in" id="vMail" dir="ltr" maxlength="120" type="email" autocomplete="email"></label>
+        <div class="vf-l">🎯 الورشة المختارة</div><div class="vsel" id="vSel"></div>
+        <div class="vf-h">📝 بيانات التسجيل</div>
+        <label class="f lt">👤 الاسم الرباعي<input class="in" id="vName" maxlength="80" autocomplete="name" placeholder="الاسم الأول واسم الأب والجد والعائلة"></label>
+        <div class="grid2"><label class="f lt">🪪 رقم الهوية / الإقامة<input class="in num" id="vNid" dir="ltr" maxlength="10" inputmode="numeric" placeholder="1xxxxxxxxx"></label>
+        <label class="f lt">📱 الجوال<input class="in" id="vPhone" dir="ltr" maxlength="10" inputmode="tel" placeholder="05xxxxxxxx" autocomplete="tel"></label></div>
+        <div class="grid2"><label class="f lt">🎂 تاريخ الميلاد<input class="in" id="vDob" type="date" max="2026-12-31"></label>
+        <label class="f lt">🔢 العمر<input class="in num" id="vAge" type="number" min="5" max="99" placeholder="يُحسب تلقائيًا"></label></div>
+        <div class="grid2"><label class="f lt">🚻 الجنس<select class="in" id="vGender"><option value="">اختر</option><option>ذكر</option><option>أنثى</option></select></label>
+        <label class="f lt">🌍 الجنسية<select class="in" id="vNat" data-other="vNatOther"><option value="">اختر</option><option>سعودي</option><option>يمني</option><option>مصري</option><option>سوداني</option><option>سوري</option><option>أردني</option><option>باكستاني</option><option>هندي</option><option value="__other">أخرى…</option></select><input class="in" id="vNatOther" placeholder="اكتب الجنسية" maxlength="30" hidden style="margin-top:6px"></label></div>
+        <label class="f lt">✉️ البريد الإلكتروني<input class="in" id="vMail" dir="ltr" maxlength="120" type="email" autocomplete="email" placeholder="name@example.com"></label>
+        <div class="grid2"><label class="f lt">🎓 المؤهل<select class="in" id="vQual"><option value="">اختر</option><option>ابتدائي</option><option>متوسط</option><option>ثانوي</option><option>دبلوم</option><option>بكالوريوس</option><option>ماجستير</option><option>دكتوراه</option><option>أخرى</option></select></label>
+        <label class="f lt">💡 مجال الاهتمام<input class="in" id="vInt" maxlength="60" list="vIntList" placeholder="مثال: الذكاء الاصطناعي"><datalist id="vIntList"><option>الذكاء الاصطناعي</option><option>البرمجة</option><option>التصميم</option><option>ريادة الأعمال</option><option>العلوم</option><option>القدرات والتحصيلي</option><option>اللغات</option><option>المهارات الشخصية</option></datalist></label></div>
+        <label class="f lt">🏷️ الصفة<select class="in" id="vCat" data-other="vCatOther"><option>زائر</option><option>زائرة</option><option>ضيف</option><option value="__other">أخرى…</option></select><input class="in" id="vCatOther" placeholder="اكتب الصفة بنفسك…" maxlength="30" hidden style="margin-top:6px"></label>
         <input id="vHp" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
         <button class="btn gold big" type="button" id="vGo"><svg><use href="#i-event"/></svg>تأكيد التسجيل واستلام التذكرة</button>
         <button type="button" class="linkish" id="vBack">رجوع للفعاليات</button>
@@ -166,6 +174,8 @@
     </div>
   </div>
   <div class="stats" id="stats"></div>
+  <div id="hub"></div>
+  <div id="boardWrap" hidden>
   <div class="head">
     <div><h2>لوحة اليوم</h2><p class="muted small" id="boardInfo"></p></div>
     <span class="spacer"></span>
@@ -174,6 +184,7 @@
     <input class="in slim srch" id="boardSearch" placeholder="بحث بالاسم" aria-label="بحث">
   </div>
   <div class="board" id="board"></div>
+  </div>
 </section>
 
 <!-- SCAN -->
@@ -495,6 +506,6 @@
 <script defer src="config.js"></script>
 <script defer src="vendor/jszip.min.js"></script>
 <script defer src="vendor/qrgen.js"></script>
-<script defer src="app.js?v=68"></script>
+<script defer src="app.js?v=69"></script>
 </body>
 </html>
