@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&family=Noto+Kufi+Arabic:wght@400;500;600;700&family=Aref+Ruqaa:wght@700&family=Readex+Pro:wght@300;400;500;600;700&family=El+Messiri:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=64">
+<link rel="stylesheet" href="styles.css?v=65">
 </head>
 <body data-view="login">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -291,15 +291,17 @@
       <h3 id="evTitle">فعالية جديدة</h3>
       <div class="stack" style="margin-top:14px">
         <label class="f">اسم الفعالية<input class="in" id="evName" required maxlength="80" placeholder="ملتقى أولياء الأمور"></label>
-        <label class="f">موقع الدورة<input class="in" id="evPlace" maxlength="80" placeholder="القاعة / المدينة / رابط الدورة"></label>
-        <label class="f">البرنامج الرئيسي (اختياري — يجعل هذه الفعالية برنامجًا فرعيًا تحته)<select class="in" id="evParent"><option value="">بدون — برنامج مستقل</option></select></label>
+        <div class="grid2"><label class="f">📍 مكان الانعقاد<input class="in" id="evPlace" maxlength="80" placeholder="المركز / المدينة / رابط الدورة"></label><label class="f">🚪 القاعة<input class="in" id="evHall" maxlength="50" placeholder="قاعة 1 / المسرح"></label></div>
+        <label class="f">🗂️ البرنامج الرئيسي (اختياري — يجعل هذه الدورة فرعية تحته)<select class="in" id="evParent"><option value="">بدون — برنامج رئيسي مستقل</option></select></label>
         <label class="f" style="display:none">الجهات الراعية<input class="in" id="evSp" maxlength="110" placeholder="اسم الجهة الراعية، يمكن كتابة أكثر من جهة"></label>
-        <div class="grid2"><label class="f">لون الدورة<input class="in" type="color" id="evColor" value="#2f7a76" style="height:44px;padding:4px"></label><label class="f">اللون الثانوي<input class="in" type="color" id="evColor2" value="#c9a227" style="height:44px;padding:4px"></label></div>
-        <div class="grid3"><label class="f">تاريخ البداية<input class="in" type="date" id="evDate" required></label><label class="f">البداية<input class="in" type="time" id="evStart"></label><label class="f">النهاية<input class="in" type="time" id="evEnd"></label></div>
-        <label class="f">تاريخ النهاية (للدورات متعددة الأيام، اتركه فارغًا ليوم واحد)<input class="in" type="date" id="evEndDate"></label>
-        <label class="f">أيام مستثناة (ما عدا)، مثال: الجمعة، 2026-12-18<input class="in" id="evEx" maxlength="70" placeholder="الجمعة، السبت أو تواريخ محددة"></label>
+        <label class="f">🧑‍🏫 الميسّر / المدرب<input class="in" id="evFac" maxlength="60" placeholder="اسم ميسّر الدورة"></label>
+        <div class="grid2"><label class="f">🎨 لون الدورة<input class="in" type="color" id="evColor" value="#2f7a76" style="height:44px;padding:4px"></label><label class="f">اللون الثانوي<input class="in" type="color" id="evColor2" value="#c9a227" style="height:44px;padding:4px"></label></div>
+        <div class="ev-dates"><label class="f">📅 تاريخ البداية<input class="in" type="date" id="evDate" required></label><label class="f">🏁 تاريخ النهاية<input class="in" type="date" id="evEndDate"></label></div>
+        <div class="ev-dates"><label class="f">🕘 من الساعة<input class="in" type="time" id="evStart"></label><label class="f">🕛 إلى الساعة<input class="in" type="time" id="evEnd"></label></div>
+        <label class="f">🚫 أيام مستثناة (ما عدا) — أيام أو تواريخ، مثال: الجمعة، السبت، 2026-12-18<input class="in" id="evEx" maxlength="70" placeholder="الجمعة، السبت"></label>
+        <div class="ev-hours" id="evHoursBox"></div>
         <label class="f">وصف مختصر يظهر للجمهور<input class="in" id="evDesc" maxlength="300"></label>
-        <div class="f">أسماء المشاركين في هذه الفعالية (اختياري)<div class="stack" style="gap:6px"><select class="in" id="evNamesCat"><option>متدرب</option><option>متدربة</option><option>مدرب</option><option>مدربة</option><option>إداري</option><option>منسق</option><option>منظم</option><option>مسيّر</option><option>مشرف</option></select><textarea class="in" id="evNames" rows="5" style="width:100%" placeholder="اسم في كل سطر، والصق قائمة كاملة (يمكن إضافة القسم بعد فاصلة)"></textarea><small class="muted">تُحفظ الأسماء وتُربط بهذه الفعالية وتصدر لها البطاقات. الاسم المكرر لا يتكرر.</small></div></div>
+        <div class="f">أسماء المشاركين في هذه الفعالية (اختياري)<div class="stack" style="gap:6px"><select class="in" id="evNamesCat"><option>متدرب</option><option>متدربة</option><option>مدرب</option><option>مدربة</option><option>إداري</option><option>منسق</option><option>منظم</option><option>مسيّر</option><option>مشرف</option></select><label class="btn ev-xl">📥 رفع ملف إكسل للطلاب (الاسم، القسم…)<input type="file" id="evNamesFile" accept=".xlsx,.csv" hidden></label><textarea class="in" id="evNames" rows="5" style="width:100%" placeholder="اسم في كل سطر، والصق قائمة كاملة (يمكن إضافة القسم بعد فاصلة)"></textarea><small class="muted">تُحفظ الأسماء وتُربط بهذه الفعالية وتصدر لها البطاقات. الاسم المكرر لا يتكرر.</small></div></div>
         <div class="f">الرعاة: اسم وشعار لكل راعي (اختياري)<div class="stack" style="gap:6px"><label class="f" style="font-weight:400">شعار الدورة<input type="file" accept="image/*" data-evm="0"></label><label class="f" style="font-weight:400">الراعي 1<input class="in" data-spn="1" maxlength="26" placeholder="اسم الراعي" style="margin-bottom:4px"><input type="file" accept="image/*" data-evm="1"></label><label class="f" style="font-weight:400">الراعي 2<input class="in" data-spn="2" maxlength="26" placeholder="اسم الراعي" style="margin-bottom:4px"><input type="file" accept="image/*" data-evm="2"></label><label class="f" style="font-weight:400">الراعي 3<input class="in" data-spn="3" maxlength="26" placeholder="اسم الراعي" style="margin-bottom:4px"><input type="file" accept="image/*" data-evm="3"></label><label class="f" style="font-weight:400">الراعي 4<input class="in" data-spn="4" maxlength="26" placeholder="اسم الراعي" style="margin-bottom:4px"><input type="file" accept="image/*" data-evm="4"></label><small class="muted">عند التعديل: اتركها فارغة للإبقاء على الشعارات الحالية. اختر الصورة وستُصغَّر تلقائيًا.</small></div></div>
         <div class="grid2"><label class="f">السعة (0 = بلا حد)<input class="in" type="number" min="0" id="evCap" value="0"></label><div class="f">خيارات<div class="row" style="gap:6px"><label class="chk"><input type="checkbox" id="evOpen" checked> تسجيل الجمهور مفتوح</label><label class="chk"><input type="checkbox" id="evCert" checked> شهادة للحاضرين</label></div></div></div>
       </div>
@@ -493,6 +495,6 @@
 <script defer src="config.js"></script>
 <script defer src="vendor/jszip.min.js"></script>
 <script defer src="vendor/qrgen.js"></script>
-<script defer src="app.js?v=64"></script>
+<script defer src="app.js?v=65"></script>
 </body>
 </html>
