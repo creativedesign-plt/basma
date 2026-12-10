@@ -1186,6 +1186,7 @@ function evAct(id, a){
   if (a === 'rep') return window.basmaEvReport && window.basmaEvReport(e);
   if (a === 'scan') { go('scan'); $('scanEvent').value = id; return; }
   if (a === 'log') { go('reports'); repTab('day'); $('logEvent').value = id; $('logDate').value = String(e.date).slice(0,10); loadDay(); return; }
+  if (a === 'qr' && !isCampCardEvent(e)) return linkBox('📝 الاشتراك — ' + e.name, 'يمسح الطالب الرمز ويسجّل في الدورة ويستلم تذكرته فورًا', orgLink() + '#ev-' + id, e, 'register');
   if (a === 'qr') { const url = orgLink() + '#ev-' + id; return ask(e.name, 'رابط تسجيل الجمهور في هذه الفعالية', [], {info: `<div class="linkbox"><canvas id="evQr" width="240" height="240"></canvas><div style="min-width:0;flex:1"><code class="num">${esc(url)}</code><div class="row" style="margin-top:10px"><button type="button" class="btn sm" id="evCopy">نسخ</button><button type="button" class="btn sm" id="evQrSave">حفظ QR</button></div></div></div>`, okText: 'إغلاق', after(){ qrCanvas($('evQr'), url); $('evCopy').onclick = () => copy(url); $('evQrSave').onclick = () => isCampCardEvent(e) ? saveCampPoster(url,'register','png',e).catch(x=>toast(x.message,true)) : qrPoster(url,e.name,'سجّل حضورك واستلم تذكرتك'); }}); }
   if (a === 'edit') { evEdit = id; $('evTitle').textContent = 'تعديل الفعالية'; $('evCancel').hidden = false; $('evName').value = e.name; $('evPlace').value = e.place || ''; $('evDate').value = String(e.date).slice(0,10); $('evStart').value = String(e.start || '').slice(0,5); $('evEnd').value = String(e.end || '').slice(0,5); { const X = exOf(e); $('evDesc').value = X.desc; $('evColor').value = X.c || '#2f7a76'; $('evColor2').value = X.c2 || '#c9a227'; $('evSp').value = X.spr; spFill(X.spr); $('evEndDate').value = X.ed; $('evEx').value = X.ex; $('evColor').dataset.set = X.c ? '1' : ''; } $('evCap').value = +e.cap || 0; $('evOpen').checked = +e.open === 1; $('evCert').checked = +e.cert === 1; fillParent(id, exOf(e).par || ''); $('evName').focus(); return; }
   if (a === 'del') ask('حذف الفعالية؟', e.name, [], {danger:true}).then(ok => ok && api('eventDelete', {id}).then(() => { S.events = S.events.filter(x => x.id !== id); fillEvents(); renderEvents(); }).catch(x => toast(x.message, true)));
@@ -1459,16 +1460,72 @@ function wire(){
   window.addEventListener('online', () => { setNet(true); flushQueue(); }); window.addEventListener('offline', () => setNet(false));
 }
 
+/* ===== ملصق الدورة الراقي: هوية الدورة + الرعاة — للبطاقات والاشتراك والحفل الختامي ===== */
+async function coursePoster(e, url, mode, kind){
+  await fonts();
+  const X = exOf(e), par = X.par ? (S.events || []).find(x => x.id === X.par) : null, PX = par ? exOf(par) : null;
+  const col = X.c || (PX && PX.c) || cdPal(S.set).col, acc = X.c2 || (PX && PX.c2) || cdPal(S.set).acc;
+  const W = 2480, H = 3508, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const TXT = {pickup: ['🎟️', 'استلم بطاقتك', ['امسح الرمز، ابحث عن اسمك', 'واستلم بطاقتك الرسمية']], register: ['📝', 'سجّل الآن', ['امسح الرمز واختر دورتك', 'وسجّل لتستلم تذكرتك فورًا']], ceremony: ['🎓', 'الحفل الختامي', ['امسح الرمز لمشاهدة لوحة الخريجين', 'واستلام بطاقتك وشهادتك']]}[mode];
+  // الخلفية: لون الدورة بتدرّج عميق
+  const bg = g.createLinearGradient(0, 0, W * .3, H); bg.addColorStop(0, shade(col, .14)); bg.addColorStop(.55, col); bg.addColorStop(1, shade(col, -.42)); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // خطوط البصمة الزخرفية
+  g.save(); g.globalAlpha = .10; g.strokeStyle = acc; g.lineWidth = 5;
+  for (let i = 0; i < 26; i++) { g.beginPath(); g.ellipse(W * .5, H * 1.02, 140 + i * 70, 180 + i * 92, 0, Math.PI, Math.PI * 2); g.stroke(); }
+  g.restore();
+  // إطار ذهبي رفيع
+  g.strokeStyle = acc; g.lineWidth = 10; g.beginPath(); g.roundRect(90, 90, W - 180, H - 180, 70); g.stroke();
+  g.globalAlpha = .45; g.lineWidth = 3; g.beginPath(); g.roundRect(125, 125, W - 250, H - 250, 56); g.stroke(); g.globalAlpha = 1;
+  g.direction = 'rtl'; g.textAlign = 'center';
+  // الشعار والمؤسسة
+  const lg = await getLogo(S.set.logo || (window.BASMA_LOGO || ''));
+  if (lg) { g.fillStyle = '#fff'; g.beginPath(); g.roundRect(W / 2 - 170, 230, 340, 340, 90); g.fill(); const k = Math.min(270 / lg.width, 270 / lg.height); g.drawImage(lg, W / 2 - lg.width * k / 2, 400 - lg.height * k / 2, lg.width * k, lg.height * k); }
+  g.fillStyle = shade(acc, .35); g.font = '600 70px "Readex Pro"'; g.fillText(S.set.org || '', W / 2, 680, W - 400);
+  // العنوان
+  g.font = '150px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif'; g.fillText(TXT[0], W / 2, 880);
+  g.fillStyle = '#fff'; g.font = '700 190px "El Messiri"'; g.fillText(TXT[1], W / 2, 1100, W - 360);
+  if (par) { g.fillStyle = shade(acc, .4); g.font = '600 66px "Readex Pro"'; g.fillText(par.name, W / 2, 1210, W - 400); }
+  g.fillStyle = '#fff'; g.font = '700 104px "El Messiri"'; wrap(g, e.name, W - 420).slice(0, 2).forEach((l, i) => g.fillText(l, W / 2, (par ? 1340 : 1250) + i * 118));
+  // بطاقة الـQR
+  const qs = 1180, qx = (W - qs) / 2, qy = 1500;
+  g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 70; g.shadowOffsetY = 26; g.fillStyle = '#FFFDF8'; g.beginPath(); g.roundRect(qx - 70, qy - 70, qs + 140, qs + 140, 90); g.fill(); g.restore();
+  g.strokeStyle = acc; g.lineWidth = 8; g.beginPath(); g.roundRect(qx - 40, qy - 40, qs + 80, qs + 80, 70); g.stroke();
+  drawQR(g, url, qx, qy, qs, shade(col, -.45));
+  // التعليمات
+  g.fillStyle = '#fff'; g.font = '600 78px "Readex Pro"'; TXT[2].forEach((t, i) => g.fillText(t, W / 2, 2930 + i * 104, W - 420));
+  // التاريخ والمكان
+  const meta = [rangeTxt(e) || String(e.date || '').slice(0, 10), e.place].filter(Boolean).join('  ·  ');
+  if (meta) { g.fillStyle = shade(acc, .35); g.font = '500 58px "Readex Pro"'; g.fillText(meta, W / 2, 3175, W - 420); }
+  // الرعاة
+  let sp = [];
+  try { sp = await spItems({strip: await evMedia(e.id), spn: spNames(X.spr)}); if (!sp.length && par) sp = await spItems({strip: await evMedia(par.id), spn: spNames(PX.spr)}); } catch(x){}
+  const by = 3235, bh = 170;
+  g.fillStyle = '#FFFFFF'; g.beginPath(); g.roundRect(250, by, W - 500, bh, 60); g.fill();
+  if (sp.length) {
+    g.fillStyle = shade(col, -.2); g.font = '700 46px "Readex Pro"'; g.textAlign = 'right'; g.fillText('برعاية', W - 300, by + bh / 2 + 16); g.textAlign = 'center';
+    const slots = sp.slice(0, 5), sw = (W - 820) / slots.length;
+    slots.forEach((it, i) => { const cx = 330 + sw * i + sw / 2, cy = by + bh / 2;
+      if (it.im) { const k = Math.min((sw - 40) / it.im.width, 120 / it.im.height); g.drawImage(it.im, cx - it.im.width * k / 2, cy - it.im.height * k / 2, it.im.width * k, it.im.height * k); }
+      else { g.fillStyle = shade(col, -.3); g.font = '600 44px "Readex Pro"'; g.fillText(it.name, cx, cy + 15, sw - 30); } });
+  } else {
+    let cd = null; try { cd = await loadImg('icons/cd-logo.png'); } catch(x){}
+    if (cd) { const k = 120 / cd.height; g.drawImage(cd, W / 2 + 120, by + 25, cd.width * k, 120); }
+    g.fillStyle = shade(col, -.3); g.font = '600 50px "Readex Pro"'; g.fillText('بصمة · Creative Design', W / 2 - 140, by + bh / 2 + 18);
+  }
+  const name = TXT[1] + ' - ' + e.name;
+  if (kind === 'pdf') return saveBlob(claimPDF(c, 595.28, 841.89), name + ' - A4.pdf');
+  return new Promise(r => c.toBlob(b => { saveBlob(b, name + ' - A4.png'); r(); }));
+}
 /* ===== روابط الدورة الثلاثة: البطاقات · الاشتراك · الحفل الختامي ===== */
 function qsP(){ return new URLSearchParams((typeof CFG!=='undefined' && CFG.qs) || location.search); }
 function joinRoute(){ const v = qsP().get('join') || ''; return /^[A-Za-z0-9]{6,24}$/.test(v) ? v : ''; }
 function cerRoute(){ const v = qsP().get('cer') || ''; return /^[A-Za-z0-9]{6,24}$/.test(v) ? v : ''; }
 function linkFor(key, id, course){ const u = new URL(orgLink()); u.hash = ''; ['ev','claim','join','cer','course'].forEach(k => u.searchParams.delete(k)); u.searchParams.set(key, id); if (course) u.searchParams.set('course', course); return u.toString(); }
-function linkBox(title, sub, url, poster){
-  return ask(title, sub, [], {info: `<div class="linkbox"><canvas id="lkQr" width="240" height="240"></canvas><div style="min-width:0;flex:1"><code class="num">${esc(url)}</code><div class="row" style="margin-top:10px"><button type="button" class="btn sm" id="lkCopy">نسخ الرابط</button><button type="button" class="btn sm" id="lkSave">حفظ QR</button><a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">فتح</a></div></div></div>`, okText: 'إغلاق', after(){ qrCanvas($('lkQr'), url); $('lkCopy').onclick = () => copy(url); $('lkSave').onclick = () => qrPoster(url, poster[0], poster[1]); }});
+function linkBox(title, sub, url, ev, mode){
+  return ask(title, sub, [], {info: `<div class="linkbox"><canvas id="lkQr" width="240" height="240"></canvas><div style="min-width:0;flex:1"><code class="num">${esc(url)}</code><div class="row" style="margin-top:10px"><button type="button" class="btn sm" id="lkCopy">نسخ الرابط</button><button type="button" class="btn sm" id="lkPng">🖼️ ملصق PNG</button><button type="button" class="btn sm" id="lkPdf">📄 ملصق PDF A4</button><a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">فتح</a></div><p class="muted small" style="margin-top:8px">الملصق بهوية الدورة وألوانها ورعاتها، جاهز للطباعة.</p></div></div>`, okText: 'إغلاق', after(){ qrCanvas($('lkQr'), url); $('lkCopy').onclick = () => copy(url); $('lkPng').onclick = () => coursePoster(ev, url, mode, 'png').catch(x => toast(x.message, true)); $('lkPdf').onclick = () => coursePoster(ev, url, mode, 'pdf').catch(x => toast(x.message, true)); }});
 }
-function joinTools(e){ const url = linkFor('join', e.id); return linkBox('📝 الاشتراك — ' + e.name, 'يمسح الطالب الرمز، يختار دورته من دورات البرنامج، ويسجّل ويستلم تذكرته فورًا', url, [e.name, '📝 امسح واختر دورتك وسجّل الآن']); }
-function cerTools(e){ const par = exOf(e).par, main = par ? (S.events.find(x => x.id === par) || e) : e, url = linkFor('cer', main.id, par ? e.id : ''); return linkBox('🎓 الحفل الختامي — ' + e.name, 'صفحة الحفل: لوحة الخريجين، واستلام البطاقة، والدخول للشهادة', url, [e.name, '🎓 الحفل الختامي — امسح وشاهد لوحة الخريجين']); }
+function joinTools(e){ const url = linkFor('join', e.id); return linkBox('📝 الاشتراك — ' + e.name, 'يمسح الطالب الرمز، يختار دورته من دورات البرنامج، ويسجّل ويستلم تذكرته فورًا', url, e, 'register'); }
+function cerTools(e){ const par = exOf(e).par, main = par ? (S.events.find(x => x.id === par) || e) : e, url = linkFor('cer', main.id, par ? e.id : ''); return linkBox('🎓 الحفل الختامي — ' + e.name, 'صفحة الحفل: لوحة الخريجين، واستلام البطاقة، والدخول للشهادة', url, e, 'ceremony'); }
 async function cerScreen(){
   const id = cerRoute(); if (!id) return;
   ['portal','gate','app'].forEach(k => { if ($(k)) $(k).hidden = true; }); const w = $('welcome'); if (w) w.remove();
@@ -1548,7 +1605,7 @@ async function claimPoster(e,kind){
   if(e.id===BASMA_CAMP_MAIN)return saveCampPoster(claimURL(e.id),'pickup',kind,e);
   await fonts();const c=document.createElement('canvas');c.width=3508;c.height=4961;const g=c.getContext('2d');const u=claimURL(e.id);g.fillStyle='#2E2152';g.fillRect(0,0,c.width,c.height);g.strokeStyle='#C7B6EC';g.lineWidth=12;g.beginPath();g.roundRect(126,126,3256,4709,110);g.stroke();g.fillStyle='#fff';g.textAlign='center';g.direction='rtl';g.font='700 250px "Noto Kufi Arabic"';g.fillText('استلم بطاقتك',1754,830,2800);g.font='700 115px "Noto Naskh Arabic"';g.fillText(e.name,1754,1100,2770);claimQrSquares(g,u,704,1430,2100);g.fillStyle='#fff';g.font='600 132px "Noto Naskh Arabic"';g.fillText('امسح الرمز واستلم بطاقتك',1754,3970,2750);g.font='600 89px "Noto Kufi Arabic"';g.fillText('بصمة · Creative Design',1754,4570,2750);if(kind==='pdf')saveBlob(claimPDF(c,841.89,1190.55),'استلم بطاقتك - A3.pdf');else c.toBlob(b=>saveBlob(b,'استلم بطاقتك - 300dpi.png'));
 }
-function claimTools(e,course){const u=claimURL(e.id)+(course?'&course='+encodeURIComponent(course.id):'');return ask((course?course.name+' — ':'')+e.name,'استلم بطاقتك · رمز لا يعرض أسماء الأعضاء',[],{info:`<div class="linkbox"><canvas id="clPoster" width="240" height="240"></canvas><div><button id="clCopy" class="btn sm" type="button">نسخ الرابط</button> <button id="clPng" class="btn sm" type="button">PNG</button> <button id="clPdf" class="btn sm" type="button">PDF ${e.id===BASMA_CAMP_MAIN?'A4':'A3'}</button></div></div>`,okText:'إغلاق',after(){claimQrSquares($('clPoster').getContext('2d'),u,0,0,240);$('clCopy').onclick=()=>copy(u);$('clPng').onclick=()=>claimPoster(e,'png').catch(x=>toast(x.message,true));$('clPdf').onclick=()=>claimPoster(e,'pdf').catch(x=>toast(x.message,true));}});}
+function claimTools(e,course){const u=claimURL(e.id)+(course?'&course='+encodeURIComponent(course.id):'');if(e.id!==BASMA_CAMP_MAIN)return linkBox('🎟️ استلام البطاقات — '+(course?course.name:e.name),'يمسح العضو الرمز، يبحث عن اسمه، ويستلم بطاقته الرسمية',u,course||e,'pickup');return ask((course?course.name+' — ':'')+e.name,'استلم بطاقتك · رمز لا يعرض أسماء الأعضاء',[],{info:`<div class="linkbox"><canvas id="clPoster" width="240" height="240"></canvas><div><button id="clCopy" class="btn sm" type="button">نسخ الرابط</button> <button id="clPng" class="btn sm" type="button">PNG</button> <button id="clPdf" class="btn sm" type="button">PDF ${e.id===BASMA_CAMP_MAIN?'A4':'A3'}</button></div></div>`,okText:'إغلاق',after(){claimQrSquares($('clPoster').getContext('2d'),u,0,0,240);$('clCopy').onclick=()=>copy(u);$('clPng').onclick=()=>claimPoster(e,'png').catch(x=>toast(x.message,true));$('clPdf').onclick=()=>claimPoster(e,'pdf').catch(x=>toast(x.message,true));}});}
 async function claimScreen(fromMemberLogin){
   const id=claimRoute();if(!id)return;let wrap=document.getElementById('claimScreen');if(!wrap){wrap=document.createElement('main');wrap.id='claimScreen';wrap.dir='rtl';wrap.style.cssText='position:relative;z-index:2;min-height:80vh;max-width:740px;margin:38px auto;padding:22px;color:#fff';document.body.appendChild(wrap);}
   const mount=(body)=>{wrap.innerHTML='<section aria-label="استلم بطاقتك" style="background:#2e2152;border:1px solid #a991d7;border-radius:25px;padding:clamp(18px,5vw,42px);box-shadow:0 18px 48px #1b103a40;text-align:center">'+body+'<p style="opacity:.8;margin-top:28px">بصمة · Creative Design</p></section>';};
