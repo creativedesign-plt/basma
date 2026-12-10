@@ -74,8 +74,10 @@ async function api(a, d, opt){
   if (!S.srv) throw new Error('حدّد رابط خادم المؤسسة أولًا');
   const body = JSON.stringify({a, t: opt.noTok ? undefined : (S.tok || undefined), d: d || {}, n: nonce(), ts: Date.now() + S.skew});
   let r;
-  try { r = await fetch(S.srv, {method:'POST', body, headers:{'Content-Type':'text/plain;charset=utf-8'}, cache:'no-store', credentials:'omit', redirect:'follow'}); }
-  catch(e){ setNet(false); const x = new Error('تعذّر الاتصال بالخادم، تحقق من الإنترنت'); x.net = true; throw x; }
+  const _ac = typeof AbortController !== 'undefined' ? new AbortController() : null; const _to = _ac ? setTimeout(function(){ _ac.abort(); }, 30000) : 0;
+  try { r = await fetch(S.srv, {method:'POST', body, headers:{'Content-Type':'text/plain;charset=utf-8'}, cache:'no-store', credentials:'omit', redirect:'follow', signal: _ac ? _ac.signal : undefined}); }
+  catch(e){ clearTimeout(_to); setNet(false); const x = new Error('تعذّر الاتصال بالخادم، تحقق من الإنترنت'); x.net = true; throw x; }
+  clearTimeout(_to);
   setNet(true);
   let j; try { j = await r.json(); } catch(e){ throw new Error('استجابة غير صالحة من الخادم'); }
   if (!j.ok) { if (/ساعة الجهاز/.test(j.e) && !opt.retried) { await syncClock(); return api(a, d, Object.assign({}, opt, {retried:true})); }
