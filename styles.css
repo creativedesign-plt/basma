@@ -1087,3 +1087,6 @@ body.kiosk .k-welcome:not(.grand) .kw-hi{background:linear-gradient(100deg,var(-
 .cer-confetti span{position:absolute;top:-40px;left:calc(var(--i) * 10% + 3%);font-size:26px;animation:cerFall 7s linear infinite;animation-delay:calc(var(--i) * -.7s)}
 @keyframes cerFall{to{transform:translateY(110vh) rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.cer-confetti{display:none}}
+.trio-b.t4{background:#EEF3FA;border-color:#CFDCEF}
+.evr-acts{display:inline-flex;gap:4px;margin-inline-start:auto}
+.evr-acts .icon-btn{width:30px;height:30px;font-size:14px}
