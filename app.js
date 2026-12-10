@@ -604,13 +604,14 @@ async function startCam(){
       try { det = new BarcodeDetector({formats: fm}); } catch(_){ try { det = new BarcodeDetector(); } catch(__){} }
     }
     const id = $('camSel').value;
-    const tries = (id ? [{video: {deviceId: {exact: id}}}] : []).concat([{video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}}}, {video: {facingMode: 'environment'}}, {video: true}]);
+    const tries = (id ? [{video: {deviceId: {exact: id}}}] : []).concat([{video: {facingMode: {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1080}, frameRate: {ideal: 30}}}, {video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}}}, {video: {facingMode: 'environment'}}, {video: true}]);
     let err = null;
     for (const c of tries) {
       try { c.audio = false; stream = await navigator.mediaDevices.getUserMedia(c); break; }
       catch(e){ err = e; if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) break; }
     }
     if (!stream) throw err || {name: 'Unknown'};
+    try { const tk = stream.getVideoTracks()[0], cp = tk.getCapabilities ? tk.getCapabilities() : {}; const adv = {}; if (cp.focusMode && cp.focusMode.indexOf('continuous') >= 0) adv.focusMode = 'continuous'; if (cp.exposureMode && cp.exposureMode.indexOf('continuous') >= 0) adv.exposureMode = 'continuous'; if (cp.whiteBalanceMode && cp.whiteBalanceMode.indexOf('continuous') >= 0) adv.whiteBalanceMode = 'continuous'; if (Object.keys(adv).length) await tk.applyConstraints({advanced: [adv]}); tk.onended = () => { if (stream) { stopCam(); setTimeout(startCam, 1500); } }; } catch(_){}
     const v = $('video'); v.setAttribute('playsinline', ''); v.muted = true; v.srcObject = stream;
     try { await v.play(); } catch(_){ await new Promise(r => setTimeout(r, 300)); await v.play(); }
     msg.textContent = '';
@@ -619,8 +620,21 @@ async function startCam(){
       const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
       if (cams.length > 1) { $('camSel').hidden = false; $('camSel').innerHTML = cams.map((c,i) => `<option value="${esc(c.deviceId)}">${esc(c.label || 'كاميرا ' + (i+1))}</option>`).join(''); }
     } catch(_){}
-    if (!det) { msg.textContent = 'الكاميرا تعمل لكن القراءة التلقائية غير مدعومة هنا. اكتب الرقم أو استخدم قارئ باركود.'; return; }
-    const loop = async () => { if (!stream) return; try { if (v.readyState >= 2) { const r = await det.detect(v); if (r[0]) onCode(r[0].rawValue); } } catch(e){} scanLoop = setTimeout(loop, 200); };
+    if (!det && !window.jsQR) { msg.textContent = 'الكاميرا تعمل لكن القراءة التلقائية غير مدعومة هنا. اكتب الرقم أو استخدم قارئ باركود.'; return; }
+    const cv = document.createElement('canvas'), cx = cv.getContext('2d', {willReadFrequently: true}); let fr = 0, work = false;
+    const decode = async () => {
+      let val = '';
+      if (det) { try { const r = await det.detect(v); if (r[0]) val = r[0].rawValue; } catch(_){} }
+      if (!val && window.jsQR && v.videoWidth) {
+        const w = v.videoWidth, h = v.videoHeight, full = fr % 3 === 0; fr++;
+        const side = full ? Math.min(w, h) : Math.round(Math.min(w, h) * 0.7), sx = Math.round((w - side) / 2), sy = Math.round((h - side) / 2), out = Math.min(720, side);
+        cv.width = out; cv.height = out; cx.drawImage(v, sx, sy, side, side, 0, 0, out, out);
+        const im = cx.getImageData(0, 0, out, out), q = jsQR(im.data, out, out, {inversionAttempts: fr % 2 ? 'attemptBoth' : 'dontInvert'});
+        if (q && q.data) val = q.data;
+      }
+      return val;
+    };
+    const loop = async () => { if (!stream) return; if (v.readyState >= 2 && !work) { work = true; try { const val = await decode(); if (val) onCode(val); } catch(e){} work = false; } scanLoop = setTimeout(loop, det ? 70 : 90); };
     loop();
   } catch(e){
     if (stream) { try { stream.getTracks().forEach(t => t.stop()); } catch(_){} stream = null; }
@@ -650,7 +664,7 @@ function afterScan(r){
   const p = r.person || {}, rec = r.rec, st = r.status || {};
   if (rec) { const i = S.att.findIndex(x => x.key === rec.key); i >= 0 ? S.att[i] = rec : S.att.push(rec); }
   const M = {in: [st.c === 'l' ? 'l' : 'p', 'i-check', st.c === 'l' ? 'حضور متأخر ' + st.late + ' دقيقة' : 'تم تسجيل الحضور', true], out: ['o', 'i-exit', 'تم تسجيل الانصراف', true], dup: ['l', 'i-clock', 'مسجّل مسبقًا', 'warn'], done: ['t', 'i-check', 'أتمّ الحضور والانصراف', 'warn'], noin: ['a', 'i-alert', 'لا يوجد حضور مسجّل اليوم', false], info: ['v', 'i-alert', 'حالة اليوم: ' + (rec && rec.manual || ''), 'warn'], bad: ['a', 'i-alert', r.msg || 'بطاقة مرفوضة', false]}[r.res] || ['a','i-alert','غير معروف',false];
-  showTk(M[0], M[1], M[2], p, rec ? (r.res === 'out' ? rec.out : rec.in) : ''); beep(M[3]);
+  showTk(M[0], M[1], M[2], p, rec ? (r.res === 'out' ? rec.out : rec.in) : ''); beep(M[3]); try { window.__kHello && window.__kHello(p, M[0], r.res); } catch(_){}
   if (r.res !== 'bad') { S.recent.unshift({p, t: M[2], c: M[0], at: hm()}); S.recent = S.recent.slice(0, 14); renderRecent(); }
 }
 function showTk(c, icon, title, p, time){
@@ -1414,8 +1428,31 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
 /* scanner kiosk mode + shareable scanner link */
 (function(){
   var ex=document.createElement('button');ex.id='kioskExit';ex.type='button';ex.textContent='خروج من وضع الماسح';
+  var wl=null;
+  function lock(){try{if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})}catch(e){}}
+  function ensureW(){
+    var host=document.querySelector('.stage-side');if(!host||document.getElementById('kWelcome'))return;
+    var w=document.createElement('div');w.id='kWelcome';w.className='k-welcome';
+    w.innerHTML='<div class="kw-orb"></div><div class="kw-hi" id="kwHi">مرحبًا بكم</div><div class="kw-org" id="kwOrg"></div><div class="kw-sub" id="kwSub">قرّبوا بطاقتكم من الكاميرا</div>';
+    host.insertBefore(w,host.firstChild);
+  }
+  function orgName(){var o=(window.__bs&&window.__bs.S&&window.__bs.S().set&&window.__bs.S().set.org)||(window.BASMA_CONFIG&&BASMA_CONFIG.org)||'';return o}
+  var hT=0;
+  window.__kHello=function(p,c,res){
+    if(!document.body.classList.contains('kiosk'))return;ensureW();
+    var w=document.getElementById('kWelcome'),hi=document.getElementById('kwHi'),sub=document.getElementById('kwSub');if(!w)return;
+    var nm=String((p&&p.name)||'').trim().split(/\s+/).slice(0,2).join(' ');
+    if(c==='a'||!nm)return;
+    hi.textContent=(res==='out'?'في أمان الله ':'أهلًا وسهلًا ')+nm;sub.textContent=res==='out'?'نراك قريبًا':'سعدنا بحضورك';
+    w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop');
+    clearTimeout(hT);hT=setTimeout(function(){hi.textContent='مرحبًا بكم';sub.textContent='قرّبوا بطاقتكم من الكاميرا';w.classList.remove('pop')},3200);
+  };
+  setInterval(function(){var o=document.getElementById('kwOrg');if(o&&!o.textContent)o.textContent=orgName();},1500);
   function setK(on){document.body.classList.toggle('kiosk',on);
-    try{if(on&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){});else if(!on&&document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+    try{if(on&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){});else if(!on&&document.fullscreenElement)document.exitFullscreen()}catch(e){}
+    if(on){ensureW();var o=document.getElementById('kwOrg');if(o)o.textContent=orgName();lock();var cs=document.getElementById('camStart');if(cs&&!document.getElementById('video').srcObject)setTimeout(function(){cs.click()},400);}
+    else{try{wl&&wl.release()}catch(e){}}}
+  document.addEventListener('visibilitychange',function(){if(document.body.classList.contains('kiosk')&&document.visibilityState==='visible'){lock();var cs=document.getElementById('camStart');var v=document.getElementById('video');if(cs&&v&&!v.srcObject)cs.click()}});
   ex.onclick=function(){setK(false)};document.body.appendChild(ex);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')setK(false)});
   function add(){
