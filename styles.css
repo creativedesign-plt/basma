@@ -1061,3 +1061,29 @@ body.kiosk .k-welcome:not(.grand) .kw-hi{background:linear-gradient(100deg,var(-
 .basma-exact-utilities .zv{min-inline-size:44px;text-align:center;white-space:nowrap}
 @media(min-width:901px) and (max-width:1120px){.basma-exact-row .brand b{max-inline-size:100px}.basma-exact-row .brand small{max-inline-size:110px}.basma-exact-row .nav button{font-size:12px;padding-inline:4px;gap:4px}}
 @media(max-width:550px){.basma-exact-row .brand b,.basma-exact-row .brand small{max-inline-size:clamp(44px,calc(100vw - 297px),120px)}.basma-exact-row #brandLogo,.basma-exact-row #brandLogo img{min-width:0!important;height:36px!important;max-width:36px!important}.basma-exact-utilities{gap:3px;padding-inline:3px}.basma-exact-utilities .cb-l{gap:3px}.basma-exact-utilities .ib,.basma-exact-utilities #themeBtn{width:29px;height:29px}.basma-exact-row .top-tools{gap:4px}}
+
+/* ===== روابط الدورة الثلاثة + صفحة الحفل الختامي ===== */
+.trio{display:inline-flex;gap:4px;margin-inline-end:6px;flex-wrap:wrap}
+.trio-b{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:58px;padding:5px 6px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit;transition:transform .15s,border-color .15s,box-shadow .15s}
+.trio-b i{font-style:normal;font-size:19px;line-height:1.1}
+.trio-b small{font-size:10.5px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.trio-b:hover{transform:translateY(-2px);box-shadow:0 8px 16px -12px rgba(29,42,68,.5)}
+.trio-b.t1{background:#FFF6E8;border-color:#F0D9AE}.trio-b.t2{background:#EEF5F1;border-color:#CFE3D7}.trio-b.t3{background:#F3EEFA;border-color:#DCCFEF}
+#cerScreen{position:relative;z-index:2;min-height:100vh;padding:28px 16px 60px;background:radial-gradient(900px 500px at 50% -10%,#FFF1D9,transparent 70%),#F7F3EC;overflow:hidden}
+.cer-card{position:relative;max-width:760px;margin:0 auto;background:#fff;border:1px solid #EADFCB;border-radius:28px;padding:clamp(22px,5vw,44px);text-align:center;box-shadow:0 30px 60px -36px rgba(29,42,68,.35);color:#1D2A44}
+.cer-badge{width:86px;height:86px;margin:0 auto 10px;border-radius:26px;display:grid;place-items:center;font-size:46px;background:#1D2A44;box-shadow:0 14px 28px -14px rgba(29,42,68,.6)}
+.cer-eyebrow{color:#B07A1F;font-weight:700;letter-spacing:.04em}
+#cerScreen h1{font-family:"El Messiri",var(--display),serif;font-size:clamp(30px,6vw,46px);margin:6px 0 2px}
+#cerScreen h2{font-size:20px;color:#5E6677;font-weight:600;margin:0}
+.cer-lead{color:#5E6677;margin:12px 0 18px}
+.cer-acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+.cer-acts .btn{text-decoration:none}
+.cer-count{font-weight:700;margin:8px 0 10px}
+.cer-q{max-width:340px;margin:0 auto 12px;text-align:center;display:block}
+.cer-wall{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-height:52vh;overflow:auto;padding:6px}
+.cer-name{background:#FBF7EF;border:1px solid #EADFCB;border-radius:999px;padding:7px 14px;font-weight:600;font-size:14.5px;animation:rise .4s ease both}
+.cer-by{opacity:.6;margin-top:24px;font-size:13px}
+.cer-confetti{position:absolute;inset:0;pointer-events:none}
+.cer-confetti span{position:absolute;top:-40px;left:calc(var(--i) * 10% + 3%);font-size:26px;animation:cerFall 7s linear infinite;animation-delay:calc(var(--i) * -.7s)}
+@keyframes cerFall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.cer-confetti{display:none}}

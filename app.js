@@ -584,7 +584,7 @@ function gateInit(){
   $('loginForm').onsubmit = e => { e.preventDefault(); gMode === 'member' ? memberLogin() : gMode === 'visit' ? (pickEv && register()) : staffLogin(); };
   $('mGo').onclick = memberLogin; $('vGo').onclick = register; $('vBack').onclick = () => { $('vForm').hidden = true; $('vEvents').hidden = false; };
   const h = location.hash.replace('#','');
-  if (/^(join|ev-)/.test(h) || new URLSearchParams(location.search).get('ev')) gTab('visit');
+  if (/^(join|ev-)/.test(h) || new URLSearchParams(location.search).get('ev') || joinRoute()) gTab('visit');
   else if (h === 'member' || claimRoute()) gTab('member');
   if (S.srv) { syncClock(); loadPub(); }
 }
@@ -607,8 +607,10 @@ function renderPubEvents(){
   const box = $('vEvents');
   if (!S.srv) { box.innerHTML = '<p class="gate-hint">افتح رابط المؤسسة الصحيح للتسجيل.</p>'; return; }
   if (!pubInfo) { box.innerHTML = '<p class="gate-hint">جارٍ تحميل الفعاليات…</p>'; return; }
-  const evs = pubInfo.events || [];
-  if (!evs.length) { box.innerHTML = '<p class="gate-hint">لا توجد فعاليات مفتوحة للتسجيل الآن.</p>'; return; }
+  let evs = pubInfo.events || [];
+  const jn = joinRoute();
+  if (jn) { const ks = evs.filter(e => exOf(e).par === jn); evs = ks.length ? ks : evs.filter(e => e.id === jn); const pr = (pubInfo.events || []).find(e => e.id === jn); $('gSub').textContent = '📝 اختر دورتك' + (pr ? ' في «' + pr.name + '»' : '') + ' وسجّل الآن'; }
+  if (!evs.length) { box.innerHTML = '<p class="gate-hint">' + (jn ? 'التسجيل في هذا البرنامج مغلق حاليًا.' : 'لا توجد فعاليات مفتوحة للتسجيل الآن.') + '</p>'; return; }
   box.innerHTML = evs.map(e => { const X = exOf(e); e = Object.assign({}, e, {desc: X.desc, _sp: X.sp, _c: X.c}); return `<button type="button" class="vcard" data-id="${esc(e.id)}" ${e.left === 0 ? 'disabled' : ''} ${e._c ? 'style="border-inline-start:6px solid ' + e._c + '"' : ''}>
     <span class="vdate"><b>${esc(e.date.slice(8))}</b><small>${esc(new Intl.DateTimeFormat('ar-SA-u-ca-gregory',{month:'short'}).format(new Date(e.date+'T12:00:00')))}</small></span>
     <span class="vt"><b>${esc(e.name)}</b><small>${esc([e.place, rangeTxt(e)].filter(Boolean).join(' · '))}</small>${e.desc ? `<small>${esc(e.desc)}</small>` : ''}${e._sp ? `<small>برعاية: ${esc(e._sp)}</small>` : ''}</span>
@@ -1147,7 +1149,7 @@ function renderEvents(){
   Object.values(kids).forEach(a => a.sort((x,y) => x.name.localeCompare(y.name,'ar')));
   const card = (e, sub) => { const X = exOf(e), ks = kids[e.id] || []; return `<div class="item${sub ? ' sub-ev' : ''}" data-id="${esc(e.id)}"><span class="ev-date"><b>${esc(String(e.date).slice(8,10))}</b><small>${esc(String(e.date).slice(5,7))}/${esc(String(e.date).slice(0,4))}</small></span>
     <div class="meta"><b>${X.c ? '<i style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;background:' + X.c + '"></i>' : ''}${esc(e.name)}${sub ? ' <span class="tag s-v">فرعي</span>' : ''}${!sub && ks.length ? ' <span class="tag s-p">برنامج رئيسي · ' + ks.length + ' فرعية</span>' : ''}</b><small>${esc([e.place, X.sp && ('برعاية ' + X.sp), rangeTxt(e), 'المسجلون ' + (reg[e.id] || 0) + (+e.cap ? '/' + e.cap : ''), +e.open ? 'التسجيل مفتوح' : 'التسجيل مغلق'].filter(Boolean).join(' · '))}</small></div>
-    <div class="acts">${!sub && can(4) ? '<button type="button" class="btn sm" data-a="claim" title="تنزيل بطاقات الأعضاء">🎟️ استلم بطاقتك</button>' : ''}<button class="icon-btn" data-a="roster" title="الكشف والإحصاءات"><svg><use href="#i-users"/></svg></button><button class="icon-btn" data-a="qr" title="رابط وQR التسجيل"><svg><use href="#i-mark"/></svg></button><button class="icon-btn" data-a="scan" title="تسجيل الحضور"><svg><use href="#i-finger"/></svg></button><button class="icon-btn" data-a="log" title="السجل"><svg><use href="#i-chart"/></svg></button><button class="icon-btn" data-a="rep" title="تقرير الدورة والشهادات"><svg><use href="#i-card"/></svg></button><button class="icon-btn" data-a="edit" title="تعديل"><svg><use href="#i-edit"/></svg></button>${can(4) ? '<button class="icon-btn danger" data-a="del" title="حذف"><svg><use href="#i-del"/></svg></button>' : ''}</div></div>`; };
+    <div class="acts"><span class="trio"><button type="button" class="trio-b t1" data-a="claim" title="رابط استلام البطاقات"><i>🎟️</i><small>البطاقات</small></button><button type="button" class="trio-b t2" data-a="qr" title="رابط وQR الاشتراك"><i>📝</i><small>الاشتراك</small></button><button type="button" class="trio-b t3" data-a="cer" title="رابط الحفل الختامي"><i>🎓</i><small>الحفل الختامي</small></button></span><button class="icon-btn" data-a="roster" title="الكشف والإحصاءات"><svg><use href="#i-users"/></svg></button><button class="icon-btn" data-a="scan" title="تسجيل الحضور"><svg><use href="#i-finger"/></svg></button><button class="icon-btn" data-a="log" title="السجل"><svg><use href="#i-chart"/></svg></button><button class="icon-btn" data-a="rep" title="تقرير الدورة والشهادات"><svg><use href="#i-card"/></svg></button><button class="icon-btn" data-a="edit" title="تعديل"><svg><use href="#i-edit"/></svg></button>${can(4) ? '<button class="icon-btn danger" data-a="del" title="حذف"><svg><use href="#i-del"/></svg></button>' : ''}</div></div>`; };
   const mains = evs.filter(e => !exOf(e).par);
   let html = '';
   mains.forEach(e => { html += card(e, false); (kids[e.id] || []).forEach(k => { html += card(k, true); }); });
@@ -1178,7 +1180,9 @@ window.__bs = {evSetFor, api: (...a) => api(...a), S: () => S, toast: (...a) => 
 function evAct(id, a){
   const e = S.events.find(x => x.id === id); if (!e) return;
   if (a === 'roster') return evRoster(e);
-  if (a === 'claim' && !exOf(e).par && can(4)) return claimTools(e);
+  if (a === 'claim') { const par = exOf(e).par, main = par ? (S.events.find(x => x.id === par) || e) : e; return claimTools(main, par ? e : null); }
+  if (a === 'cer') return cerTools(e);
+  if (a === 'qr' && !exOf(e).par && S.events.some(x => exOf(x).par === e.id)) return joinTools(e);
   if (a === 'rep') return window.basmaEvReport && window.basmaEvReport(e);
   if (a === 'scan') { go('scan'); $('scanEvent').value = id; return; }
   if (a === 'log') { go('reports'); repTab('day'); $('logEvent').value = id; $('logDate').value = String(e.date).slice(0,10); loadDay(); return; }
@@ -1455,6 +1459,37 @@ function wire(){
   window.addEventListener('online', () => { setNet(true); flushQueue(); }); window.addEventListener('offline', () => setNet(false));
 }
 
+/* ===== روابط الدورة الثلاثة: البطاقات · الاشتراك · الحفل الختامي ===== */
+function qsP(){ return new URLSearchParams((typeof CFG!=='undefined' && CFG.qs) || location.search); }
+function joinRoute(){ const v = qsP().get('join') || ''; return /^[A-Za-z0-9]{6,24}$/.test(v) ? v : ''; }
+function cerRoute(){ const v = qsP().get('cer') || ''; return /^[A-Za-z0-9]{6,24}$/.test(v) ? v : ''; }
+function linkFor(key, id, course){ const u = new URL(orgLink()); u.hash = ''; ['ev','claim','join','cer','course'].forEach(k => u.searchParams.delete(k)); u.searchParams.set(key, id); if (course) u.searchParams.set('course', course); return u.toString(); }
+function linkBox(title, sub, url, poster){
+  return ask(title, sub, [], {info: `<div class="linkbox"><canvas id="lkQr" width="240" height="240"></canvas><div style="min-width:0;flex:1"><code class="num">${esc(url)}</code><div class="row" style="margin-top:10px"><button type="button" class="btn sm" id="lkCopy">نسخ الرابط</button><button type="button" class="btn sm" id="lkSave">حفظ QR</button><a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">فتح</a></div></div></div>`, okText: 'إغلاق', after(){ qrCanvas($('lkQr'), url); $('lkCopy').onclick = () => copy(url); $('lkSave').onclick = () => qrPoster(url, poster[0], poster[1]); }});
+}
+function joinTools(e){ const url = linkFor('join', e.id); return linkBox('📝 الاشتراك — ' + e.name, 'يمسح الطالب الرمز، يختار دورته من دورات البرنامج، ويسجّل ويستلم تذكرته فورًا', url, [e.name, '📝 امسح واختر دورتك وسجّل الآن']); }
+function cerTools(e){ const par = exOf(e).par, main = par ? (S.events.find(x => x.id === par) || e) : e, url = linkFor('cer', main.id, par ? e.id : ''); return linkBox('🎓 الحفل الختامي — ' + e.name, 'صفحة الحفل: لوحة الخريجين، واستلام البطاقة، والدخول للشهادة', url, [e.name, '🎓 الحفل الختامي — امسح وشاهد لوحة الخريجين']); }
+async function cerScreen(){
+  const id = cerRoute(); if (!id) return;
+  ['portal','gate','app'].forEach(k => { if ($(k)) $(k).hidden = true; }); const w = $('welcome'); if (w) w.remove();
+  let wrap = $('cerScreen'); if (!wrap) { wrap = document.createElement('main'); wrap.id = 'cerScreen'; wrap.dir = 'rtl'; document.body.appendChild(wrap); }
+  const mount = b => { wrap.innerHTML = '<div class="cer-confetti" aria-hidden="true">' + '🎉🎊✨🎓🌟🎉✨🎊🎓🌟'.match(/./gu).map((x,i) => `<span style="--i:${i}">${x}</span>`).join('') + '</div><section class="cer-card">' + b + '<p class="cer-by">بصمة · Creative Design</p></section>'; };
+  mount('<div class="cer-badge">🎓</div><h1>الحفل الختامي</h1><p>جارٍ التحميل…</p>');
+  const courseId = qsP().get('course') || '';
+  try {
+    const r = await api('pubClaimProgram', {id}, {noTok:true});
+    const kids = r.kids || [], course = courseId ? kids.find(k => k.id === courseId) : null;
+    let people = [];
+    try { const g = await api('pubClaimRoster', {id, course: course ? course.id : (kids.length === 1 ? kids[0].id : '')}, {noTok:true}); people = g.people || []; } catch(x){}
+    const claim = claimURL(id) + (course ? '&course=' + encodeURIComponent(course.id) : ''), portal = (() => { const u = new URL(orgLink()); u.hash = 'member'; return u.toString(); })();
+    mount(`<div class="cer-badge">🎓</div><div class="cer-eyebrow">✨ الحفل الختامي ✨</div><h1>${esc(r.program.name)}</h1>${course ? `<h2>${esc(course.name)}</h2>` : ''}
+      <p class="cer-lead">مبارك لكل من أتمّ الرحلة 🌟 شكرًا لحضوركم والتزامكم</p>
+      <div class="cer-acts"><a class="btn gold" href="${esc(claim)}">🎟️ استلم بطاقتك</a><a class="btn glass" href="${esc(portal)}">📜 شهادتي وحضوري</a></div>
+      ${people.length ? `<div class="cer-count">🏅 ${people.length} ${people.length > 10 ? 'متخرجًا' : 'متخرجين'}</div><input class="in cer-q" id="cerQ" placeholder="🔎 ابحث عن اسمك"><div class="cer-wall" id="cerWall">${people.map(m => `<span class="cer-name">🎓 ${esc(m.name)}</span>`).join('')}</div>` : ''}`);
+    const q = $('cerQ'); if (q) q.oninput = () => { const v = q.value.trim(); qa('#cerWall .cer-name').forEach(n => n.hidden = v && !n.textContent.includes(v)); };
+  } catch(e){ mount('<div class="cer-badge">🎓</div><h1>الحفل الختامي</h1><p role="alert">' + esc(e.message) + '</p>'); }
+}
+
 /* Card pickup: the event link contains no member data or credentials. */
 function claimRoute(){
   const q = new URLSearchParams((typeof CFG!=='undefined' && CFG.qs) || location.search);
@@ -1513,7 +1548,7 @@ async function claimPoster(e,kind){
   if(e.id===BASMA_CAMP_MAIN)return saveCampPoster(claimURL(e.id),'pickup',kind,e);
   await fonts();const c=document.createElement('canvas');c.width=3508;c.height=4961;const g=c.getContext('2d');const u=claimURL(e.id);g.fillStyle='#2E2152';g.fillRect(0,0,c.width,c.height);g.strokeStyle='#C7B6EC';g.lineWidth=12;g.beginPath();g.roundRect(126,126,3256,4709,110);g.stroke();g.fillStyle='#fff';g.textAlign='center';g.direction='rtl';g.font='700 250px "Noto Kufi Arabic"';g.fillText('استلم بطاقتك',1754,830,2800);g.font='700 115px "Noto Naskh Arabic"';g.fillText(e.name,1754,1100,2770);claimQrSquares(g,u,704,1430,2100);g.fillStyle='#fff';g.font='600 132px "Noto Naskh Arabic"';g.fillText('امسح الرمز واستلم بطاقتك',1754,3970,2750);g.font='600 89px "Noto Kufi Arabic"';g.fillText('بصمة · Creative Design',1754,4570,2750);if(kind==='pdf')saveBlob(claimPDF(c,841.89,1190.55),'استلم بطاقتك - A3.pdf');else c.toBlob(b=>saveBlob(b,'استلم بطاقتك - 300dpi.png'));
 }
-function claimTools(e){const u=claimURL(e.id);return ask(e.name,'استلم بطاقتك · رمز لا يعرض أسماء الأعضاء',[],{info:`<div class="linkbox"><canvas id="clPoster" width="240" height="240"></canvas><div><button id="clCopy" class="btn sm" type="button">نسخ الرابط</button> <button id="clPng" class="btn sm" type="button">PNG</button> <button id="clPdf" class="btn sm" type="button">PDF ${e.id===BASMA_CAMP_MAIN?'A4':'A3'}</button></div></div>`,okText:'إغلاق',after(){claimQrSquares($('clPoster').getContext('2d'),u,0,0,240);$('clCopy').onclick=()=>copy(u);$('clPng').onclick=()=>claimPoster(e,'png').catch(x=>toast(x.message,true));$('clPdf').onclick=()=>claimPoster(e,'pdf').catch(x=>toast(x.message,true));}});}
+function claimTools(e,course){const u=claimURL(e.id)+(course?'&course='+encodeURIComponent(course.id):'');return ask((course?course.name+' — ':'')+e.name,'استلم بطاقتك · رمز لا يعرض أسماء الأعضاء',[],{info:`<div class="linkbox"><canvas id="clPoster" width="240" height="240"></canvas><div><button id="clCopy" class="btn sm" type="button">نسخ الرابط</button> <button id="clPng" class="btn sm" type="button">PNG</button> <button id="clPdf" class="btn sm" type="button">PDF ${e.id===BASMA_CAMP_MAIN?'A4':'A3'}</button></div></div>`,okText:'إغلاق',after(){claimQrSquares($('clPoster').getContext('2d'),u,0,0,240);$('clCopy').onclick=()=>copy(u);$('clPng').onclick=()=>claimPoster(e,'png').catch(x=>toast(x.message,true));$('clPdf').onclick=()=>claimPoster(e,'pdf').catch(x=>toast(x.message,true));}});}
 async function claimScreen(fromMemberLogin){
   const id=claimRoute();if(!id)return;let wrap=document.getElementById('claimScreen');if(!wrap){wrap=document.createElement('main');wrap.id='claimScreen';wrap.dir='rtl';wrap.style.cssText='position:relative;z-index:2;min-height:80vh;max-width:740px;margin:38px auto;padding:22px;color:#fff';document.body.appendChild(wrap);}
   const mount=(body)=>{wrap.innerHTML='<section aria-label="استلم بطاقتك" style="background:#2e2152;border:1px solid #a991d7;border-radius:25px;padding:clamp(18px,5vw,42px);box-shadow:0 18px 48px #1b103a40;text-align:center">'+body+'<p style="opacity:.8;margin-top:28px">بصمة · Creative Design</p></section>';};
@@ -1552,7 +1587,9 @@ async function claimScreen(fromMemberLogin){
       });
       setTimeout(()=>{const i=$('clName');if(i)i.focus();},60);
     };
-    if(kids.length>1){
+    const wantC=qsP().get('course'),pre=wantC&&kids.find(k=>k.id===wantC);
+    if(pre){askName(pre);}
+    else if(kids.length>1){
       mount(head+'<p>اختر دورتك:</p>'+kids.map(y=>`<button class="btn gold" type="button" data-kid="${esc(y.id)}" style="margin:6px">${esc(y.name)}</button>`).join('<br>'));
       wrap.querySelectorAll('[data-kid]').forEach(b=>b.onclick=()=>askName(kids.filter(k=>k.id===b.dataset.kid)[0]));
     }else{
@@ -1566,8 +1603,9 @@ async function init(){
   wire(); gateInit();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
   const t = ss.get('basma_t'), u = ss.get('basma_u');
-  if (t && u && S.srv) { S.tok = t; try { S.user = JSON.parse(u); } catch(e){} if (S.user) { try { if (S.user.r === 'member') { if(!claimRoute())await startPortal(); } else if(!claimRoute()) { await Promise.all([api('me', {}), startApp()]); } } catch(e){ endSession(''); } } }
+  if (t && u && S.srv) { S.tok = t; try { S.user = JSON.parse(u); } catch(e){} if (S.user) { try { if (S.user.r === 'member') { if(!claimRoute() && !cerRoute())await startPortal(); } else if(!claimRoute() && !cerRoute()) { await Promise.all([api('me', {}), startApp()]); } } catch(e){ endSession(''); } } }
   if (claimRoute()) await claimScreen(false);
+  else if (cerRoute()) await cerScreen();
 }
 document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
 
@@ -1755,7 +1793,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
   /* شاشة الترحيب */
   var qs = (window.BASMA_CONFIG && window.BASMA_CONFIG.qs) || location.search || '';
   var hasSession = !!(LS.g('basma_t') && LS.g('basma_u'));
-  var deep = /[?&]ev=/.test(qs) || /[?&]claim=/.test(qs) || /#(ev-|join|member|claim-)/.test(location.hash);
+  var deep = /[?&]ev=/.test(qs) || /[?&]claim=/.test(qs) || /[?&](join|cer)=/.test(qs) || /#(ev-|join|member|claim-)/.test(location.hash);
   if (!hasSession && !deep) {
     var w = document.createElement('div'); w.id = 'welcome';
     var paths = '', seed = 5, rnd = function(){ return (seed = (seed * 9301 + 49297) % 233280) / 233280; };
