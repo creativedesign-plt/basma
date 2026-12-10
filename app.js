@@ -1018,6 +1018,14 @@ function scanHello(p, res, rec, st){
       half: [['مرحبا مليون… ليش تأخرت علينا؟ 😅','فاتك نص الدرس يا '],['يا هلا… وين كنت؟ ⌛','تأخرت علينا مرة يا ']],
       out: [['في أمان الله 👋','سعدنا بحضورك يا '],['مع السلامة 🌙','نشوفك بكرة يا ']] };
   const [h1, h2] = pick(T[mode]);
+  if (window.__basmaPromo) {
+    const PH = staff ? {ok: ['حيّاك الله', 'نوّرت مكانك'], late: ['حيّاك الله', 'نوّرت مكانك'], half: ['يا هلا والله', 'نوّرت مكانك'], out: ['في أمان الله', 'يعطيك العافية']}
+      : {ok: [pick(['يا هلا', 'حيّاك الله', 'أهلًا وسهلًا']), pick(['مرحبًا مليون', 'نورتونا'])], late: ['نورتنا… بس تأخرت شوي', 'مرحبًا مليون'], half: ['مرحبًا مليون', 'ليش تأخرت علينا؟'], out: ['في أمان الله', 'سعدنا بحضورك']};
+    const st2 = mode === 'out' ? 'انصراف' : mode === 'half' ? 'متأخر — بعد نصف الوقت' : mode === 'late' ? 'متأخر' : staff ? (p.cat || 'حاضر') : 'حاضر · نورتونا';
+    const evI = ev && (promoIdentFor(ev) || (par && promoIdentFor(par)));
+    window.__basmaPromo(p, st2 + (tm ? ' · ' + t12(String(tm).slice(0, 5)) : '') + (ev ? ' · ' + ev.name : ''), null, {kicker: PH[mode][0], hi: PH[mode][1], ident: evI || null, org: (S.set && S.set.org) || '', logo: (S.set && S.set.logo) || window.BASMA_ORGLOGO || '', hold: 4200});
+    return;
+  }
   const chip = mode === 'out' ? ['انصراف', '#8a86a3'] : mode === 'half' ? ['متأخر — بعد نصف الوقت', '#c9707f'] : mode === 'late' ? ['متأخر', '#d4a04c'] : ['حاضر', '#5fae8e'];
   const em = mode === 'out' ? '👋' : mode === 'half' ? '⏳' : mode === 'late' ? '⏰' : staff ? '🌿' : pick(['🌟','✨','🌿','☺️']);
   let w = document.getElementById('shPop'); if (w) w.remove();
@@ -2353,14 +2361,16 @@ document.addEventListener('change',function(e){var s=e.target;if(!s||!s.dataset|
 
 /* ===== font library + per-area font settings ===== */
 (function(){
-  var LIB={"Readex Pro": "400;500;600;700", "El Messiri": "400;500;600;700", "Cairo": "400;500;600;700", "Tajawal": "400;500;700", "Almarai": "400;700", "IBM Plex Sans Arabic": "400;500;600;700", "Changa": "400;500;600;700", "Noto Kufi Arabic": "400;500;600;700", "Rubik": "400;500;600;700", "Alexandria": "400;500;600;700", "Vazirmatn": "400;500;600;700", "Noto Sans Arabic": "400;500;600;700", "Reem Kufi": "400;500;600;700", "Amiri": "400;700", "Aref Ruqaa": "400;700", "Lalezar": "400", "Lemonada": "400;500;600;700", "Mada": "400;500;600;700", "Baloo Bhaijaan 2": "400;500;600;700", "Harmattan": "400;500;600;700", "Markazi Text": "400;500;600;700", "Noto Naskh Arabic": "400;500;600;700"};
+  var LIB={"Sakkal Majalla": "local", "Cairo": "400;500;600;700;800", "Amiri": "400;700", "Scheherazade New": "400;500;600;700", "Lateef": "400;500;600;700", "Kufam": "400;500;600;700", "Marhey": "400;500;600;700", "Mirza": "400;500;600;700", "Rakkas": "400", "Katibeh": "400", "Readex Pro": "400;500;600;700", "El Messiri": "400;500;600;700", "Tajawal": "400;500;700", "Almarai": "400;700", "IBM Plex Sans Arabic": "400;500;600;700", "Changa": "400;500;600;700", "Noto Kufi Arabic": "400;500;600;700", "Rubik": "400;500;600;700", "Alexandria": "400;500;600;700", "Vazirmatn": "400;500;600;700", "Noto Sans Arabic": "400;500;600;700", "Reem Kufi": "400;500;600;700", "Aref Ruqaa": "400;700", "Lalezar": "400", "Lemonada": "400;500;600;700", "Mada": "400;500;600;700", "Baloo Bhaijaan 2": "400;500;600;700", "Harmattan": "400;500;600;700", "Markazi Text": "400;500;600;700", "Noto Naskh Arabic": "400;500;600;700"};
   var AREAS=[['fontHead','عناوين الصفحات والواجهة','--display'],['fontBody','النصوص والمحتوى','--body'],['fontNum','الأرقام والساعة','--num'],['fontCard','البطاقات والشهادات والمطبوعات','']];
   var loaded={};
-  function load(n){ if(!n||loaded[n]||!LIB[n])return; loaded[n]=1; var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(n).replace(/%20/g,'+')+':wght@'+LIB[n]+'&display=swap'; document.head.appendChild(l); }
+  function load(n){ if(!n||loaded[n]||!LIB[n]||LIB[n]==='local')return; loaded[n]=1; var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(n).replace(/%20/g,'+')+':wght@'+LIB[n]+'&display=swap'; document.head.appendChild(l); }
   function apply(set){
     set=set||{}; var r=document.documentElement.style;
-    AREAS.forEach(function(a){ var n=set[a[0]]; if(n&&LIB[n]){ load(n); if(a[2]) r.setProperty(a[2],'"'+n+'",Tahoma,sans-serif'); } else if(a[2]) r.removeProperty(a[2]); });
-    window.BASMA_CARD_FONT = set.fontCard && LIB[set.fontCard] ? set.fontCard : '';
+    var DEFS={fontHead:'Cairo',fontBody:'Cairo',fontNum:'Cairo',fontCard:'Amiri'};
+    var stack=function(n){ return n==='Sakkal Majalla' ? '"Sakkal Majalla","Amiri","Cairo",Tahoma,serif' : '"'+n+'","Cairo",Tahoma,sans-serif'; };
+    AREAS.forEach(function(a){ var n=set[a[0]]||DEFS[a[0]]; if(n&&LIB[n]){ load(n); if(n==='Sakkal Majalla') load('Amiri'); if(a[2]) r.setProperty(a[2],stack(n)); } else if(a[2]) r.removeProperty(a[2]); });
+    window.BASMA_CARD_FONT = (set.fontCard && LIB[set.fontCard]) ? set.fontCard : DEFS.fontCard;
     try{ localStorage.setItem('basma_fonts',JSON.stringify({fontHead:set.fontHead||'',fontBody:set.fontBody||'',fontNum:set.fontNum||'',fontCard:set.fontCard||''})); }catch(e){}
   }
   window.basmaApplyFonts=apply; window.BASMA_FONT_LIB=LIB;
@@ -2368,7 +2378,7 @@ document.addEventListener('change',function(e){var s=e.target;if(!s||!s.dataset|
   function build(){
     var host=document.getElementById('fontPick'); if(!host||host.dataset.b)return; host.dataset.b='1';
     var cur={}; try{cur=JSON.parse(localStorage.getItem('basma_fonts')||'{}')}catch(e){}
-    host.innerHTML=AREAS.map(function(a){ return '<label class="f fontrow">'+a[1]+'<select class="in" id="'+a[0]+'Sel" data-k="'+a[0]+'"><option value="">الافتراضي</option>'+Object.keys(LIB).map(function(n){return '<option value="'+n+'">'+n+'</option>'}).join('')+'</select><span class="fontprev" id="'+a[0]+'Prev">مركز سما القدرات للتدريب ١٢٣٤ 1234</span></label>'; }).join('');
+    host.innerHTML=AREAS.map(function(a){ return '<label class="f fontrow">'+a[1]+'<select class="in" id="'+a[0]+'Sel" data-k="'+a[0]+'"><option value="">الافتراضي ('+({fontHead:'Cairo',fontBody:'Cairo',fontNum:'Cairo',fontCard:'Amiri'})[a[0]]+')</option>'+Object.keys(LIB).map(function(n){return '<option value="'+n+'">'+(n==='Sakkal Majalla'?'سكّال مجلّة (Sakkal Majalla)':n)+'</option>'}).join('')+'</select><span class="fontprev" id="'+a[0]+'Prev">مركز سما القدرات للتدريب ١٢٣٤ 1234</span></label>'; }).join('');
     host.querySelectorAll('select').forEach(function(s){ s.onchange=function(){ var p=document.getElementById(s.dataset.k+'Prev'); if(s.value){load(s.value);p.style.fontFamily='"'+s.value+'"';}else p.style.fontFamily=''; }; });
     host.fill=function(set){ AREAS.forEach(function(a){ var s=document.getElementById(a[0]+'Sel'); s.value=(set&&set[a[0]])||''; s.onchange(); }); };
   }
@@ -2722,7 +2732,7 @@ document.addEventListener('change',function(e){var s=e.target;if(!s||!s.dataset|
       '<div class="pr-hand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><path fill="#EF9645" d="M4.861 9.147c.94-.657 2.357-.531 3.201.166l-.968-1.407c-.779-1.111-.5-2.313.612-3.093 1.112-.777 4.263 1.312 4.263 1.312-.786-1.122-.639-2.544.483-3.331 1.122-.784 2.67-.513 3.456.611l10.42 14.72L25 31l-11.083-4.042L4.25 12.625c-.793-1.129-.519-2.686.611-3.478z"/><path fill="#FFDC5D" d="M2.695 17.336s-1.132-1.65.519-2.781c1.649-1.131 2.78.518 2.78.518l5.251 7.658c.181-.302.379-.6.6-.894L4.557 11.21s-1.131-1.649.519-2.78c1.649-1.131 2.78.518 2.78.518l6.855 9.997c.255-.208.516-.417.785-.622L7.549 6.732s-1.131-1.649.519-2.78c1.649-1.131 2.78.518 2.78.518l7.947 11.589c.292-.179.581-.334.871-.498L12.238 4.729s-1.131-1.649.518-2.78c1.649-1.131 2.78.518 2.78.518l7.854 11.454 1.194 1.742c-4.948 3.394-5.419 9.779-2.592 13.902.565.825 1.39.26 1.39.26-3.393-4.949-2.357-10.51 2.592-13.903L24.515 8.62s-.545-1.924 1.378-2.47c1.924-.545 2.47 1.379 2.47 1.379l1.685 5.004c.668 1.984 1.379 3.961 2.32 5.831 2.657 5.28 1.07 11.842-3.94 15.279-5.465 3.747-12.936 2.354-16.684-3.11L2.695 17.336z"/><g fill="#5DADEC"><path d="M12 32.042C8 32.042 3.958 28 3.958 24c0-.553-.405-1-.958-1s-1.042.447-1.042 1C1.958 30 6 34.042 12 34.042c.553 0 1-.489 1-1.042s-.447-.958-1-.958z"/><path d="M7 34c-3 0-5-2-5-5 0-.553-.447-1-1-1s-1 .447-1 1c0 4 3 7 7 7 .553 0 1-.447 1-1s-.447-1-1-1zM24 2c-.552 0-1 .448-1 1s.448 1 1 1c4 0 8 3.589 8 8 0 .552.448 1 1 1s1-.448 1-1c0-5.514-4-10-10-10z"/><path d="M29 .042c-.552 0-1 .406-1 .958s.448 1.042 1 1.042c3 0 4.958 2.225 4.958 4.958 0 .552.489 1 1.042 1s.958-.448.958-1C35.958 3.163 33 .042 29 .042z"/></g></svg></div>' +
       '<div class="pr-kicker">'+(opts.kicker||'يلا هلا')+'</div>' +
       '<div class="pr-line"></div>' +
-      '<div class="pr-hi">مرحبًا مليون</div>' +
+      '<div class="pr-hi">'+(opts.hi||'مرحبًا مليون')+'</div>' +
       '<div class="pr-name"></div>' +
       '<div class="pr-when"></div>';
     inn.querySelector('.pr-name').textContent=(person&&person.name)||'';
@@ -2732,6 +2742,7 @@ document.addEventListener('change',function(e){var s=e.target;if(!s||!s.dataset|
     if(opts.logo){var li=document.createElement('img');li.src=opts.logo;li.alt=opts.org||'';li.title=opts.org||'';org.appendChild(li);}
     else{var os=document.createElement('span');os.textContent=opts.org||'مركز سما القدرات للتدريب';org.appendChild(os);}
     el.appendChild(org);
+    (function(m){ m.addEventListener('click',function(){ m.classList.add('out'); setTimeout(function(){ m.remove(); if(el===m){ cancelAnimationFrame(raf); el=null; } },900); }); })(el);
     document.body.appendChild(el);
     requestAnimationFrame(function(){el.classList.add('on');fx();});
     var hold=opts.hold||9000, mine=el;
