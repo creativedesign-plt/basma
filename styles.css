@@ -880,3 +880,6 @@ body:has(#gate:not([hidden])) main,body:has(#gate:not([hidden])) .top,body:has(#
 }
 :root:not([data-theme="dark"]) .gate::before{width:auto!important;height:4px!important;inset:0 0 auto 0!important;top:0!important;border:0!important;border-radius:0!important}
 @media(max-width:560px){.gate::after{width:220px;height:220px;border-width:22px;inset-inline-end:-80px;bottom:-80px}}
+
+.item .meta small.pev{color:var(--acc);white-space:normal}
+@media(max-width:560px){.item{flex-wrap:wrap}.item .meta{flex:1 1 0;min-width:120px}.item .acts{flex:1 0 100%;justify-content:flex-end;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:8px;margin-top:2px}}
