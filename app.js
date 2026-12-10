@@ -942,11 +942,39 @@ async function savePerson(e){
     toast(editId ? 'تم حفظ التعديل' : 'تمت الإضافة وصدرت البطاقة'); const was = editId; editPerson(null); renderPeople(); if (!was) openCard(np, r.code);
   } catch(x){ toast(x.message, true); } finally { busy($('fSave'), false); }
 }
-let cardP = null, cardCode = '';
-async function openCard(p, code){
-  cardP = p; cardCode = code || ''; { const cc = $('cardCanvas'); cc.width = S.portrait ? 638 : 1012; cc.height = S.portrait ? 1012 : 638; cc.classList.toggle('por', !!S.portrait); } if ($('cardOri')) $('cardOri').textContent = S.portrait ? 'اتجاه: رأسي ⟲ أفقي' : 'اتجاه: أفقي ⟲ رأسي';
-  if (!cardCode) { try { cardCode = (await api('cardCodes', {ids: [p.id]})).codes[p.id]; } catch(e){ return toast(e.message, true); } }
-  { const rg = String(p.reg || '').split(',').filter(Boolean), last = rg[rg.length-1]; await drawCard($('cardCanvas'), p, cardCode, Object.assign({}, S.set, await evSetFor(p))); } openModal('mCard');
+let cardP = null, cardCode = '', cardTemplate = '', cardRequest = 0;
+function cardTemplateMenu(mode, isCamp){
+  let row = $('cardTemplateRow');
+  if (!row) { row = document.createElement('label'); row.id = 'cardTemplateRow'; row.className = 'f'; row.textContent = 'قالب البطاقة';
+    const select = document.createElement('select'); select.id = 'cardTemplate'; select.className = 'in';
+    select.add(new Option('قالب المؤسسة', 'standard')); select.add(new Option('قالب المعسكر v8', 'camp'));
+    select.onchange = () => openCard(cardP, cardCode, select.value).catch(e => toast(e.message, true));
+    row.appendChild(select); $('cardCanvas').before(row);
+  }
+  row.hidden = !isCamp;
+  $('cardTemplate').value = mode;
+}
+async function openCard(p, code, mode){
+  if (!p) return;
+  const stamp = ++cardRequest;
+  const camp = (S.events || []).find(e => e.id === BASMA_CAMP_MAIN), reg = resolveCardProgram(p);
+  mode = camp && (mode === 'camp' || (!mode && reg)) ? 'camp' : 'standard';
+  let token = code || '';
+  if (!token) { try { token = (await api('cardCodes', {ids: [p.id]})).codes[p.id]; } catch(e){ if (stamp === cardRequest) toast(e.message, true); return; } }
+  if (!token) { if (stamp === cardRequest) toast('لا توجد بطاقة سارية لهذا الشخص', true); return; }
+  const cv = document.createElement('canvas'), por = mode !== 'camp' && !!S.portrait;
+  cv.width = por ? 638 : 1012; cv.height = por ? 1012 : 638;
+  try {
+    const set = Object.assign({}, S.set, await evSetFor(p));
+    if (mode === 'camp') await drawCampCard(cv, Object.assign({}, p, {dept: reg && reg.course ? reg.course.name : ''}), token, Object.assign(set,{programTitle:camp.name}));
+    else await drawStandardCard(cv, p, token, set);
+  } catch(e) { if (stamp === cardRequest) toast(e.message, true); return; }
+  if (stamp !== cardRequest) return;
+  cardP = p; cardCode = token; cardTemplate = mode;
+  const cc = $('cardCanvas'); cc.width = cv.width; cc.height = cv.height; cc.classList.toggle('por', por); cc.getContext('2d').drawImage(cv,0,0);
+  cardTemplateMenu(mode,!!camp);
+  if ($('cardOri')) { $('cardOri').hidden = mode === 'camp'; $('cardOri').textContent = por ? 'اتجاه: رأسي ⟲ أفقي' : 'اتجاه: أفقي ⟲ رأسي'; }
+  openModal('mCard');
 }
 async function bulkCards(kind){
   const list = filt(S.people, $('bulkCat').value, $('bulkDept').value).sort((a,b) => (a.dept||'').localeCompare(b.dept||'','ar') || a.name.localeCompare(b.name,'ar'));
@@ -1330,10 +1358,10 @@ function wire(){
   const dz = $('dropZone'); ['dragenter','dragover'].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.add('over'); })); ['dragleave','drop'].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.remove('over'); })); dz.addEventListener('drop', e => importFile(e.dataTransfer.files[0]));
   $('tplBtn').onclick = () => xlsx([['الاسم','الصفة','الصف أو القسم','رقم الطالب أو الموظف','رقم الهوية','الجوال','البريد','ملاحظات'], ['محمد أحمد علي','طالب','ثالث ابتدائي / أ','1001','','0500000000','',''], ['سارة خالد','معلمة','العلوم','T-21','','','',''], ['فهد ناصر','متدرب','دورة القيادة','C-305','','','','']], 'نموذج-بصمة');
   $('zipBtn').onclick = () => bulkCards('zip'); $('printBtn').onclick = () => bulkCards('print');
-  if ($('cardOri')) $('cardOri').onclick = () => { S.portrait = !S.portrait; openCard(cardP, cardCode); };
+  if ($('cardOri')) $('cardOri').onclick = () => { S.portrait = !S.portrait; openCard(cardP, cardCode, cardTemplate); };
   $('cardPng').onclick = () => $('cardCanvas').toBlob(b => saveBlob(b, 'بطاقة-' + (cardP && cardP.name) + '.png'));
   $('cardPrint').onclick = () => { $('printArea').innerHTML = `<div class="sheetp"><img src="${$('cardCanvas').toDataURL('image/png')}"></div>`; doPrint(); };
-  $('cardRevoke').onclick = async () => { if (!cardP || !await ask('إبطال البطاقة الحالية؟', 'لن تُقبل البطاقة القديمة بعد الآن، وتصدر بطاقة جديدة.', [], {danger:true})) return; try { const r = await api('cardReissue', {id: cardP.id}); cardCode = r.code; await drawCard($('cardCanvas'), cardP, cardCode); toast('صدرت بطاقة جديدة وأُبطلت القديمة'); } catch(e){ toast(e.message, true); } };
+  $('cardRevoke').onclick = async () => { if (!cardP || !await ask('إبطال البطاقة الحالية؟', 'لن تُقبل البطاقة القديمة بعد الآن، وتصدر بطاقة جديدة.', [], {danger:true})) return; try { const r = await api('cardReissue', {id: cardP.id}); cardCode = r.code; await openCard(cardP, cardCode, cardTemplate); toast('صدرت بطاقة جديدة وأُبطلت القديمة'); } catch(e){ toast(e.message, true); } };
   // events
   $('eventForm').onsubmit = saveEvent; $('evCancel').onclick = resetEv;
   $('eventList').onclick = e => { const b = e.target.closest('[data-a]'); if (b) evAct(b.closest('[data-id]').dataset.id, b.dataset.a); };
@@ -1477,7 +1505,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
       + '<label class="f">المسافة بين البطاقات (مم)<input class="in slim" id="prGap" type="number" min="0" max="20" value="4"></label>'
       + '<label class="f" id="prCopBox">عدد النسخ<input class="in slim" id="prCop" type="number" min="1" max="60" value="1"></label>'
       + '<label class="f">خطوط القص<select class="in slim" id="prCut"><option value="1">إظهار</option><option value="0">بدون</option></select></label></div>'
-      + '<h4>تعديل قبل الطباعة</h4><div class="pgrid">'
+      + '<p class="muted" id="prV8Info" hidden>قالب المعسكر v8 · نفس معاينة البطاقة</p><h4 id="prEditHead">تعديل قبل الطباعة</h4><div class="pgrid" id="prEditGrid">'
       + '<label class="f">اسم المؤسسة<input class="in slim" id="prOrg"></label>'
       + '<label class="f">السطر الفرعي<input class="in slim" id="prSub"></label>'
       + '<label class="f">اللون الأساسي<input class="in slim" id="prCol" type="color"></label>'
@@ -1498,7 +1526,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
   function cfg(){
     let w; const v = $$('prSize').value;
     if (v === 'custom') w = Math.max(40, Math.min(190, +$$('prCw').value || 90)); else w = +v.split('x')[0];
-    let h = Math.round(w * 638 / 1012 * 10) / 10; const por = !!($$('prOri') && $$('prOri').value === 'p'); if (por) { const t = w; w = h; h = t; } const m = Math.max(0, +$$('prMar').value || 0), gap = Math.max(0, +$$('prGap').value || 0);
+    let h = Math.round(w * 638 / 1012 * 10) / 10; const por = !st.cardImage && !!($$('prOri') && $$('prOri').value === 'p'); if (por) { const t = w; w = h; h = t; } const m = Math.max(0, +$$('prMar').value || 0), gap = Math.max(0, +$$('prGap').value || 0);
     const cols = Math.floor((A4[0] - 2*m + gap) / (w + gap)), rows = Math.floor((A4[1] - 2*m + gap) / (h + gap));
     return {por, w, h, m, gap, cols, rows, per: Math.max(0, cols * rows), cut: $$('prCut').value === '1', cop: Math.max(1, +$$('prCop').value || 1)};
   }
@@ -1518,7 +1546,8 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
       g.fillStyle = '#fff'; g.fillRect(0, 0, pw, ph); g.imageSmoothingQuality = 'high';
       for (let j = 0; j < c.per && i + j < items.length; j++) {
         const it = items[i + j], col = j % c.cols, row = Math.floor(j / c.cols); await new Promise(r => setTimeout(r, 0));
-        await drawCard(base, it.p, it.code, Object.assign({}, set, await window.__bs.evSetFor(it.p)));
+        if (st.cardImage) { base.getContext('2d').clearRect(0,0,base.width,base.height); base.getContext('2d').drawImage(st.cardImage,0,0,base.width,base.height); }
+        else await drawCard(base, it.p, it.code, Object.assign({}, set, await window.__bs.evSetFor(it.p)));
         const x = (gx + col * (c.w + c.gap)) * MM * k, y = (c.m + row * (c.h + c.gap)) * MM * k, w = c.w * MM * k, h = c.h * MM * k;
         g.drawImage(base, x, y, w, h);
         if (c.cut) { g.strokeStyle = '#9aa'; g.lineWidth = Math.max(1, .25 * MM * k / 3); g.setLineDash([6 * k, 6 * k]); g.strokeRect(x - 1, y - 1, w + 2, h + 2); g.setLineDash([]); }
@@ -1573,8 +1602,11 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
   }
   function fill(){ const s = S.set || {}; $$('prOrg').value = s.org || ''; $$('prSub').value = s.sub || ''; $$('prCol').value = /^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : '#0F3B3A'; $$('prAcc').value = /^#[0-9a-f]{6}$/i.test(s.accent || '') ? s.accent : '#C9A227'; }
   window.openPrinter = async function(opts){
-    ui(); opts = opts || {}; fill(); st.single = null; st.list = []; st.codes = {};
+    ui(); opts = opts || {}; fill(); st.single = null; st.list = []; st.codes = {}; st.cardImage = opts.cardImage || null;
     document.querySelectorAll('#mPrint .pone').forEach(e => e.style.display = opts.person ? '' : 'none'); $$('prCopBox').style.display = opts.person ? '' : 'none';
+    document.querySelectorAll('#mPrint .pone').forEach(e => { if (st.cardImage) e.style.display = 'none'; });
+    if ($$('prOri')) { $$('prOri').disabled = !!st.cardImage; if (st.cardImage) $$('prOri').value = 'l'; }
+    $$('prV8Info').hidden = !st.cardImage; $$('prEditHead').hidden = !!st.cardImage; $$('prEditGrid').style.display = st.cardImage ? 'none' : '';
     try {
       if (opts.person) {
         const p = opts.person; st.single = p; const cd = opts.code || (await api('cardCodes', {ids: [p.id]})).codes[p.id]; st.codes[p.id] = cd;
@@ -1589,7 +1621,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
   };
   function hook(){
     const pb = $$('printBtn'); if (pb && !pb.dataset.pr) { pb.dataset.pr = 1; const nb = pb.cloneNode(true); nb.id = 'printBtn'; nb.dataset.pr = 1; nb.lastChild.textContent = 'طباعة متقدمة'; pb.parentNode.replaceChild(nb, pb); nb.addEventListener('click', e => { e.stopImmediatePropagation(); openPrinter(); }); }
-    const cp = $$('cardPrint'); if (cp && !cp.dataset.pr) { cp.dataset.pr = 1; const nb = cp.cloneNode(true); nb.id = 'cardPrint'; nb.dataset.pr = 1; cp.parentNode.replaceChild(nb, cp); nb.addEventListener('click', e => { e.stopImmediatePropagation(); $$('mCard').classList.remove('on'); openPrinter({person: cardP, code: cardCode}); }); }
+    const cp = $$('cardPrint'); if (cp && !cp.dataset.pr) { cp.dataset.pr = 1; const nb = cp.cloneNode(true); nb.id = 'cardPrint'; nb.dataset.pr = 1; cp.parentNode.replaceChild(nb, cp); nb.addEventListener('click', e => { e.stopImmediatePropagation(); $$('mCard').classList.remove('on'); const live = $$('cardCanvas'); let cardImage = null; if (cardTemplate === 'camp') { cardImage = document.createElement('canvas'); cardImage.width = live.width; cardImage.height = live.height; cardImage.getContext('2d').drawImage(live,0,0); } openPrinter({person: cardP, code: cardCode, cardImage}); }); }
   }
   hook(); setInterval(hook, 1500);
 })();
