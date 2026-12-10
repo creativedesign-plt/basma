@@ -860,7 +860,14 @@ function evAct(id, a){
   if (a === 'del') ask('حذف الفعالية؟', e.name, [], {danger:true}).then(ok => ok && api('eventDelete', {id}).then(() => { S.events = S.events.filter(x => x.id !== id); fillEvents(); renderEvents(); }).catch(x => toast(x.message, true)));
 }
 function resetEv(){ evEdit = ''; $('eventForm').reset(); $('evTitle').textContent = 'فعالية جديدة'; $('evCancel').hidden = true; $('evDate').value = S.today; $('evColor').value = '#2f7a76'; $('evColor2').value = '#c9a227'; $('evColor').dataset.set = ''; $('evOpen').checked = $('evCert').checked = true; $('evCap').value = 0; }
+let evSaving = false;
 async function saveEvent(e){
+  if (e && e.preventDefault) e.preventDefault();
+  if (evSaving) return; evSaving = true;
+  const sb = document.querySelector('#eventForm button.primary'); busy(sb, true);
+  try { await saveEvent0(e); } finally { evSaving = false; busy(sb, false); }
+}
+async function saveEvent0(e){
   e.preventDefault();
   const d = {id: evEdit || undefined, name: $('evName').value.trim(), place: $('evPlace').value.trim(), date: $('evDate').value, start: $('evStart').value, end: $('evEnd').value, desc: exPack($('evDesc').value.trim(), ($('evColor').dataset.set || $('evColor').value !== '#2f7a76') ? $('evColor').value : '', ($('evColor2').value !== '#c9a227') ? $('evColor2').value : '', spJoin(), $('evEndDate').value, $('evEx').value), cap: +$('evCap').value || 0, open: $('evOpen').checked ? 1 : 0, cert: $('evCert').checked ? 1 : 0};
   try { const r = await api('eventSave', d); const i = S.events.findIndex(x => x.id === r.event.id); i >= 0 ? S.events[i] = r.event : S.events.push(r.event); try { const nl = $('evNames').value.split(/\n+/).map(l => { const p = l.split(/[،,\t]/); return {name: (p[0] || '').replace(/\s+/g, ' ').trim(), dept: (p[1] || '').trim(), cat: $('evNamesCat').value, ev: r.event.id}; }).filter((x, i, a) => x.name && a.findIndex(y => y.name === x.name) === i); if (nl.length) { let a = 0, u = 0; for (let i = 0; i < nl.length; i += 300) { const q = await api('personsImport', {list: nl.slice(i, i + 300)}); a += q.added; u += q.updated; } toast('رُبط ' + (a + u) + ' اسم بالفعالية (جديد ' + a + ')'); await boot(); } } catch(m){ toast('حُفظت الفعالية لكن تعذّر حفظ الأسماء: ' + m.message, true); }
