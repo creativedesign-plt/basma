@@ -1667,3 +1667,178 @@ document.addEventListener('change',function(e){var s=e.target;if(!s||!s.dataset|
   new MutationObserver(sync).observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'style']});
   setInterval(sync, 800); sync();
 })();
+
+/* ===== لوحة تحكم المالك: تخصيص المنصة دون كود (الهوية، الألوان، الخطوط، حجم العرض، أقسام الرئيسية) ===== */
+(function(){
+  var cmsTok = '', editing = false, ov = null, gateOv = null, origSet = null;
+  var FONT_AREAS = [['fontHead','خط العناوين'],['fontBody','خط النصوص'],['fontNum','خط الأرقام والساعة'],['fontCard','خط البطاقات والشهادات']];
+  var KEEP = ['start','grace','end','workdays','idle','mask','msg','catTimes','maxAbs','certFrom','certTitle','allowPortal','allowReg','logo','certTpl','license','hiddenIds'];
+  function B(){ return window.__bs; }
+  function byId(id){ return document.getElementById(id); }
+  function uid(){ if (crypto.randomUUID) return crypto.randomUUID(); var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.prototype.map.call(a, function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }
+  function say(m, e){ if (B() && B().toast) B().toast(m, !!e); }
+  function curS(){ return (B() && B().S && B().S()) || {}; }
+  function isOwnerSession(){ var S = curS(); return !!(S.tok && S.user && S.user.r === 'owner'); }
+  async function cmsApi(a, d, noTok){
+    var S = curS(); if (!S.srv) throw new Error('المنصة غير مرتبطة بخادم بعد');
+    var body = JSON.stringify({a: a, t: (noTok ? undefined : (cmsTok || S.tok || undefined)), d: d || {}, n: uid(), ts: Date.now() + (S.skew || 0)});
+    var r;
+    try { r = await fetch(S.srv, {method:'POST', body: body, headers:{'Content-Type':'text/plain;charset=utf-8'}, cache:'no-store', credentials:'omit', redirect:'follow'}); }
+    catch(e){ throw new Error('تعذّر الاتصال بالخادم، تحقق من الإنترنت'); }
+    var j; try { j = await r.json(); } catch(e){ throw new Error('استجابة غير صالحة من الخادم'); }
+    if (!j.ok) throw new Error(j.e || 'خطأ');
+    return j;
+  }
+  /* ---- الانعكاس الفوري للهوية المرئية ---- */
+  function mix(h1, h2, p){ h1 = h1.replace('#',''); h2 = h2.replace('#',''); function v(h,i){ return parseInt(h.substr(i,2),16); } var o = []; for (var i = 0; i < 6; i += 2) o.push(('0'+Math.round(v(h1,i)*(1-p)+v(h2,i)*p).toString(16)).slice(-2)); return '#'+o.join(''); }
+  function applyLook(set){
+    set = set || {};
+    var f = Math.max(80, Math.min(140, Number(set.fscale) || 100));
+    try { document.body.style.zoom = f === 100 ? '' : String(f/100); } catch(e){}
+    var rt = document.documentElement.style;
+    var c = /^#[0-9a-fA-F]{6}$/.test(set.color || '') ? String(set.color) : '';
+    if (c && c.toUpperCase() !== '#0F3B3A'){ rt.setProperty('--deep', c); rt.setProperty('--deep2', mix(c, '#FFFFFF', 0.16)); }
+    else { rt.removeProperty('--deep'); rt.removeProperty('--deep2'); }
+    var css = '';
+    if (String(set.layHero) === '0') css += '#v-home .hero{display:none!important}';
+    if (String(set.layStats) === '0') css += '#v-home #stats{display:none!important}';
+    if (String(set.layToday) === '0') css += '#v-home .head,#v-home #board{display:none!important}';
+    var st = byId('cmsLay'); if (!st){ st = document.createElement('style'); st.id = 'cmsLay'; document.head.appendChild(st); }
+    st.textContent = css;
+  }
+  function brandNow(set){
+    set = set || {};
+    var bn = byId('brandName'); if (bn) bn.textContent = set.hdrName || set.org || 'بصمة';
+    var bs2 = byId('brandSub'); if (bs2) bs2.textContent = set.sub || 'منصة الحضور الذكي';
+    var ho = byId('homeOrg'); if (ho) ho.textContent = set.org || '';
+    var so = byId('scanOrg'); if (so) so.textContent = set.org || '';
+    document.title = (set.org ? set.org + ' | ' : '') + 'بصمة';
+  }
+  var cachedLook = {}; try { cachedLook = JSON.parse(localStorage.getItem('basma_cmslook') || '{}'); } catch(e){}
+  applyLook(cachedLook);
+  setInterval(function(){ if (editing) return; var S = curS(); var set = (S.set && Object.keys(S.set).length) ? S.set : cachedLook; applyLook(set); }, 1500);
+  /* ---- قراءة النموذج ---- */
+  function readForm(){
+    var o = {
+      org: byId('cmsOrg').value.trim(), hdrName: byId('cmsHdr').value.trim(), sub: byId('cmsSub').value.trim(),
+      color: byId('cmsColor').value, fscale: Number(byId('cmsScale').value) || 100,
+      layHero: byId('cmsLayHero').checked ? 1 : 0, layStats: byId('cmsLayStats').checked ? 1 : 0, layToday: byId('cmsLayToday').checked ? 1 : 0
+    };
+    FONT_AREAS.forEach(function(a){ o[a[0]] = byId('cmsF_'+a[0]).value; });
+    return o;
+  }
+  function preview(){ var f = readForm(); byId('cmsScaleV').textContent = f.fscale + '٪'; applyLook(f); if (window.basmaApplyFonts) window.basmaApplyFonts(f); brandNow(f); }
+  /* ---- نافذة كلمة المرور ---- */
+  function openGate(){
+    if (gateOv){ gateOv.hidden = false; var p = byId('cmsGatePass'); if (p){ p.value=''; p.focus(); } return; }
+    gateOv = document.createElement('div'); gateOv.className = 'cms-ov'; gateOv.id = 'cmsGateOv';
+    gateOv.innerHTML = '<div class="cms-card cms-gate"><div class="cms-head"><b>لوحة تحكم المالك</b><button type="button" class="cms-x" id="cmsGateX" aria-label="إغلاق">✕</button></div>'
+      + '<div class="cms-body"><p class="cms-tip">هذه اللوحة مخصصة لمالك المنصة — أدخل كلمة مرور الإدارة للمتابعة.</p>'
+      + '<label class="f">كلمة مرور الإدارة<input class="in" type="password" id="cmsGatePass" inputmode="text" autocomplete="off" placeholder="••••••••"></label>'
+      + '<div class="cms-err" id="cmsGateErr"></div></div>'
+      + '<div class="cms-foot"><button type="button" class="btn gold" id="cmsGateGo">دخول</button></div></div>';
+    document.body.appendChild(gateOv);
+    byId('cmsGateX').onclick = function(){ gateOv.hidden = true; };
+    async function go(){
+      var err = byId('cmsGateErr'), p = byId('cmsGatePass').value; err.textContent = '';
+      if (!p){ err.textContent = 'اكتب كلمة المرور'; return; }
+      var b = byId('cmsGateGo'); b.disabled = true; b.textContent = 'جارٍ التحقق…';
+      try { var r = await cmsApi('login', {u: 'admin', p: p}, true); cmsTok = r.t; gateOv.hidden = true; openEditor(); }
+      catch(e){ err.textContent = e.message; }
+      finally { b.disabled = false; b.textContent = 'دخول'; }
+    }
+    byId('cmsGateGo').onclick = go;
+    byId('cmsGatePass').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); go(); } });
+    setTimeout(function(){ byId('cmsGatePass').focus(); }, 60);
+  }
+  /* ---- نافذة المحرر ---- */
+  async function openEditor(){
+    var set;
+    if (isOwnerSession()) set = curS().set || {};
+    else { try { var r = await cmsApi('bootstrap', {}); set = r.settings || {}; } catch(e){ cmsTok = ''; say(e.message, true); return; } }
+    origSet = JSON.parse(JSON.stringify(set));
+    buildEditor(origSet);
+  }
+  function buildEditor(set){
+    editing = true;
+    if (!ov){
+      ov = document.createElement('div'); ov.className = 'cms-ov'; ov.id = 'cmsOv';
+      var fonts = Object.keys(window.BASMA_FONT_LIB || {});
+      var fontRows = FONT_AREAS.map(function(a){
+        return '<label class="f">' + a[1] + '<select class="in" id="cmsF_' + a[0] + '"><option value="">الافتراضي</option>' + fonts.map(function(n){ return '<option value="' + n + '">' + n + '</option>'; }).join('') + '</select></label>';
+      }).join('');
+      ov.innerHTML = '<div class="cms-card"><div class="cms-head"><b>لوحة تحكم المالك</b><button type="button" class="cms-x" id="cmsX" aria-label="إغلاق">✕</button></div>'
+        + '<div class="cms-body">'
+        + '<div class="cms-sec">الهوية</div>'
+        + '<label class="f">اسم المؤسسة<input class="in" id="cmsOrg" maxlength="70"></label>'
+        + '<label class="f">الاسم الظاهر في الترويسة (اختياري)<input class="in" id="cmsHdr" maxlength="40" placeholder="يُستخدم اسم المؤسسة عند تركه فارغًا"></label>'
+        + '<label class="f">الوصف المختصر<input class="in" id="cmsSub" maxlength="70"></label>'
+        + '<label class="f">اللون الرئيسي للمنصة<span class="cms-colorrow"><input type="color" class="cms-color" id="cmsColor"><span class="cms-colorval" id="cmsColorV"></span></span></label>'
+        + '<div class="cms-sec">الخطوط</div>' + fontRows
+        + '<div class="cms-sec">العرض</div>'
+        + '<label class="f">حجم العرض العام<span class="cms-scalerow"><input type="range" id="cmsScale" min="85" max="130" step="5"><b class="cms-scaleval" id="cmsScaleV"></b></span></label>'
+        + '<div class="cms-sec">أقسام الصفحة الرئيسية</div>'
+        + '<label class="cms-chk"><input type="checkbox" id="cmsLayHero"><span>الساعة والترحيب</span></label>'
+        + '<label class="cms-chk"><input type="checkbox" id="cmsLayStats"><span>شريط الإحصائيات</span></label>'
+        + '<label class="cms-chk"><input type="checkbox" id="cmsLayToday"><span>لوحة اليوم</span></label>'
+        + '<p class="cms-tip">كل تعديل يظهر معاينة فورية خلف هذه النافذة، ولا يُعتمد نهائيًا إلا بعد الحفظ.</p>'
+        + '</div>'
+        + '<div class="cms-foot"><button type="button" class="btn gold" id="cmsSave">حفظ التعديلات</button><button type="button" class="btn glass" id="cmsCancel">تراجع</button></div></div>';
+      document.body.appendChild(ov);
+      byId('cmsX').onclick = cancelEditor; byId('cmsCancel').onclick = cancelEditor;
+      ov.querySelectorAll('input,select').forEach(function(el){ el.addEventListener('input', preview); el.addEventListener('change', preview); });
+      byId('cmsSave').onclick = saveEditor;
+    }
+    ov.hidden = false;
+    byId('cmsOrg').value = set.org || ''; byId('cmsHdr').value = set.hdrName || ''; byId('cmsSub').value = set.sub || '';
+    byId('cmsColor').value = /^#[0-9a-fA-F]{6}$/.test(set.color || '') ? set.color : '#0B2A2C';
+    byId('cmsScale').value = Math.max(85, Math.min(130, Number(set.fscale) || 100));
+    byId('cmsLayHero').checked = String(set.layHero) !== '0';
+    byId('cmsLayStats').checked = String(set.layStats) !== '0';
+    byId('cmsLayToday').checked = String(set.layToday) !== '0';
+    FONT_AREAS.forEach(function(a){ byId('cmsF_'+a[0]).value = set[a[0]] || ''; });
+    preview();
+  }
+  function cancelEditor(){
+    editing = false; if (ov) ov.hidden = true;
+    var set = origSet || curS().set || cachedLook;
+    applyLook(set); if (window.basmaApplyFonts) window.basmaApplyFonts(set); brandNow(set);
+  }
+  async function saveEditor(){
+    var f = readForm();
+    if (!f.org){ say('اسم المؤسسة مطلوب', true); return; }
+    var d = {}; KEEP.forEach(function(k){ if (origSet && origSet[k] !== undefined) d[k] = origSet[k]; });
+    Object.keys(f).forEach(function(k){ d[k] = f[k]; });
+    var b = byId('cmsSave'); b.disabled = true; b.textContent = 'جارٍ الحفظ…';
+    try {
+      var r = await cmsApi('settingsSave', d);
+      var res = r.settings || {};
+      var S = curS(); if (S.set) S.set = res;
+      origSet = JSON.parse(JSON.stringify(res));
+      try { localStorage.setItem('basma_cmslook', JSON.stringify({fscale: res.fscale, color: res.color, layHero: res.layHero, layStats: res.layStats, layToday: res.layToday})); cachedLook = JSON.parse(localStorage.getItem('basma_cmslook') || '{}'); } catch(e){}
+      applyLook(res); if (window.basmaApplyFonts) window.basmaApplyFonts(res); brandNow(res);
+      editing = false; ov.hidden = true;
+      say('حُفظت التعديلات وانعكست على المنصة فورًا');
+    } catch(e){ say(e.message, true); }
+    finally { b.disabled = false; b.textContent = 'حفظ التعديلات'; }
+  }
+  function openCms(){ if (isOwnerSession()) openEditor(); else openGate(); }
+  /* ---- نقاط الدخول: أيقونة الإعدادات + رابط البوابة ---- */
+  function inject(){
+    var t = byId('themeBtn');
+    if (t && !byId('cmsBtn')){
+      var b = document.createElement('button'); b.type = 'button'; b.id = 'cmsBtn'; b.className = 'ibtn'; b.title = 'لوحة تحكم المالك'; b.setAttribute('aria-label', 'لوحة تحكم المالك');
+      b.innerHTML = '<svg><use href="#i-gear"/></svg>';
+      b.onclick = openCms;
+      t.parentNode.insertBefore(b, t);
+    }
+    var g = byId('lgChangeSrv');
+    if (g && !byId('cmsGateLink')){
+      var l = document.createElement('button'); l.type = 'button'; l.id = 'cmsGateLink'; l.className = 'linkish'; l.textContent = 'لوحة تحكم المالك';
+      l.onclick = openCms;
+      g.parentNode.insertBefore(l, g.nextSibling);
+    }
+  }
+  new MutationObserver(inject).observe(document.documentElement, {childList: true, subtree: true});
+  inject();
+})();
