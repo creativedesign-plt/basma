@@ -883,3 +883,19 @@ body:has(#gate:not([hidden])) main,body:has(#gate:not([hidden])) .top,body:has(#
 
 .item .meta small.pev{color:var(--acc);white-space:normal}
 @media(max-width:560px){.item{flex-wrap:wrap}.item .meta{flex:1 1 0;min-width:120px}.item .acts{flex:1 0 100%;justify-content:flex-end;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:8px;margin-top:2px}}
+
+/* kiosk welcome */
+.k-welcome{display:none}
+body.kiosk .k-welcome{display:block;position:relative;text-align:center;padding:18px 12px 8px;margin-bottom:6px;overflow:hidden;border-radius:22px}
+.k-welcome .kw-orb{position:absolute;inset:-30% 10% auto 10%;height:160%;background:radial-gradient(closest-side,rgba(199,148,54,.22),rgba(62,142,138,.10) 60%,transparent 72%);animation:kwOrb 6s ease-in-out infinite;pointer-events:none}
+.k-welcome .kw-hi{position:relative;font-weight:700;font-size:clamp(34px,6vw,72px);line-height:1.25;background:linear-gradient(100deg,var(--deep,#1F4A56),var(--gold,#3E8E8A) 40%,#C79436 60%,var(--deep,#1F4A56));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:kwShine 5s linear infinite,kwRise .9s cubic-bezier(.2,.8,.2,1) both}
+.k-welcome .kw-org{position:relative;font-size:clamp(16px,2.4vw,26px);color:var(--ink2);margin-top:2px;animation:kwRise 1.1s .15s cubic-bezier(.2,.8,.2,1) both}
+.k-welcome .kw-sub{position:relative;margin-top:8px;font-size:clamp(14px,2vw,20px);color:var(--ink3,#8A9BA3);animation:kwBreath 2.8s ease-in-out infinite}
+.k-welcome.pop .kw-hi{animation:kwShine 5s linear infinite,kwPop .6s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes kwShine{to{background-position:-220% 0}}
+@keyframes kwRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes kwPop{0%{opacity:0;transform:scale(.8)}100%{opacity:1;transform:none}}
+@keyframes kwBreath{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes kwOrb{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(8px) scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.k-welcome *{animation:none!important}}
+body.kiosk .stage-cam .cam{box-shadow:0 0 0 3px rgba(199,148,54,.45),0 12px 40px rgba(31,74,86,.25)}
