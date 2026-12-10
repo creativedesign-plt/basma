@@ -1313,7 +1313,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
   var qs = (window.BASMA_CONFIG && window.BASMA_CONFIG.qs) || location.search || '';
   var hasSession = !!(LS.g('basma_t') && LS.g('basma_u'));
   var deep = /[?&]ev=/.test(qs) || /#(ev-|join|member)/.test(location.hash);
-  if ((!LS.g('basma_welcome') || /[?&]welcome=1/.test(qs)) && !hasSession && !deep) {
+  if (!hasSession && !deep) {
     var w = document.createElement('div'); w.id = 'welcome';
     var paths = '', seed = 5, rnd = function(){ return (seed = (seed * 9301 + 49297) % 233280) / 233280; };
     for (var i = 0; i < 15; i++) {
