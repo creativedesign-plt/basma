@@ -879,7 +879,7 @@ function evRoster(e){
     const att = {}; S.att.forEach(a => { if (a.event === ev.id && (a.in || a.manual === 'حاضر')) att[a.pid] = 1; });
     const list = Object.values(ids).map(p => ({p, ok: !!att[p.id]})).sort((a,b) => a.p.name.localeCompare(b.p.name,'ar'));
     return {list, n: list.length, h: list.filter(x => x.ok).length}; };
-  const st = stat(e), pct = st.n ? Math.round(st.h * 100 / st.n) : 0;
+  const st = (() => { if (!kids.length) return stat(e); const all = [e].concat(kids), ids = {}, att = {}, evIds = {}; all.forEach(ev => { evIds[ev.id] = 1; S.people.forEach(p => { if (String(p.reg || '').split(',').includes(ev.id)) ids[p.id] = p; }); }); S.att.forEach(a => { if (evIds[a.event] && (a.in || a.manual === 'حاضر')) att[a.pid] = 1; }); const list = Object.values(ids).map(p => ({p, ok: !!att[p.id]})).sort((a,b) => a.p.name.localeCompare(b.p.name,'ar')); return {list, n: list.length, h: list.filter(x => x.ok).length}; })(), pct = st.n ? Math.round(st.h * 100 / st.n) : 0;
   let g = document.getElementById('evRoster');
   if (!g) { g = document.createElement('div'); g.id = 'evRoster'; document.body.appendChild(g); g.addEventListener('click', ev => { if (ev.target === g) g.classList.remove('on'); }); }
   g.innerHTML = `<div class="evr-card"><div class="evr-head"><div><b>${esc(e.name)}</b><small>${par ? 'برنامج فرعي ضمن ' + esc(par.name) : (kids.length ? 'برنامج رئيسي · ' + kids.length + ' برامج فرعية' : esc(dDate(String(e.date).slice(0,10))))}</small></div><button type="button" class="icon-btn" id="evrX" title="إغلاق"><svg><use href="#i-x"/></svg></button></div>
