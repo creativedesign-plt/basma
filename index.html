@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&family=Noto+Kufi+Arabic:wght@400;500;600&family=Aref+Ruqaa:wght@700&family=Readex+Pro:wght@300;400;500;600;700&family=El+Messiri:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=48">
+<link rel="stylesheet" href="styles.css?v=49">
 </head>
 <body data-view="login">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -80,7 +80,7 @@
         <div class="vsel" id="vSel"></div>
         <label class="f lt">الاسم الثلاثي<input class="in" id="vName" maxlength="80" autocomplete="name"></label>
         <div class="grid2"><label class="f lt">الجوال<input class="in" id="vPhone" dir="ltr" maxlength="10" inputmode="tel" placeholder="05xxxxxxxx" autocomplete="tel"></label>
-        <label class="f lt">الصفة<select class="in" id="vCat"><option>زائر</option><option>زائرة</option><option>ضيف</option></select></label></div>
+        <label class="f lt">الصفة<select class="in" id="vCat" data-other="vCatOther"><option>زائر</option><option>زائرة</option><option>ضيف</option><option value="__other">أخرى…</option></select><input class="in" id="vCatOther" placeholder="اكتب الصفة بنفسك…" maxlength="30" hidden style="margin-top:6px"></label></div>
         <label class="f lt">البريد (اختياري)<input class="in" id="vMail" dir="ltr" maxlength="120" type="email" autocomplete="email"></label>
         <input id="vHp" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
         <button class="btn gold big" type="button" id="vGo"><svg><use href="#i-event"/></svg>تأكيد التسجيل واستلام التذكرة</button>
@@ -246,7 +246,7 @@
       <div class="stack">
         <label class="f">الاسم الكامل<input class="in" id="fName" required minlength="3" maxlength="80"></label>
         <div class="grid2">
-          <label class="f">الصفة<select class="in" id="fCat"></select></label>
+          <label class="f">الصفة<select class="in" id="fCat" data-other="fCatOther"></select><input class="in" id="fCatOther" placeholder="اكتب الصفة بنفسك…" maxlength="30" hidden style="margin-top:6px"></label>
           <label class="f">الصف أو القسم أو الدورة<input class="in" id="fDept" maxlength="40" list="deptList" placeholder="ثالث ابتدائي / أ"></label>
         </div>
         <div class="grid2">
@@ -489,6 +489,6 @@
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/qrgen.js"></script>
 <script src="vendor/jsqr.min.js"></script>
-<script src="app.js?v=48"></script>
+<script src="app.js?v=49"></script>
 </body>
 </html>
