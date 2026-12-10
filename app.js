@@ -674,7 +674,7 @@ function renderPeople(){
   const list = filt(S.showHidden ? S.people.concat(S.hidden || []) : S.people, cat, '', q).sort((a,b) => a.name.localeCompare(b.name,'ar'));
   $('peopleCount').textContent = list.length + ' شخص';
   fillDept($('bulkDept'), $('bulkCat').value);
-  $('peopleList').innerHTML = list.slice(0, peopleLimit).map(p => `<div class="item" data-id="${esc(p.id)}">${av(p)}<div class="meta"><b>${esc(p.name)}</b><small>${esc([p.cat, p.dept, p.emp].filter(Boolean).join(' · '))}${S.hiddenSet && S.hiddenSet.has(p.id) ? ' · مخفي' : ''}${p.hasPin ? ' · 🔑' : ''}${p.hasCert ? ' · 📜' : ''}</small></div>
+  $('peopleList').innerHTML = list.slice(0, peopleLimit).map(p => `<div class="item" data-id="${esc(p.id)}">${av(p)}<div class="meta"><b>${esc(p.name)}</b><small>${esc([p.cat, p.dept, p.emp].filter(Boolean).join(' · '))}${S.hiddenSet && S.hiddenSet.has(p.id) ? ' · مخفي' : ''}${p.hasPin ? ' · 🔑' : ''}${p.hasCert ? ' · 📜' : ''}</small>${(() => { const ns = String(p.reg || '').split(',').filter(Boolean).map(id => (S.events || []).find(e => e.id === id)).filter(Boolean).map(e => e.name); return ns.length ? `<small class="pev">🗓 ${esc(ns.join('، '))}</small>` : ''; })()}</div>
     <div class="acts"><button class="icon-btn" data-a="hide" title="${S.hiddenSet && S.hiddenSet.has(p.id) ? 'إظهار الاسم' : 'إخفاء الاسم'}" style="font-size:15px">${S.hiddenSet && S.hiddenSet.has(p.id) ? '👁' : '🙈'}</button><button class="icon-btn" data-a="card" title="البطاقة"><svg><use href="#i-card"/></svg></button><button class="icon-btn" data-a="pin" title="رمز دخول البوابة"><svg><use href="#i-key"/></svg></button><button class="icon-btn" data-a="cert" title="الشهادة"><svg><use href="#i-file"/></svg></button><button class="icon-btn" data-a="edit" title="تعديل"><svg><use href="#i-edit"/></svg></button>${can(4) ? '<button class="icon-btn danger" data-a="del" title="حذف"><svg><use href="#i-del"/></svg></button>' : ''}</div></div>`).join('')
     + (list.length > peopleLimit ? `<button class="btn" id="moreP">عرض المزيد (${list.length - peopleLimit})</button>` : '')
     || `<div class="empty"><svg><use href="#i-users"/></svg><p>لا يوجد أشخاص بعد. ارفع الجدول أو أضف يدويًا.</p></div>`;
@@ -803,6 +803,7 @@ async function importFile(f){
     const found = Object.keys(map).map(k => ({name:'الاسم', cat:'الصفة', grade:'الصف', cls:'الفصل/القسم', emp:'الرقم', nid:'الهوية', phone:'الجوال', email:'البريد', note:'ملاحظات'}[k])).join('، ');
     $('impSub').textContent = impList.length + ' اسم · الأعمدة المقروءة: ' + found;
     $('impBody').innerHTML = `<div class="row" style="margin-bottom:12px"><label class="f" style="flex:1">الصفة لمن ليس له صفة في الجدول<select class="in" id="impCat">${S.cats.map(c => `<option ${c === defCat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label></div>
+      <div class="row" style="margin-bottom:12px"><label class="f" style="flex:1">ربط الأسماء بفعالية (اختياري)<select class="in" id="impEv"><option value="">بدون ربط</option>${(S.events || []).slice().sort((a,b) => String(b.date||'').localeCompare(String(a.date||''))).map(e => `<option value="${esc(e.id)}">${esc(e.name)}${e.date ? ' — ' + esc(e.date) : ''}</option>`).join('')}</select></label></div>
       <div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>الصفة</th><th>الصف/القسم</th><th>الرقم</th><th>الجوال</th></tr></thead><tbody>${impList.slice(0, 8).map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.cat || '—')}</td><td>${esc(x.dept)}</td><td class="num">${esc(x.emp)}</td><td class="num">${esc(x.phone)}</td></tr>`).join('')}</tbody></table></div>
       ${impList.length > 8 ? `<p class="muted small">و${impList.length - 8} آخرين…</p>` : ''}
       <p class="muted small">من له نفس الرقم أو الهوية يُحدَّث ولا يتكرر.</p>
@@ -812,7 +813,7 @@ async function importFile(f){
   finally { $('importInput').value = ''; }
 }
 async function runImport(){
-  const cat = $('impCat').value, list = impList.map(x => Object.assign({}, x, {cat: x.cat || cat})); let a = 0, u = 0, s = 0;
+  const cat = $('impCat').value, impEv = $('impEv') ? $('impEv').value : '', list = impList.map(x => Object.assign({}, x, {cat: x.cat || cat}, impEv ? {ev: impEv} : {})); let a = 0, u = 0, s = 0;
   busy($('impGo'), true);
   try { for (let i = 0; i < list.length; i += 300) { $('impProg').textContent = 'جارٍ الإرسال ' + Math.min(list.length, i + 300) + '/' + list.length; const r = await api('personsImport', {list: list.slice(i, i + 300)}); a += r.added; u += r.updated; s += r.skipped; }
     closeModal('mImport'); toast(`أُضيف ${a}، حُدّث ${u}${s ? '، تُجوهل ' + s : ''}`); await boot(); renderPeople();
@@ -1380,7 +1381,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
       }catch(e){ toast(e.message,true); } finally{ busy(b,false); }
     };
   }
-  setInterval(function(){ mk(); var s=document.getElementById('baEv'); if(s&&typeof S!=='undefined'&&S.events){ var sig=S.events.map(function(e){return e.id}).join(); if(s.dataset.sig!==sig){ s.dataset.sig=sig; s.innerHTML='<option value="">بدون ربط</option>'+S.events.map(function(e){return '<option value="'+e.id+'">'+String(e.name).replace(/</g,'')+'</option>'}).join(''); } } },1000);
+  setInterval(function(){ mk(); var s=document.getElementById('baEv'); var SS=(window.__bs&&window.__bs.S)?window.__bs.S():null; if(s&&SS&&SS.events){ var sig=SS.events.map(function(e){return e.id}).join(); if(s.dataset.sig!==sig){ s.dataset.sig=sig; s.innerHTML='<option value="">بدون ربط</option>'+SS.events.map(function(e){return '<option value="'+e.id+'">'+String(e.name).replace(/</g,'')+'</option>'}).join(''); } } },1000);
 })();
 
 ;document.addEventListener('input', function(e){ if (e.target && e.target.id === 'evColor') e.target.dataset.set = '1'; });
