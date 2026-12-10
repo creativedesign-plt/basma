@@ -1124,3 +1124,28 @@ body.kiosk .k-welcome:not(.grand) .kw-hi{background:linear-gradient(100deg,var(-
 .cs-t{width:100%;border-collapse:collapse;font-size:13px}.cs-t th{background:#F3EEFA;padding:8px;text-align:right}.cs-t td{padding:7px 8px;border-bottom:1px solid #f0ecf6}
 .cs-pb{display:inline-block;width:70px;height:8px;border-radius:6px;background:#f0ecf6;overflow:hidden;vertical-align:middle;margin-inline-end:6px}.cs-pb i{display:block;height:100%}
 .cs-empty{padding:24px;color:#888}
+/* ترحيب البصمة */
+#shPop{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(20,12,40,.35);backdrop-filter:blur(3px);animation:shIn .25s ease}
+#shPop.bye{animation:shOut .45s ease forwards}
+.sh-card{position:relative;overflow:hidden;width:min(440px,92vw);padding:30px 24px 22px;border-radius:28px;text-align:center;color:#fff;background:radial-gradient(circle at 20% 0,var(--b) 0,transparent 55%),radial-gradient(circle at 100% 100%,color-mix(in srgb,var(--b) 50%,transparent) 0,transparent 45%),linear-gradient(150deg,var(--a),#1b1230);box-shadow:0 30px 80px rgba(20,10,50,.45);animation:shPopIn .6s cubic-bezier(.2,1.4,.4,1)}
+.sh-em{font-size:64px;line-height:1;animation:shBounce 1.1s ease-in-out infinite;filter:drop-shadow(0 8px 16px rgba(0,0,0,.3))}
+.sh-h1{font-size:26px;font-weight:800;margin-top:10px;animation:shUp .5s .15s both}
+.sh-h2{font-size:17px;opacity:.95;margin-top:4px;animation:shUp .5s .3s both}.sh-h2 b{color:var(--b);filter:brightness(1.3)}
+.sh-name{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px auto 0;padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.12);width:fit-content;max-width:100%;animation:shUp .5s .45s both}
+.sh-name b{display:block;font-size:16px}.sh-name small{opacity:.8;font-size:12px}
+.sh-meta{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;animation:shUp .5s .6s both}
+.sh-chip,.sh-time{padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px}.sh-time{background:rgba(255,255,255,.16)}
+.sh-ev{margin-top:12px;font-size:12px;opacity:.75}
+.sh-rings{position:absolute;inset:0;pointer-events:none}.sh-rings span{position:absolute;left:50%;top:70px;width:120px;height:120px;margin:-60px;border:2px solid var(--b);border-radius:50%;opacity:0;animation:shRing 2.4s ease-out infinite}
+.sh-rings span:nth-child(2){animation-delay:.8s}.sh-rings span:nth-child(3){animation-delay:1.6s}
+.sh-bits i{position:absolute;top:-20px;left:calc(var(--x)*1%);width:var(--s);height:var(--s);border-radius:3px;background:var(--b);opacity:.9;animation:shFall 2.6s var(--d) linear infinite}
+.sh-bits i:nth-child(3n){background:#fff;border-radius:50%}.sh-bits i:nth-child(3n+1){background:var(--a);filter:brightness(1.6)}
+.sh-card.half .sh-em{animation:shShake .8s ease-in-out infinite}
+@keyframes shIn{from{opacity:0}}@keyframes shOut{to{opacity:0;transform:scale(.96)}}
+@keyframes shPopIn{from{transform:scale(.6) translateY(30px);opacity:0}}
+@keyframes shUp{from{transform:translateY(14px);opacity:0}}
+@keyframes shBounce{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(4deg)}}
+@keyframes shShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+@keyframes shRing{0%{transform:scale(.4);opacity:.8}100%{transform:scale(3.2);opacity:0}}
+@keyframes shFall{to{transform:translateY(560px) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.sh-card,.sh-em,.sh-bits i,.sh-rings span{animation:none!important}}

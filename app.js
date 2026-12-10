@@ -952,7 +952,8 @@ function afterScan(r){
   const campMessage=!isCampScan?'':r.res==='campAbsent'?'انتهت مهلة الحضور، أنت غايب':r.res==='in'&&st.timing==='ontime'?'مرحبًا بك، أنت حاضر':r.res==='in'&&st.timing==='late'?'مرحبًا بك لكنك متأخر':'';
   if(campMessage){
     const kind=r.res==='campAbsent'?'a':st.timing==='late'?'l':'p';
-    if(kind==='p'&&window.__basmaPromo){
+    if(r.res==='in'){ scanHello(p,'in',rec,st); try{window.__kHello?.(p,kind,r.res,campMessage);}catch(_){} }
+    else if(kind==='p'&&window.__basmaPromo){
       const ev=(S.events||[]).find(e=>e.id===(rec&&rec.event));
       window.__basmaPromo(p,'حاضر في الوقت · '+t12(rec&&rec.in||''),null,{ident:promoIdentFor(ev),org:(S.set&&S.set.org)||'مركز سما القدرات للتدريب',logo:(S.set&&S.set.logo)||window.BASMA_ORGLOGO||''});
     } else {
@@ -964,7 +965,8 @@ function afterScan(r){
     beep(kind==='p'?true:kind==='l'?'warn':false);
     S.recent.unshift({p,t:campMessage,c:kind,at:hm()});S.recent=S.recent.slice(0,14);renderRecent();return;
   }
-  if(r.res==='in'&&st.timing==='ontime'&&rec&&rec.event&&window.__basmaPromo){
+  if(r.res==='in'||r.res==='out'){ scanHello(p,r.res,rec,st); beep(M[3]); try { window.__kHello && window.__kHello(p, M[0], r.res); } catch(_){} }
+  else if(r.res==='in'&&st.timing==='ontime'&&rec&&rec.event&&window.__basmaPromo){
     const ev2=(S.events||[]).find(e=>e.id===rec.event);
     window.__basmaPromo(p,'حاضر في الوقت · '+t12(rec.in||''),null,{ident:promoIdentFor(ev2),org:(S.set&&S.set.org)||'مركز سما القدرات للتدريب',logo:(S.set&&S.set.logo)||window.BASMA_ORGLOGO||''});
     beep(true);
@@ -972,6 +974,42 @@ function afterScan(r){
     showTk(M[0], M[1], M[2], p, rec ? (r.res === 'out' ? rec.out : rec.in) : ''); beep(M[3]); try { window.__kHello && window.__kHello(p, M[0], r.res); } catch(_){}
   }
   if (r.res !== 'bad') { S.recent.unshift({p, t: M[2], c: M[0], at: hm()}); S.recent = S.recent.slice(0, 14); renderRecent(); }
+}
+
+/* ===== ترحيب البصمة المتحرك بهوية الدورة ===== */
+const STAFF_RX = /مدرب|مدربة|مدير|مديرة|وكيل|وكيلة|منسق|منسقة|منظم|مشرف|مشرفة|إداري|اداري|معلم|معلمة|مسيّر|ميسر|ميسّر|موظف|عضو هيئة|محاضر/;
+function scanHello(p, res, rec, st){
+  const ev = (S.events || []).find(e => e.id === (rec && rec.event)) || null, X = ev ? exOf(ev) : {}, par = X.par ? S.events.find(e => e.id === X.par) : null, PX = par ? exOf(par) : {};
+  const C1 = X.c || PX.c || '#2f7a76', C2 = X.c2 || PX.c2 || '#c9a227';
+  const tm = rec ? (res === 'out' ? rec.out : rec.in) : '', staff = STAFF_RX.test(String(p.cat || ''));
+  const mins = t => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
+  let mode = 'ok';
+  if (res === 'out') mode = 'out';
+  else { const a = mins(ev && ev.start), b = mins(ev && ev.end), t = mins(tm); if (a != null && b != null && t != null && b > a && t > a + (b - a) / 2) mode = 'half'; else if (st && (st.timing === 'late' || st.c === 'l')) mode = 'late'; }
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const T = staff ? {
+      ok: [['يا هلا والله! 👋','نوّرت مكانك يا ' ],['حيّاك الله 🌟','المكان نوّر بوجودك يا '],['أهلين وسهلين ✨','منوّر دايم يا ']],
+      late: [['حيّاك الله ⏰','نوّرت مكانك يا ']], half: [['يا هلا والله ⏰','نوّرت مكانك يا ']],
+      out: [['في أمان الله 👋','يعطيك العافية يا '],['الله يعطيك العافية 🌙','تعبك ما راح هدر يا ']] }
+    : {
+      ok: [['يا هلا ومرحبا مليون 🌟','نورتونا يا '],['حيّاك الله وبيّاك ✨','نوّرت الدورة يا '],['أهلًا وسهلًا 🎉','منوّرنا اليوم يا '],['يا مرحبا ترحيبة المطر 🌧️','نورتنا يا ']],
+      late: [['يا هلا ومرحبا ⏰','نورتنا… بس تأخرت شوي يا '],['حيّاك الله ⏰','وصلت؟ نوّرت يا ']],
+      half: [['مرحبا مليون… ليش تأخرت علينا؟ 😅','فاتك نص الدرس يا '],['يا هلا… وين كنت؟ ⌛','تأخرت علينا مرة يا ']],
+      out: [['في أمان الله 👋','سعدنا بحضورك يا '],['مع السلامة 🌙','نشوفك بكرة يا ']] };
+  const [h1, h2] = pick(T[mode]);
+  const chip = mode === 'out' ? ['🚪 انصراف', '#5b6b8c'] : mode === 'half' ? ['⌛ متأخر (بعد نصف الوقت)', '#d0566b'] : mode === 'late' ? ['⏰ متأخر', '#d98a1e'] : ['✅ حاضر', '#2d9d78'];
+  const em = mode === 'out' ? '👋' : mode === 'half' ? '😅' : mode === 'late' ? '⏰' : staff ? '🌟' : pick(['🎉','🌟','✨','🤩']);
+  let w = document.getElementById('shPop'); if (w) w.remove();
+  w = document.createElement('div'); w.id = 'shPop'; w.style.setProperty('--a', C1); w.style.setProperty('--b', C2);
+  const bits = Array.from({length: 18}, (_, i) => `<i style="--i:${i};--x:${Math.round(Math.random() * 100)};--d:${(Math.random() * 1.2).toFixed(2)}s;--s:${(6 + Math.random() * 10).toFixed(0)}px"></i>`).join('');
+  w.innerHTML = `<div class="sh-card ${mode}"><div class="sh-bits" aria-hidden="true">${bits}</div><div class="sh-rings" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="sh-em">${em}</div><div class="sh-h1">${esc(h1)}</div><div class="sh-h2">${esc(h2)}<b>${esc(String(p.name || '').split(' ').slice(0, 2).join(' '))}</b></div>
+    <div class="sh-name">${p.id ? av(p) : ''}<div><b>${esc(p.name || '')}</b><small>${esc([p.cat, ev && ev.name].filter(Boolean).join(' · '))}</small></div></div>
+    <div class="sh-meta"><span class="sh-chip" style="background:${chip[1]}">${chip[0]}</span>${tm ? `<span class="sh-time num">🕘 ${t12(String(tm).slice(0, 5))}</span>` : ''}</div>
+    ${ev ? `<div class="sh-ev">${esc(par ? par.name + ' · ' : '')}${esc(ev.name)}</div>` : ''}</div>`;
+  document.body.appendChild(w);
+  w.addEventListener('click', () => w.remove());
+  clearTimeout(scanHello.h); scanHello.h = setTimeout(() => { w.classList.add('bye'); setTimeout(() => w.remove(), 450); }, 3800);
 }
 function showTk(c, icon, title, p, time){
   const box = $('tk'); box.style.setProperty('--c', `var(--${{p:'ok',l:'late',a:'bad',o:'out',v:'leave',w:'wait',t:'ink2'}[c]})`);
