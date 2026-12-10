@@ -1217,3 +1217,12 @@ body.kiosk .k-welcome:not(.grand) .kw-hi{background:linear-gradient(100deg,var(-
 .mb-q{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.mb-l{padding:6px 12px;border-radius:999px;background:#e9f8ef;color:#1f6b45;text-decoration:none;font-size:13px}.mb-l.done{opacity:.5;text-decoration:line-through}.mb-l.off{background:#fdecec;color:#a33}
 .mb-each{display:flex;flex-direction:column;gap:8px}.mb-e{display:grid;grid-template-columns:140px 1fr auto;gap:8px;align-items:center}
 @media(max-width:620px){.mb-e{grid-template-columns:1fr}}
+/* شكر الحفل الختامي */
+.fbd-h{font-family:Panorama,"Amiri",serif;font-size:44px;color:#3d2c6e;line-height:1.2;animation:fiIn .8s both}
+.fbd-man{position:relative;width:min(300px,80%);margin:12px auto 4px;animation:fiIn .9s .2s both}
+.fbd-man img{display:block;width:100%;border-radius:24px;-webkit-mask-image:radial-gradient(ellipse 75% 80% at 50% 45%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 75% 80% at 50% 45%,#000 60%,transparent 100%);animation:fbdSway 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.fbd-ring{position:absolute;inset:8% 10%;border-radius:50%;border:2px solid #e4d8f6;animation:shRing 3.2s ease-out infinite;opacity:0}
+.fbd-sp{position:absolute;font-size:22px;animation:fbdTw 2.4s ease-in-out infinite}.fbd-sp.s1{top:6%;right:8%}.fbd-sp.s2{top:30%;left:4%;animation-delay:.8s}.fbd-sp.s3{bottom:18%;right:2%;animation-delay:1.6s}
+.fbd-p{color:#4a4060;font-size:16px;margin:6px 0}.fbd-say{font-family:Panorama,"Amiri",serif;font-size:26px;color:#b08a3e;margin:6px 0 10px}
+@keyframes fbdSway{0%,100%{transform:rotate(0)}50%{transform:rotate(-1.5deg) translateY(-3px)}}
+@keyframes fbdTw{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
