@@ -924,3 +924,24 @@ body.kiosk .stage-cam .cam{border-radius:28px;box-shadow:0 0 0 3px rgba(199,148,
 body.kiosk .stage-side .clock{text-shadow:0 4px 24px rgba(31,74,86,.18)}
 body.kiosk #cdbar{display:none!important}
 :root[data-theme="dark"] .k-welcome .kw-hi{background:linear-gradient(100deg,#BFE3DE,#7FBFB9 38%,#D9B25F 62%,#BFE3DE);background-size:220% 100%;-webkit-background-clip:text;background-clip:text}
+
+/* بوابة الترحيب الكبرى عند التعرف */
+#kwGate{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:24px;background:rgba(8,26,30,.52);backdrop-filter:blur(12px) saturate(1.25);-webkit-backdrop-filter:blur(12px) saturate(1.25);opacity:0;pointer-events:none;transition:opacity .45s ease}
+#kwGate.on{opacity:1}
+#kwGate .kwg-card{position:relative;overflow:hidden;width:min(680px,94vw);text-align:center;background:linear-gradient(160deg,rgba(255,255,255,.94),rgba(244,249,248,.9));border:1.5px solid rgba(199,148,54,.55);border-radius:34px;padding:60px 46px 44px;box-shadow:0 30px 90px rgba(8,26,30,.45),inset 0 1px 0 rgba(255,255,255,.7);transform:translateY(26px) scale(.92);opacity:0}
+#kwGate.on .kwg-card{animation:kwgIn .8s cubic-bezier(.2,1.2,.3,1) forwards}
+@keyframes kwgIn{to{transform:none;opacity:1}}
+#kwGate .kwg-card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,transparent,#C79436,transparent)}
+#kwGate .kwg-hi{font-family:'Aref Ruqaa','Amiri',serif;font-weight:700;font-size:clamp(52px,9vw,104px);line-height:1.25;color:var(--deep,#1F4A56)}
+#kwGate .kwg-hi .w{display:inline-block;background:linear-gradient(100deg,var(--deep,#1F4A56),var(--gold,#3E8E8A) 40%,#C79436 60%,var(--deep,#1F4A56));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:kwWord .85s cubic-bezier(.2,1.35,.3,1) both}
+#kwGate .kwg-hi .w2{animation-delay:.24s}
+#kwGate .kwg-name{margin-top:10px;font-family:'Amiri',serif;font-size:clamp(30px,4.6vw,46px);font-weight:700;color:#A97E2B;animation:kwNameIn .7s .55s both}
+#kwGate .kwg-rule{margin:14px auto 6px;color:#C79436;font-size:20px;animation:kwNameIn .6s .8s both}
+#kwGate .kwg-sub{color:var(--ink2,#586C76);font-size:clamp(16px,2.2vw,22px);animation:kwNameIn .6s .95s both}
+#kwGate .kwg-org{margin-top:22px;color:var(--ink3,#8A9BA3);font-size:15px;animation:kwNameIn .6s 1.05s both}
+#kwGate .kw-burst{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center}
+#kwGate .kw-burst i{position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle,#EBCB7A,#C79436);box-shadow:0 0 8px rgba(199,148,54,.7);opacity:0;animation:kwSpark 1.05s var(--dl,0s) ease-out forwards}
+:root[data-theme="dark"] #kwGate .kwg-card{background:linear-gradient(160deg,rgba(23,46,54,.96),rgba(14,32,38,.94));border-color:rgba(217,178,95,.5)}
+:root[data-theme="dark"] #kwGate .kwg-hi .w{background-image:linear-gradient(100deg,#BFE3DE,#7FBFB9 38%,#D9B25F 62%,#BFE3DE)}
+:root[data-theme="dark"] #kwGate .kwg-name{color:#D9B25F}
+:root[data-theme="dark"] #kwGate .kwg-sub{color:#9CC0BB}
