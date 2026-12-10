@@ -945,3 +945,32 @@ body.kiosk #cdbar{display:none!important}
 :root[data-theme="dark"] #kwGate .kwg-hi .w{background-image:linear-gradient(100deg,#BFE3DE,#7FBFB9 38%,#D9B25F 62%,#BFE3DE)}
 :root[data-theme="dark"] #kwGate .kwg-name{color:#D9B25F}
 :root[data-theme="dark"] #kwGate .kwg-sub{color:#9CC0BB}
+
+/* === Gate celebration upgrade (v56) === */
+#kwGate .kwg-halo{grid-area:1/1;justify-self:center;align-self:center;width:min(760px,120vw);height:min(760px,120vw);border-radius:50%;background:radial-gradient(circle,rgba(235,203,122,.5),rgba(199,148,54,.16) 45%,transparent 70%);filter:blur(14px);opacity:0;pointer-events:none}
+#kwGate.on .kwg-halo{animation:kwgHalo 1.7s ease-in-out .25s infinite}
+@keyframes kwgHalo{0%,100%{transform:scale(.88);opacity:.5}50%{transform:scale(1.1);opacity:.95}}
+#kwGate .kwg-card{grid-area:1/1}
+#kwGate.on .kwg-card{animation:kwgIn .8s cubic-bezier(.2,1.2,.3,1) forwards,kwgCardGlow 2.1s ease-in-out .95s 2}
+@keyframes kwgCardGlow{0%,100%{box-shadow:0 30px 90px rgba(8,26,30,.45),0 0 0 rgba(235,203,122,0)}50%{box-shadow:0 30px 90px rgba(8,26,30,.45),0 0 70px rgba(235,203,122,.6)}}
+#kwGate .kwg-card::after{content:'';position:absolute;top:-45%;bottom:-45%;width:130px;left:0;background:linear-gradient(105deg,transparent,rgba(255,255,255,.7),transparent);transform:translateX(-220px) rotate(8deg);opacity:0;pointer-events:none}
+#kwGate.on .kwg-card::after{animation:kwgSweep 1.5s .6s ease-in-out both}
+@keyframes kwgSweep{0%{transform:translateX(-220px) rotate(8deg);opacity:0}18%{opacity:1}100%{transform:translateX(820px) rotate(8deg);opacity:0}}
+#kwGate.on .kwg-hi .w{animation:kwWord .85s cubic-bezier(.2,1.35,.3,1) both,kwShine 2.6s linear 1.15s infinite}
+#kwGate .kw-burst i{width:10px;height:10px;box-shadow:0 0 14px rgba(235,203,122,.95)}
+#kwGate .kwg-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+#kwGate .kwg-conf{position:absolute;top:-6vh;left:50%;width:var(--sz,10px);height:calc(var(--sz,10px)*1.45);border-radius:var(--br,2px);opacity:0;animation:kwgConf var(--dr,2.6s) var(--dl,0s) cubic-bezier(.25,.4,.45,1) forwards}
+#kwGate .kwg-conf.c1{background:linear-gradient(180deg,#EBCB7A,#C79436)}
+#kwGate .kwg-conf.c2{background:linear-gradient(180deg,#7FBFB9,#3E8E8A)}
+#kwGate .kwg-conf.c3{background:linear-gradient(180deg,#FFFFFF,#DCE9E7)}
+@keyframes kwgConf{0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:0}8%{opacity:1}100%{transform:translate3d(var(--sw,40px),110vh,0) rotate(var(--rot,540deg));opacity:.9}}
+#kwGate .kwg-emoburst{position:absolute;left:50%;top:46%;z-index:3;pointer-events:none}
+#kwGate .kwg-emo{position:absolute;font-style:normal;font-size:var(--fs,24px);opacity:0;filter:drop-shadow(0 3px 6px rgba(8,26,30,.3));animation:kwgEmo 1.6s var(--dl,0s) cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes kwgEmo{0%{transform:translate(0,0) scale(.3) rotate(0deg);opacity:0}12%{opacity:1}68%{opacity:1}100%{transform:translate(var(--dx,120px),var(--dy,-140px)) scale(1.2) rotate(var(--rot,160deg));opacity:0}}
+:root[data-theme="dark"] #kwGate .kwg-card::after{background:linear-gradient(105deg,transparent,rgba(255,255,255,.28),transparent)}
+/* === Idle kiosk liveliness (v56) === */
+body.kiosk::before{content:'';position:fixed;left:-10%;bottom:6%;width:46vw;height:46vw;border-radius:50%;background:radial-gradient(circle,rgba(62,142,138,.2),transparent 70%);animation:kwIdleDrift 11s ease-in-out infinite;pointer-events:none;z-index:0}
+body.kiosk::after{content:'';position:fixed;right:-8%;top:-12%;width:42vw;height:42vw;border-radius:50%;background:radial-gradient(circle,rgba(199,148,54,.18),transparent 70%);animation:kwIdleDrift 13s ease-in-out -4s infinite reverse;pointer-events:none;z-index:0}
+@keyframes kwIdleDrift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(4vw,-3vh) scale(1.14)}}
+body.kiosk .k-welcome:not(.grand) .kw-hi{background:linear-gradient(100deg,var(--deep,#1F4A56) 20%,#C79436 42%,var(--deep,#1F4A56) 64%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:kwShine 3.4s linear infinite}
+:root[data-theme="dark"] body.kiosk .k-welcome:not(.grand) .kw-hi{background-image:linear-gradient(100deg,#BFE3DE 20%,#D9B25F 42%,#BFE3DE 64%)}
