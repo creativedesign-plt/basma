@@ -1034,3 +1034,10 @@ body.kiosk .k-welcome:not(.grand) .kw-hi{background:linear-gradient(100deg,var(-
 .cms-foot .btn{flex:1;justify-content:center}
 .cms-gate{max-width:400px}
 [hidden].cms-ov,.cms-ov[hidden]{display:none}
+
+/* Basma: keep the header controls stationary when opening page zoom. */
+#cdbar .zwrap{position:relative;flex:none}
+#cdbar .zwrap.open .zpan{position:absolute;top:calc(100% + 10px);left:0;right:auto;z-index:1;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4px;padding:5px;min-inline-size:146px;border:1px solid #659299;border-radius:12px;background:#173c48;color:#fff;box-shadow:0 8px 24px #0a252a55;direction:ltr}
+#cdbar .zpan #zOut,#cdbar .zpan #zIn{width:40px;height:40px;flex:none;font-size:18px;border:1px solid #ffffff46;background:#ffffff10}
+#cdbar .zpan button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#cdbar .zpan .zv{min-width:44px!important;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
