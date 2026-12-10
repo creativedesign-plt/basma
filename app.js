@@ -1763,7 +1763,7 @@ function joinRoute(){ const v = qsP().get('join') || ''; return /^[A-Za-z0-9]{6,
 function cerRoute(){ const v = qsP().get('cer') || ''; return /^[A-Za-z0-9]{6,24}$/.test(v) ? v : ''; }
 function linkFor(key, id, course){ const u = new URL(orgLink()); u.hash = ''; ['ev','claim','join','cer','course'].forEach(k => u.searchParams.delete(k)); u.searchParams.set(key, id); if (course) u.searchParams.set('course', course); return u.toString(); }
 function linkBox(title, sub, url, ev, mode){
-  return ask(title, sub, [], {info: `<div class="linkbox"><canvas id="lkQr" width="240" height="240"></canvas><div style="min-width:0;flex:1"><code class="num">${esc(url)}</code><div class="row" style="margin-top:10px"><button type="button" class="btn sm" id="lkCopy">نسخ الرابط</button><button type="button" class="btn sm" id="lkPng">🖼️ ملصق PNG</button><button type="button" class="btn sm" id="lkPdf">📄 ملصق PDF A4</button><a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">فتح</a></div><p class="muted small" style="margin-top:8px">الملصق بهوية الدورة وألوانها ورعاتها، جاهز للطباعة.</p></div></div>`, okText: 'إغلاق', after(){ qrCanvas($('lkQr'), url); $('lkCopy').onclick = () => copy(url); $('lkPng').onclick = () => coursePoster(ev, url, mode, 'png').catch(x => toast(x.message, true)); $('lkPdf').onclick = () => coursePoster(ev, url, mode, 'pdf').catch(x => toast(x.message, true)); }});
+  return ask(title, sub, [], {info: `<div class="linkbox"><canvas id="lkQr" width="240" height="240"></canvas><div style="min-width:0;flex:1"><code class="num">${esc(url)}</code><div class="row" style="margin-top:10px"><button type="button" class="btn sm" id="lkCopy">نسخ الرابط</button><button type="button" class="btn sm" id="lkPng">🖼️ ملصق PNG</button><button type="button" class="btn sm" id="lkPdf">📄 ملصق PDF A4</button><a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">فتح</a></div><p class="muted small" style="margin-top:8px">الملصق بهوية الدورة وألوانها ورعاتها، جاهز للطباعة.</p></div></div>`, okText: 'إغلاق', after(){ qrCanvas($('lkQr'), url); $('lkCopy').onclick = () => copy(url); const camp = ev && (ev.id === BASMA_CAMP_MAIN || exOf(ev).par === BASMA_CAMP_MAIN) && typeof saveCampPoster === 'function'; const mk = kind => camp ? saveCampPoster(url, mode === 'pickup' ? 'pickup' : mode === 'ceremony' ? 'ceremony' : 'register', kind, ev) : coursePoster(ev, url, mode, kind); $('lkPng').onclick = () => Promise.resolve().then(() => mk('png')).catch(x => toast(x.message, true)); $('lkPdf').onclick = () => Promise.resolve().then(() => mk('pdf')).catch(x => toast(x.message, true)); }});
 }
 function joinTools(e){ const url = linkFor('join', e.id); return linkBox('📝 الاشتراك — ' + e.name, 'يمسح الطالب الرمز، يختار دورته من دورات البرنامج، ويسجّل ويستلم تذكرته فورًا', url, e, 'register'); }
 function cerTools(e){ const par = exOf(e).par, main = par ? (S.events.find(x => x.id === par) || e) : e, url = linkFor('cer', main.id, par ? e.id : ''); return linkBox('🎓 الحفل الختامي — ' + e.name, 'صفحة الحفل: لوحة الخريجين، واستلام البطاقة، والدخول للشهادة', url, e, 'ceremony'); }
@@ -1905,16 +1905,16 @@ async function renderCampPoster(url,mode,e){
   const art=await loadCampPosterArt(), c=document.createElement('canvas'); c.width=2479;c.height=3508;
   const g=c.getContext('2d'), scale=3.118*.99;g.drawImage(art,0,0,c.width,c.height);
   g.direction='rtl';g.textAlign='center';g.fillStyle='#F8D990';g.font=`${(mode==='pickup'?89:72)*scale}px "Basma Poster Ruqaa"`;
-  g.fillText(mode==='pickup'?'استلم بطاقتك':'التسجيل في الفعالية',400*scale,(mode==='pickup'?279:294)*scale,660*scale);
+  g.fillText(mode==='pickup'?'استلم بطاقتك':mode==='ceremony'?'شاركنا برأيك':'التسجيل في الفعالية',400*scale,(mode==='register'?294:279)*scale,660*scale);
   campPosterQr(g,url,Math.round(159*scale),Math.round(306*scale),Math.round(482*scale));
   g.fillStyle='#FFF3DE';g.font=`${32*scale}px "Basma Poster Ruqaa"`;
   const pickup=['امسح الرمز، اختر دورتك،','ابحث عن اسمك واستلم بطاقتك'];
   const register=e?.id!==BASMA_CAMP_MAIN?['امسح الرمز للتسجيل في الدورة',e.name]:['امسح الرمز للتسجيل في المعسكر','واستلم تذكرتك'];
-  (mode==='pickup'?pickup:register).forEach((text,i)=>g.fillText(text,400*scale,(815+33*i)*scale,722*scale));
+  (mode==='pickup'?pickup:mode==='ceremony'?['امسح الرمز لصفحة الحفل الختامي','وشاركنا رأيك في المعسكر']:register).forEach((text,i)=>g.fillText(text,400*scale,(815+33*i)*scale,722*scale));
   return c;
 }
 async function saveCampPoster(url,mode,kind,e){
-  const c=await renderCampPoster(url,mode,e), name=mode==='pickup'?'استلم بطاقتك - المعسكر':'التسجيل - '+e.name;
+  const c=await renderCampPoster(url,mode,e), name=mode==='pickup'?'استلم بطاقتك - المعسكر':mode==='ceremony'?'الحفل الختامي - '+e.name:'التسجيل - '+e.name;
   if(kind==='pdf')return saveBlob(claimPDF(c,595.28,841.89),name+' - A4.pdf');
   return c.toBlob(b=>saveBlob(b,name+' - A4.png'));
 }
