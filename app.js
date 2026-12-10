@@ -865,7 +865,7 @@ function renderEvents(){
     || `<div class="empty"><svg><use href="#i-event"/></svg><h3>لا توجد فعاليات</h3><p>أنشئ فعالية، وشارك رابطها أو الـQR مع الجمهور ليسجلوا ويستلموا تذاكرهم.</p></div>`;
   if (!evEdit && !$('evDate').value) $('evDate').value = S.today;
 }
-window.__bs = {evSetFor, api: (...a) => api(...a), S: () => S, toast: (...a) => toast(...a)};
+window.__bs = {evSetFor, api: (...a) => api(...a), S: () => S, toast: (...a) => toast(...a), boot: (...a) => boot(...a), renderPeople: (...a) => renderPeople(...a)};
 function evAct(id, a){
   const e = S.events.find(x => x.id === id); if (!e) return;
   if (a === 'rep') return window.basmaEvReport && window.basmaEvReport(e);
@@ -1398,11 +1398,11 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
       var _bs=document.getElementById('baCat'),cat=_bs.value==='__other'?document.getElementById('baCatOther').value.trim():_bs.value, evId=document.getElementById('baEv').value;
       if(!cat) return toast('اكتب الصفة في خانة «أخرى»',true);
       var list=document.getElementById('baText').value.split(/\n+/).map(function(l){var p=l.split(/[،,\t]/);return {name:(p[0]||'').replace(/\s+/g,' ').trim(),dept:(p[1]||'').trim(),cat:cat,ev:evId}}).filter(function(x,i,a){return x.name&&a.findIndex(function(y){return y.name===x.name})===i});
-      if(!list.length) return toast('اكتب اسمًا واحدًا على الأقل',true);
-      var b=this; busy(b,true);
-      try{ var a=0,u=0; for(var i=0;i<list.length;i+=300){ var r=await api('personsImport',{list:list.slice(i,i+300)}); a+=r.added; u+=r.updated; }
-        document.getElementById('baText').value=''; toast('أُضيف '+a+(u?('، حُدّث '+u):'')); await boot(); renderPeople();
-      }catch(e){ toast(e.message,true); } finally{ busy(b,false); }
+      if(!list.length) return window.__bs.toast('اكتب اسمًا واحدًا على الأقل',true);
+      var b=this; b.disabled=true;
+      try{ var a=0,u=0; for(var i=0;i<list.length;i+=300){ var r=await window.__bs.api('personsImport',{list:list.slice(i,i+300)}); a+=r.added; u+=r.updated; }
+        document.getElementById('baText').value=''; window.__bs.toast('أُضيف '+a+(u?('، حُدّث '+u):'')); await window.__bs.boot(); window.__bs.renderPeople();
+      }catch(e){ window.__bs.toast(e.message,true); } finally{ b.disabled=false; }
     };
   }
   setInterval(function(){ mk(); var s=document.getElementById('baEv'); var SS=(window.__bs&&window.__bs.S)?window.__bs.S():null; if(s&&SS&&SS.events){ var sig=SS.events.map(function(e){return e.id}).join(); if(s.dataset.sig!==sig){ s.dataset.sig=sig; s.innerHTML='<option value="">بدون ربط</option>'+SS.events.map(function(e){return '<option value="'+e.id+'">'+String(e.name).replace(/</g,'')+'</option>'}).join(''); } } },1000);
