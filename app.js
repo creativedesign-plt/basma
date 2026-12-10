@@ -1386,26 +1386,54 @@ function claimPDF(c,w,h){
   const x=len;put('xref\n0 6\n0000000000 65535 f \n'); for(const o of offsets.slice(1))put(String(o).padStart(10,'0')+' 00000 n \n');put(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);return new Blob(parts,{type:'application/pdf'});
 }
 async function claimPoster(e,kind){
-  await fonts();const c=document.createElement('canvas');c.width=3508;c.height=4961;const g=c.getContext('2d');const u=claimURL(e.id);g.fillStyle='#2E2152';g.fillRect(0,0,c.width,c.height);g.strokeStyle='#C7B6EC';g.lineWidth=12;g.beginPath();g.roundRect(126,126,3256,4709,110);g.stroke();g.fillStyle='#fff';g.textAlign='center';g.direction='rtl';g.font='700 250px "Noto Kufi Arabic"';g.fillText('استلم بطاقتك',1754,830,2800);g.font='700 115px "Noto Naskh Arabic"';g.fillText(e.name,1754,1100,2770);claimQrSquares(g,u,704,1430,2100);g.fillStyle='#fff';g.font='600 132px "Noto Naskh Arabic"';g.fillText('امسح الرمز وافتح حسابك لتنزيل بطاقتك',1754,3970,2750);g.font='600 89px "Noto Kufi Arabic"';g.fillText('بصمة · Creative Design',1754,4570,2750);if(kind==='pdf')saveBlob(claimPDF(c,841.89,1190.55),'استلم بطاقتك - A3.pdf');else c.toBlob(b=>saveBlob(b,'استلم بطاقتك - 300dpi.png'));
+  await fonts();const c=document.createElement('canvas');c.width=3508;c.height=4961;const g=c.getContext('2d');const u=claimURL(e.id);g.fillStyle='#2E2152';g.fillRect(0,0,c.width,c.height);g.strokeStyle='#C7B6EC';g.lineWidth=12;g.beginPath();g.roundRect(126,126,3256,4709,110);g.stroke();g.fillStyle='#fff';g.textAlign='center';g.direction='rtl';g.font='700 250px "Noto Kufi Arabic"';g.fillText('استلم بطاقتك',1754,830,2800);g.font='700 115px "Noto Naskh Arabic"';g.fillText(e.name,1754,1100,2770);claimQrSquares(g,u,704,1430,2100);g.fillStyle='#fff';g.font='600 132px "Noto Naskh Arabic"';g.fillText('امسح الرمز واستلم بطاقتك',1754,3970,2750);g.font='600 89px "Noto Kufi Arabic"';g.fillText('بصمة · Creative Design',1754,4570,2750);if(kind==='pdf')saveBlob(claimPDF(c,841.89,1190.55),'استلم بطاقتك - A3.pdf');else c.toBlob(b=>saveBlob(b,'استلم بطاقتك - 300dpi.png'));
 }
 function claimTools(e){const u=claimURL(e.id);return ask(e.name,'استلم بطاقتك · رمز لا يعرض أسماء الأعضاء',[],{info:`<div class="linkbox"><canvas id="clPoster" width="240" height="240"></canvas><div><button id="clCopy" class="btn sm" type="button">نسخ الرابط</button> <button id="clPng" class="btn sm" type="button">PNG</button> <button id="clPdf" class="btn sm" type="button">PDF A3</button></div></div>`,okText:'إغلاق',after(){claimQrSquares($('clPoster').getContext('2d'),u,0,0,240);$('clCopy').onclick=()=>copy(u);$('clPng').onclick=()=>claimPoster(e,'png').catch(x=>toast(x.message,true));$('clPdf').onclick=()=>claimPoster(e,'pdf').catch(x=>toast(x.message,true));}});}
 async function claimScreen(fromMemberLogin){
   const id=claimRoute();if(!id)return;let wrap=document.getElementById('claimScreen');if(!wrap){wrap=document.createElement('main');wrap.id='claimScreen';wrap.dir='rtl';wrap.style.cssText='position:relative;z-index:2;min-height:80vh;max-width:740px;margin:38px auto;padding:22px;color:#fff';document.body.appendChild(wrap);}
   const mount=(body)=>{wrap.innerHTML='<section aria-label="استلم بطاقتك" style="background:#2e2152;border:1px solid #a991d7;border-radius:25px;padding:clamp(18px,5vw,42px);box-shadow:0 18px 48px #1b103a40;text-align:center">'+body+'<p style="opacity:.8;margin-top:28px">بصمة · Creative Design</p></section>';};
-  const loginLink=()=>{wrap.hidden=true;const gate=$('gate');gate.hidden=false;gTab('member');$('gSub').textContent='سجّل بحساب العضو لتحصل على بطاقتك فقط';};
   const hideApp=()=>{['portal','gate','app'].forEach(k=>{if($(k))$(k).hidden=true;});const w=$('welcome');if(w)w.remove();wrap.hidden=false;};
   hideApp();mount('<h1>استلم بطاقتك</h1><p>جارٍ التحميل…</p>');
-  try{const r=await api('pubClaimProgram',{id},{noTok:true});const head=`<div>🎟️ استلم بطاقتك</div><h1>${esc(r.program.name)}</h1>`;
-    if(!S.user||S.user.r!=='member'){mount(head+'<p>سجّل الدخول بحسابك. ستظهر لك بطاقتك فقط.</p><button class="btn gold" id="clIn">دخول العضو</button>');$('clIn').onclick=loginLink;return;}
-    const show=async course=>{const x=await api('myClaimCard',{id,course});if(x.choices){mount(head+'<p>اختر دورتك</p>'+x.choices.map(y=>`<button class="btn gold" type="button" data-claim-course="${esc(y.id)}">${esc(y.name)}</button>`).join(' '));wrap.querySelectorAll('[data-claim-course]').forEach(b=>b.onclick=()=>show(b.dataset.claimCourse).catch(fail));return;}
-      mount(head+`<p>${esc(x.course?x.course.name:'بطاقة حضور')}</p><canvas id="clCard" style="display:block;width:100%;max-width:600px;height:auto;margin:20px auto"></canvas><button class="btn gold" type="button" id="clSavePng">حفظ PNG</button> <button class="btn gold" type="button" id="clSavePdf">حفظ PDF</button>`);
-      const c=$('clCard'), portrait=x.design.cardLayout==='portrait';c.width=portrait?638:1012;c.height=portrait?1012:638;
+  const openPlatform=()=>{const u=new URL(orgLink());u.search='';u.hash='';location.href=u.toString();};
+  const fail=m=>{mount('<h1>استلم بطاقتك</h1><p role="alert">'+esc(m)+'</p><p><button class="btn gold" type="button" id="clHome">فتح المنصة</button></p>');const b=$('clHome');if(b)b.onclick=openPlatform;};
+  try{
+    const r=await api('pubClaimProgram',{id},{noTok:true});
+    const head=`<div>🎟️ استلم بطاقتك</div><h1>${esc(r.program.name)}</h1>`;
+    const kids=r.kids||[];
+    const showCard=async(course,pid)=>{
+      mount(head+'<p>جارٍ تجهيز البطاقة…</p>');
+      const x=await api('pubClaimCard',{id,course:course?course.id:'',pid},{noTok:true});
+      mount(head+`<p>${esc(x.course?x.course.name:'بطاقة حضور')}</p><canvas id="clCard" style="display:block;width:100%;max-width:600px;height:auto;margin:20px auto"></canvas><p><button class="btn gold" type="button" id="clSavePng">تنزيل PNG</button> <button class="btn gold" type="button" id="clSavePdf">تنزيل PDF</button></p><p><button class="btn" type="button" id="clHome2">فتح المنصة</button></p>`);
+      const c=$('clCard'),portrait=x.design.cardLayout==='portrait';c.width=portrait?638:1012;c.height=portrait?1012:638;
       await drawCard(c,Object.assign({},x.person,{dept:x.course?x.course.name:'',basmaCamp:true}),x.code,Object.assign({},x.design,{programTitle:x.program.name,claimCard:true,campSponsors:x.program.id===BASMA_CAMP_MAIN}));
-      $('clSavePng').onclick=()=>c.toBlob(b=>saveBlob(b,'بطاقتي.png'));$('clSavePdf').onclick=()=>saveBlob(claimPDF(c,portrait?153.07:242.65,portrait?242.65:153.07),'بطاقتي.pdf');};
-    const fail=e=>mount(head+`<p role="alert">${esc(e.message)}</p>`); await show().catch(fail);
-  }catch(e){mount(`<h1>استلم بطاقتك</h1><p role="alert">${esc(e.message)}</p>`);}
+      $('clSavePng').onclick=()=>c.toBlob(b=>saveBlob(b,'بطاقتي.png'));$('clSavePdf').onclick=()=>saveBlob(claimPDF(c,portrait?153.07:242.65,portrait?242.65:153.07),'بطاقتي.pdf');$('clHome2').onclick=openPlatform;
+    };
+    const askName=course=>{
+      mount(head+(course?`<p>${esc(course.name)}</p>`:'')+'<p>اكتب اسمك كما سُجّل:</p><p><input class="in" id="clName" type="text" autocomplete="name" placeholder="الاسم" style="max-width:320px;text-align:center"></p><p><button class="btn gold" type="button" id="clFind">بحث</button></p><p role="alert" id="clErr" style="min-height:1.4em"></p>');
+      const go=async()=>{
+        const nm=($('clName').value||'').replace(/\s+/g,' ').trim();const err=$('clErr');err.textContent='';
+        if(nm.length<3){err.textContent='اكتب ٣ أحرف على الأقل';return;}
+        mount(head+'<p>جارٍ البحث…</p>');
+        try{
+          const f=await api('pubClaimFind',{id,course:course?course.id:'',name:nm},{noTok:true});
+          if(!f.matches||!f.matches.length)throw new Error('لا يوجد اسم مطابق في هذه الدورة');
+          if(f.matches.length===1)return showCard(course,f.matches[0].pid).catch(e=>fail(e.message));
+          mount(head+'<p>اختر اسمك:</p>'+f.matches.map(m=>`<button class="btn gold" type="button" data-pid="${esc(m.pid)}" style="margin:4px">${esc(m.name)}${m.cat?' · '+esc(m.cat):''}</button>`).join(' '));
+          wrap.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>showCard(course,b.dataset.pid).catch(e=>fail(e.message)));
+        }catch(e){askName(course);const i=$('clName');i.value=nm;$('clErr').textContent=e.message;}
+      };
+      $('clFind').onclick=()=>go().catch(e=>fail(e.message));
+      $('clName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go().catch(x=>fail(x.message));}});
+      setTimeout(()=>{const i=$('clName');if(i)i.focus();},60);
+    };
+    if(kids.length>1){
+      mount(head+'<p>اختر دورتك:</p>'+kids.map(y=>`<button class="btn gold" type="button" data-kid="${esc(y.id)}" style="margin:6px">${esc(y.name)}</button>`).join('<br>'));
+      wrap.querySelectorAll('[data-kid]').forEach(b=>b.onclick=()=>askName(kids.filter(k=>k.id===b.dataset.kid)[0]));
+    }else{
+      askName(kids[0]||null);
+    }
+  }catch(e){fail(e.message);}
 }
-
 /* ---------------- الإقلاع ---------------- */
 async function init(){
   const th = ls.get('basma_theme'); if (th) document.documentElement.dataset.theme = th;
