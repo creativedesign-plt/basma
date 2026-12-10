@@ -1450,6 +1450,18 @@ document.addEventListener('change',function(e){var s=e.target;if(!s||!s.dataset|
   function pick(a){return a[Math.floor(Math.random()*a.length)]}
   function idleLine(){var w=document.getElementById('kWelcome'),hi=document.getElementById('kwHi'),sub=document.getElementById('kwSub'),nmEl=document.getElementById('kwName');if(!hi)return;if(w)w.classList.remove('grand');if(nmEl)nmEl.hidden=true;hi.textContent=IDLE[idleIx%IDLE.length];idleIx++;sub.textContent='قرّبوا بطاقتكم من الكاميرا';hi.classList.remove('kwSwap');void hi.offsetWidth;hi.classList.add('kwSwap')}
   function kwBurst(w){var r=w.querySelector('.kw-burst');if(!r){r=document.createElement('div');r.className='kw-burst';w.appendChild(r)}r.innerHTML='';for(var i=0;i<18;i++){var sp=document.createElement('i');var a=Math.random()*Math.PI*2,d=70+Math.random()*100;sp.style.setProperty('--dx',(Math.cos(a)*d).toFixed(0)+'px');sp.style.setProperty('--dy',(Math.sin(a)*d).toFixed(0)+'px');sp.style.setProperty('--dl',(Math.random()*0.25).toFixed(2)+'s');r.appendChild(sp)}}
+  function kwgShow(nm,out,sub,hiHTML){
+    var g=document.getElementById('kwGate');
+    if(!g){g=document.createElement('div');g.id='kwGate';document.body.appendChild(g)}
+    g.innerHTML='<div class="kwg-card"><div class="kw-burst"></div><div class="kwg-hi">'+hiHTML+'</div><div class="kwg-name"></div><div class="kwg-rule"><span>\u2726</span></div><div class="kwg-sub"></div><div class="kwg-org"></div></div>';
+    g.querySelector('.kwg-name').textContent=nm;
+    g.querySelector('.kwg-sub').textContent=sub;
+    g.querySelector('.kwg-org').textContent=orgName();
+    var r=g.querySelector('.kw-burst');
+    for(var i=0;i<18;i++){var sp=document.createElement('i');var a=Math.random()*Math.PI*2,d=90+Math.random()*130;sp.style.setProperty('--dx',(Math.cos(a)*d).toFixed(0)+'px');sp.style.setProperty('--dy',(Math.sin(a)*d).toFixed(0)+'px');sp.style.setProperty('--dl',(Math.random()*0.25).toFixed(2)+'s');r.appendChild(sp)}
+    g.classList.remove('on');void g.offsetWidth;g.classList.add('on');
+    clearTimeout(g._t);g._t=setTimeout(function(){g.classList.remove('on')},4200);
+  }
   setInterval(function(){if(document.body.classList.contains('kiosk')&&Date.now()-lastScan>4200)idleLine()},5200);
   window.__kHello=function(p,c,res){
     if(!document.body.classList.contains('kiosk'))return;ensureW();
@@ -1458,8 +1470,8 @@ document.addEventListener('change',function(e){var s=e.target;if(!s||!s.dataset|
     if(c==='a'||!nm)return;
     lastScan=Date.now();
     var nmEl=document.getElementById('kwName');
-    if(res==='out'){w.classList.remove('grand');hi.textContent=pick(FARE);if(nmEl){nmEl.textContent=nm;nmEl.hidden=false}sub.textContent='دامت أيامكم عامرة، ونراكم قريبًا'}
-    else{hi.innerHTML='<span class="w">مرحبًا</span> <span class="w w2">مليونًا</span>';if(nmEl){nmEl.textContent=nm;nmEl.hidden=false}sub.textContent=(new Date().getHours()<12?'صباح الخير':'مساء الخير')+'، يومًا موفقًا بإذن الله';kwBurst(w);w.classList.add('grand')}
+    if(res==='out'){w.classList.remove('grand');hi.textContent=pick(FARE);if(nmEl){nmEl.textContent=nm;nmEl.hidden=false}sub.textContent='دامت أيامكم عامرة، ونراكم قريبًا';kwgShow(nm,true,sub.textContent,'<span class="w">'+hi.textContent+'</span>')}
+    else{hi.innerHTML='<span class="w">مرحبًا</span> <span class="w w2">مليونًا</span>';if(nmEl){nmEl.textContent=nm;nmEl.hidden=false}sub.textContent=(new Date().getHours()<12?'صباح الخير':'مساء الخير')+'، يومًا موفقًا بإذن الله';kwBurst(w);w.classList.add('grand');kwgShow(nm,false,sub.textContent,hi.innerHTML)}
     w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop');
     clearTimeout(hT);hT=setTimeout(function(){w.classList.remove('pop');idleLine()},4200);
   };
