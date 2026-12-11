@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&family=Noto+Kufi+Arabic:wght@400;500;600;700&family=Aref+Ruqaa:wght@700&family=Readex+Pro:wght@300;400;500;600;700&family=El+Messiri:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=75">
+<link rel="stylesheet" href="styles.css?v=76">
 </head>
 <body data-view="login">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -279,6 +279,7 @@
           <label class="f">الجنس (اختياري)<select class="in" id="fGender"><option value="">—</option><option>ذكر</option><option>أنثى</option></select></label>
           <label class="f">المؤهل (اختياري)<select class="in" id="fQual"><option value="">—</option><option>ابتدائي</option><option>متوسط</option><option>ثانوي</option><option>دبلوم</option><option>بكالوريوس</option><option>ماجستير</option><option>دكتوراه</option><option>أخرى</option></select></label>
         </div>
+        <label class="f" id="fEvWrap">📚 التسجيل في دورة (اختياري)<select class="in" id="fEv"><option value="">— بدون —</option></select></label>
         <label class="f">مجال الاهتمام (اختياري)<input class="in" id="fInt" maxlength="60" list="vIntList" placeholder="مثال: الذكاء الاصطناعي"></label>
         <label class="f">ملاحظات<input class="in" id="fNote" maxlength="120"></label>
       </div>
@@ -512,6 +513,6 @@
 <script defer src="config.js"></script>
 <script defer src="vendor/jszip.min.js"></script>
 <script defer src="vendor/qrgen.js"></script>
-<script defer src="app.js?v=79"></script>
+<script defer src="app.js?v=80"></script>
 </body>
 </html>

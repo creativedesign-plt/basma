@@ -1141,8 +1141,10 @@ async function certMenu(p){
   if (v === 'del') { try { await api('certDelete', {id: p.id}); p.hasCert = false; renderPeople(); toast('حُذفت الشهادة'); } catch(e){ toast(e.message, true); } }
 }
 function pickFile(accept, cb){ const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.onchange = () => i.files[0] && cb(i.files[0]); i.click(); }
+function fillEvSel(){ const sel = document.getElementById('fEv'); if (!sel) return; const cur = sel.value; const evs = (S.events || []).filter(e => String(e.active) !== '0'); const mains = evs.filter(e => !exOf(e).par);
+  sel.innerHTML = '<option value="">— بدون —</option>' + mains.map(m => { const kids = evs.filter(k => exOf(k).par === m.id); return kids.length ? `<optgroup label="${esc(m.name)}">${kids.map(k => `<option value="${esc(k.id)}">${esc(k.name)}</option>`).join('')}</optgroup>` : `<option value="${esc(m.id)}">${esc(m.name)}</option>`; }).join(''); sel.value = cur; }
 function editPerson(p){
-  editId = p ? p.id : ''; fPhoto = null;
+  editId = p ? p.id : ''; fPhoto = null; fillEvSel(); if ($('fEvWrap')) $('fEvWrap').hidden = !!p; if ($('fEv')) $('fEv').value = '';
   $('formTitle').textContent = p ? 'تعديل: ' + p.name : 'إضافة شخص'; $('fCancel').hidden = !p;
   $('fName').value = p ? p.name : ''; $('fCat').value = p ? p.cat : (S.cats[0] || 'طالب'); { const _co = $('fCatOther'); if (p && p.cat && $('fCat').value !== p.cat) { $('fCat').value = '__other'; _co.value = p.cat; _co.hidden = false; } else { _co.value = ''; _co.hidden = true; } } $('fDept').value = p ? p.dept || '' : '';
   $('fEmp').value = p ? p.emp || '' : ''; $('fNid').value = p ? p.nid || '' : ''; $('fPhone').value = p ? String(p.phone || '').replace(/^966/, '0') : '';
@@ -1160,6 +1162,8 @@ async function savePerson(e){
   if (!d.cat) { toast('اختر الصفة أو اكتبها في خانة «أخرى»', true); return; }
   if (/•/.test(nid)) d.keepNid = 1; else d.nid = nid;
   if (fPhoto !== null) d.photo = fPhoto; else if (p) d.keepPhoto = 1;
+  const evPick = !editId && $('fEv') ? $('fEv').value : '';
+  if (evPick) { busy($('fSave'), true); try { const r = await api('personsImport', {list: [Object.assign({}, d, {ev: evPick, nid: d.nid || ''})]}); toast(r.added ? 'تمت الإضافة والتسجيل في الدورة' : 'تم تحديث بيانات العضو وتسجيله في الدورة'); editPerson(null); try { await api('assignSerials', {}); } catch(_){} await boot(); renderPeople(); } catch(x){ toast(x.message, true); } finally { busy($('fSave'), false); } return; }
   busy($('fSave'), true);
   try { const r = await api('personSave', d); const np = r.person; const i = S.people.findIndex(x => x.id === np.id); i >= 0 ? S.people[i] = np : S.people.push(np); index(); fillCats();
     toast(editId ? 'تم حفظ التعديل' : 'تمت الإضافة وصدرت البطاقة'); const was = editId; editPerson(null); renderPeople(); if (!was) openCard(np, r.code);
@@ -1282,7 +1286,7 @@ async function runImport(){
   const cat = catPick('impCat','impCatOther'); if (!cat) { toast('اكتب الصفة في خانة «أخرى»', true); return; } const impEv = $('impEv') ? $('impEv').value : '', list = impList.map(x => Object.assign({}, x, {cat: x.cat || cat}, impEv ? {ev: impEv} : {})); let a = 0, u = 0, s = 0;
   busy($('impGo'), true);
   try { for (let i = 0; i < list.length; i += 300) { $('impProg').textContent = 'جارٍ الإرسال ' + Math.min(list.length, i + 300) + '/' + list.length; const r = await api('personsImport', {list: list.slice(i, i + 300)}); a += r.added; u += r.updated; s += r.skipped; }
-    closeModal('mImport'); toast(`أُضيف ${a}، حُدّث ${u}${s ? '، تُجوهل ' + s : ''}`); await boot(); renderPeople();
+    closeModal('mImport'); toast(`أُضيف ${a}، حُدّث ${u}${s ? '، تُجوهل ' + s : ''}`); try { await api('assignSerials', {}); } catch(_){} await boot(); renderPeople();
   } catch(e){ toast(e.message, true); } finally { busy($('impGo'), false); }
 }
 
@@ -1451,7 +1455,7 @@ function hubClick(ev){
   if (d.sub !== undefined && t.classList.contains('fb-chip')) { HUB.sub = d.sub; return renderHub(); }
   if (d.card) { const p = P(d.card); if (p) openCard(p); return; }
   if (d.edit) { const p = P(d.edit); if (p) { go('people'); editPerson(p); } return; }
-  if (d.addp) { go('people'); try { (document.querySelector('[data-a="addPerson"],#addPerson,#pAdd') || {}).click?.(); } catch(_){} return; }
+  if (d.addp) { go('people'); editPerson(null); const ev = HUB.sub || HUB.prog; if (ev && $('fEv')) $('fEv').value = ev; return; }
   if (d.ea) { return evAct(HUB.sub || HUB.prog, d.ea); }
   if (d.mb) {
     const shown = HUB._shown || [];
@@ -2085,6 +2089,7 @@ async function claimScreen(fromMemberLogin){
 }
 /* ---------------- الإقلاع ---------------- */
 async function init(){
+  try { cardPanorama(); } catch(_){}
   const th = ls.get('basma_theme'); if (th) document.documentElement.dataset.theme = th;
   wire(); gateInit();
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -2476,7 +2481,7 @@ document.addEventListener('change',function(e){var s=e.target;if(!s||!s.dataset|
   function apply(set){
     set=set||{}; var r=document.documentElement.style;
     var DEFS={fontHead:'Panorama',fontBody:'Sakkal Majalla',fontNum:'Sakkal Majalla',fontCard:'Panorama'};
-    var stack=function(n){ return (n==='Sakkal Majalla'||n==='Arial') ? '"Sakkal Majalla",Arial,"Noto Sans Arabic",Tahoma,sans-serif' : '"'+n+'","Sakkal Majalla",Arial,"Noto Sans Arabic",sans-serif'; };
+    var stack=function(n){ return (n==='Sakkal Majalla'||n==='Arial') ? '"Sakkal Majalla",Arial,"Cairo",Tahoma,sans-serif' : '"'+n+'","Sakkal Majalla",Arial,"Cairo",sans-serif'; };
     AREAS.forEach(function(a){ var n=set[a[0]]||DEFS[a[0]]; if(n&&LIB[n]){ load(n);  if(a[2]) r.setProperty(a[2],stack(n)); } else if(a[2]) r.removeProperty(a[2]); });
     window.BASMA_CARD_FONT = (set.fontCard && LIB[set.fontCard]) ? set.fontCard : DEFS.fontCard;
     try{ localStorage.setItem('basma_fonts',JSON.stringify({fontHead:set.fontHead||'',fontBody:set.fontBody||'',fontNum:set.fontNum||'',fontCard:set.fontCard||''})); }catch(e){}
