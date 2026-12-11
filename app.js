@@ -427,6 +427,18 @@ function cmpRole(p){ const c = String((p && p.cat) || ''); if (c === 'متدرب
 
 function cmpPalette(set){const color=(k,d)=>/^#[0-9a-f]{6}$/i.test(set[k]||'')?set[k]:d;return {deep:color('cardDeep',CP_DEEP),deep2:color('cardDeep2',CP_DEEP2),surface:color('cardSurface',CP_LAV),mid:color('cardAccent',CP_MID),soft:color('cardSoft',CP_SOFT),ink:color('cardInk','#382052')};}
 
+
+function serialPill(g, num, cx, cy, fill, ink){
+  g.save(); g.direction = 'rtl'; g.textAlign = 'center';
+  const lab = 'الرقم التسلسلي', n = String(num);
+  g.font = cf('600 15px', NK); const lw = g.measureText(lab).width; g.font = '700 22px "Cairo", Arial, sans-serif'; const nw = g.measureText(n).width;
+  const w = lw + nw + 54, h = 38, x = cx - w / 2, y = cy - h / 2;
+  g.fillStyle = fill; g.beginPath(); g.roundRect(x, y, w, h, h / 2); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.roundRect(x + 4, y + 4, nw + 22, h - 8, (h - 8) / 2); g.fill();
+  g.fillStyle = ink; g.direction = 'ltr'; g.fillText(n, x + 15 + nw / 2, cy + 8);
+  g.direction = 'rtl'; g.font = cf('600 15px', NK); g.globalAlpha = .9; g.fillText(lab, x + nw + 30 + lw / 2 + 4, cy + 6);
+  g.restore();
+}
 async function cmpSponsorsColor(g, W, H, ft, SBH){
   let ims = []; try { ims = await spColorAll(); } catch(_){}
   if (!ims.length) return;
@@ -481,7 +493,7 @@ async function drawCampCard(cv, p, code, set){
   const ck = cmpCourseKind(p.dept);
   if (ck) cmpDoodle(g, ck, tcx + 112, y - 8, 26, P.deep2);
   g.fillStyle = P.deep2; g.font = cf('600 26px', NK); g.fillText(set.sub || 'بطاقة حضور', tcx, y, 420);
-  if (p.emp) { g.fillStyle = '#6E6390'; g.font = cf('400 21px', 'Readex Pro'); g.fillText('رقم  ' + p.emp, tcx, y + 36); }
+  if (p.emp) serialPill(g, p.emp, tcx, y + 44, P.mid, '#FFFFFF');
   /* شريط الرعاة */
   cmpSponsors(g, W, ft, SBH, set, P); if (SBH > 100) await cmpSponsorsColor(g, W, H, ft, SBH);
   const frame=g.createLinearGradient(0,0,W,H); frame.addColorStop(0,'#D8C9FE'); frame.addColorStop(.29,'#8567BF'); frame.addColorStop(.55,'#E5D9FF'); frame.addColorStop(1,'#8A70C2');
@@ -560,7 +572,7 @@ async function drawStandardCard(cv, p, code, set){
   const nm = wrap(g, p.name || '', 380).slice(0, 2); nm.forEach((l, i) => g.fillText(fit(g, l, 400), tx, py + 52 + i * 62));
   let y = py + 52 + (nm.length - 1) * 62 + 44;
   const sub = p.dept || ''; if (sub) { g.fillStyle = shade(col, -.1); g.font = cf('600 27px', NK); g.fillText(fit(g, sub, 400), tx, y); y += 42; }
-  if (p.emp) { g.fillStyle = '#586C76'; g.font = cf('400 23px', 'Readex Pro'); g.fillText('رقم  ' + p.emp, tx, y); }
+  if (p.emp) serialPill(g, p.emp, tx - 110, y + 4, col, '#FFFFFF');
   // QR
   const qs = Math.min(214, ft - HH - 110), qt = Math.round(qs * 1.18), qx = 52, qy = HH + 36;
   cdQR(g, code, qx, qy, qs, col);
@@ -703,16 +715,11 @@ async function register(){
   catch(e){ err.textContent = e.message; } finally { busy($('vGo'), false); }
 }
 async function showTicket(r){
-  $('gVisit').innerHTML = `<div class="vticket"><div class="vt-h"><svg><use href="#i-check"/></svg>تم تسجيلك بنجاح</div>
-    <canvas id="vtCard" width="1012" height="638"></canvas>
-    <div class="vt-k"><div><small>${r.emp ? 'رقمك التسلسلي' : 'رقم الدخول (جوالك)'}</small><b class="num">${esc(r.emp || r._ph || '')}</b></div><div><small>رمز الدخول</small><b class="num">${esc(r.pin)}</b></div></div>
-    <p class="gate-hint">احفظ بطاقتك واعرضها عند الدخول. إن تعذّرت قراءة الرمز يُكتب رقمك التسلسلي المطبوع على البطاقة في شاشة التسجيل.</p>
-    <div class="row" style="justify-content:center"><button type="button" class="btn gold" id="vtSave">حفظ التذكرة</button><button type="button" class="btn glass" id="vtPortal">دخول بوابتي</button></div></div>`;
-  const set = {org: pubInfo && pubInfo.org, sub: 'بطاقة حضور', logo: pubInfo && pubInfo.logo, color: exOf(pickEv).c || (pubInfo && pubInfo.color), accent: exOf(pickEv).c2 || ''};
-  set.strip = await evMedia(pickEv && pickEv.id); set.spn = spNames(exOf(pickEv).spr);
-  await drawPortalCampAware($('vtCard'), {name:r.name,cat:'مشارك',dept:(pickEv && exOf(pickEv).par) ? pickEv.name : '',emp:r.emp,reg:pickEv && pickEv.id}, r.code, set, (pubInfo && pubInfo.events) || []);
-  $('vtSave').onclick = () => $('vtCard').toBlob(b => saveBlob(b, 'تذكرة-' + r.emp + '.png'));
-  $('vtPortal').onclick = () => { $('mId').value = r.emp || r._ph || ''; $('mPin').value = r.pin; gTab('member'); memberLogin(); };
+  const ev = pickEv, par = ev && exOf(ev).par ? ((pubInfo && pubInfo.events) || []).find(e => e.id === exOf(ev).par) : null;
+  $('gVisit').innerHTML = `<div class="vthanks"><div class="vth-ic">✓</div><h3>تم التسجيل بنجاح</h3>
+    <p class="vth-ev">${esc(par ? par.name + ' · ' : '')}${esc(ev ? ev.name : (r.event && r.event.name) || '')}</p>
+    <p class="vth-msg">شكرًا لكم، يسعدنا انضمامكم ✨<br>سيتم التواصل معكم وإرسال بطاقة العضوية في أقرب وقت.</p>
+    <p class="vth-n">${esc(String(r.name || '').split(' ')[0])}، نورتنا 🌿</p></div>`;
 }
 async function staffLogin(){
   const err = $('lgErr'); err.textContent = '';
@@ -2023,39 +2030,27 @@ async function claimScreen(fromMemberLogin){
       const go=()=>{const v=($('clPh').value||'').replace(/\D/g,'');if(v.length!==4){$('clPh').focus();return;}showCard(course,pid,v,nm).catch(e=>/الجوال/.test(e.message)?askPh(course,pid,nm,e.message):fail(e.message));};
       $('clPhGo').onclick=go;$('clPh').onkeydown=e=>{if(e.key==='Enter')go();};$('clPhBack').onclick=()=>askName(course);setTimeout(()=>$('clPh').focus(),60);
     };
-    const showCard=async(course,pid,ph4,nm)=>{
+    const showCard=async(course,pid,ph4,nm,xx)=>{
       mount(head+'<p>جارٍ تجهيز البطاقة…</p>');
-      const x=await api('pubClaimCard',{id,course:course?course.id:'',pid,ph4:ph4||''},{noTok:true});
+      const x=xx||await api('pubClaimCard',{id,course:course?course.id:'',pid,ph4:ph4||''},{noTok:true});
       mount(head+`<p>${esc(x.course?x.course.name:'بطاقة حضور')}</p><canvas id="clCard" style="display:block;width:100%;max-width:600px;height:auto;margin:20px auto"></canvas><p><button class="btn gold" type="button" id="clSavePng">تنزيل PNG</button> <button class="btn gold" type="button" id="clSavePdf">تنزيل PDF</button></p><p><button class="btn" type="button" id="clBack">رجوع</button> <button class="btn" type="button" id="clHome2">فتح المنصة</button></p>`);
       const c=$('clCard'),portrait=x.design.cardLayout==='portrait';c.width=portrait?638:1012;c.height=portrait?1012:638;
       await drawCard(c,Object.assign({},x.person,{cat:'مشارك',dept:x.course?x.course.name:'',basmaCamp:true}),x.code,Object.assign({},x.design,{programTitle:x.program.name,claimCard:true,campSponsors:x.program.id===BASMA_CAMP_MAIN}));
       $('clSavePng').onclick=()=>c.toBlob(b=>saveBlob(b,'بطاقتي.png'));$('clSavePdf').onclick=()=>saveBlob(claimPDF(c,portrait?153.07:242.65,portrait?242.65:153.07),'بطاقتي.pdf');$('clHome2').onclick=openPlatform;$('clBack').onclick=()=>askName(course);
     };
     const askName=async course=>{
-      mount(head+(course?`<p>${esc(course.name)}</p>`:'')+'<p>جارٍ تحميل الأسماء…</p>');
-      let roster=course&&course._roster;
-      if(!roster)try{const g=await api('pubClaimRoster',{id,course:course?course.id:''},{noTok:true});roster=g.people||[];if(course)course._roster=roster;}
-      catch(e){mount(head+'<p role="alert">'+esc(e.message)+'</p><p><button class="btn gold" type="button" id="clRetry">إعادة المحاولة</button></p>');$('clRetry').onclick=()=>askName(course);return;}
-      if(!roster.length)return fail('لا توجد أسماء مسجلة في هذه الدورة بعد');
-      const norm=s=>String(s||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
-      const btn=m=>`<button class="btn gold" type="button" data-pid="${esc(m.pid)}" style="display:block;width:100%;margin:4px 0">${esc(m.name)}${m.cat?' · '+esc(m.cat):''}</button>`;
-      const wireList=()=>wrap.querySelectorAll('[data-pid]').forEach(b=>b.onclick=()=>showCard(course,b.dataset.pid,'',b.textContent).catch(e=>/الجوال/.test(e.message)?askPh(course,b.dataset.pid,b.textContent,''):fail(e.message)));
-      mount(head+(course?`<p>${esc(course.name)}</p>`:'')+'<p>اختر اسمك من القائمة:</p><p><input class="in" id="clName" type="text" autocomplete="name" placeholder="ابحث عن اسمك…" style="max-width:320px;text-align:center"></p><div id="clList" style="max-height:300px;overflow-y:auto;margin:10px auto;max-width:430px">'+roster.map(btn).join('')+'</div><p role="alert" id="clErr" style="min-height:1.4em"></p>');
-      wireList();
-      $('clName').addEventListener('input',()=>{
-        const q=norm($('clName').value);
-        const fl=q?roster.filter(m=>norm(m.name).indexOf(q)>=0):roster;
-        $('clList').innerHTML=fl.length?fl.map(btn).join(''):'<p>لا يوجد اسم مطابق في هذه الدورة</p>';
-        wireList();
-      });
-      setTimeout(()=>{const i=$('clName');if(i)i.focus();},60);
+      mount(head+(course?`<p><b>${esc(course.name)}</b></p>`:'')+'<p>اكتب <b>رقم الهوية</b> أو <b>رقم الجوال</b> الذي سجّلت به:</p><p><input class="in num" id="clKey" type="text" inputmode="numeric" dir="ltr" maxlength="12" autocomplete="off" placeholder="1xxxxxxxxx أو 05xxxxxxxx" style="max-width:320px;text-align:center;font-size:20px"></p><p><button class="btn gold" type="button" id="clKeyGo">🎟️ عرض بطاقتي</button></p><p role="alert" id="clErr" style="min-height:1.4em"></p>'+(kids.length>1?'<p><button class="btn" type="button" id="clKids">← اختيار دورة أخرى</button></p>':''));
+      const go=async()=>{const key=($('clKey').value||'').replace(/\D/g,'');const er=$('clErr');er.textContent='';
+        if(!/^(05\d{8}|5\d{8}|[12]\d{9})$/.test(key)){er.textContent='اكتب رقم الهوية (10 أرقام) أو الجوال 05xxxxxxxx';return;}
+        const b=$('clKeyGo');b.disabled=true;b.textContent='⏳ جارٍ البحث…';
+        try{const x=await api('pubClaimByKey',{id,course:course?course.id:'',key},{noTok:true});await showCard(course,'','','',x);}
+        catch(e){er.textContent=e.message;b.disabled=false;b.textContent='🎟️ عرض بطاقتي';}};
+      $('clKeyGo').onclick=go;$('clKey').onkeydown=e=>{if(e.key==='Enter')go();};if($('clKids'))$('clKids').onclick=pickKid;setTimeout(()=>{const i=$('clKey');if(i)i.focus();},60);
     };
+    const pickKid=()=>{mount(head+'<p>اختر دورتك:</p>'+kids.map(y=>`<button class="btn gold" type="button" data-kid="${esc(y.id)}" style="margin:6px">${esc(y.name)}</button>`).join('<br>'));wrap.querySelectorAll('[data-kid]').forEach(b=>b.onclick=()=>askName(kids.filter(k=>k.id===b.dataset.kid)[0]));};
     const wantC=qsP().get('course'),pre=wantC&&kids.find(k=>k.id===wantC);
     if(pre){askName(pre);}
-    else if(kids.length>1){
-      mount(head+'<p>اختر دورتك:</p>'+kids.map(y=>`<button class="btn gold" type="button" data-kid="${esc(y.id)}" style="margin:6px">${esc(y.name)}</button>`).join('<br>'));
-      wrap.querySelectorAll('[data-kid]').forEach(b=>b.onclick=()=>askName(kids.filter(k=>k.id===b.dataset.kid)[0]));
-    }else{
+    else if(kids.length>1){ pickKid(); }else{
       askName(kids[0]||null);
     }
   }catch(e){fail(e.message);}

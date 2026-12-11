@@ -1240,3 +1240,5 @@ body.kiosk .k-welcome:not(.grand) .kw-hi{background:linear-gradient(100deg,var(-
 @keyframes fbdFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes fbdTw{0%,100%{opacity:0;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(30deg)}}
 @media (prefers-reduced-motion:reduce){.fbd-pic{clip-path:none;animation:none}.fbd-pic img,.fbd-blob,.fbd-ring,.fbd-sp,.fbd-hi{animation:none;opacity:1}}
+.vthanks{text-align:center;padding:28px 12px}.vth-ic{width:74px;height:74px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:38px;color:#fff;background:linear-gradient(135deg,#7A63C0,#4b3590);box-shadow:0 12px 30px rgba(91,63,158,.25);animation:shPopIn .6s cubic-bezier(.2,1.3,.4,1)}
+.vthanks h3{font-family:var(--display);font-size:30px;color:#3d2c6e;margin:6px 0}.vth-ev{font-weight:700;color:#5b3f9e}.vth-msg{font-size:18px;line-height:1.8;color:#4a4060}.vth-n{font-family:var(--display);font-size:22px;color:#b08a3e}
