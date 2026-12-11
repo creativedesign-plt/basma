@@ -887,6 +887,7 @@ async function startApp(){
   $('whoName').textContent = S.user.n; $('whoRole').textContent = roleLbl(S.user); $('whoAv').textContent = (S.user.n || '؟').trim()[0];
   buildNav(); applyNeeds();
   helloBar(); try { staffWelcome(); } catch(_){}
+  try { if (sessionStorage.getItem('bs_op') && S.user && S.user.r === 'owner') { sessionStorage.removeItem('bs_op'); setTimeout(() => { if (window.basmaOpenOwnerPanel) window.basmaOpenOwnerPanel(); }, 3600); } } catch(_){}
   const _start = () => { const h = location.hash.replace('#',''); go(PAGES.some(p => p.k === h) ? h : (rank() === 2 ? 'scan' : 'home')); };
   let _fast = false; { const _bc = ls.get('bootCache'); if (_bc) { try { const _j = JSON.parse(_bc); if (_j && _j.r && _j.r.settings) { applyBoot(_j.r, _j.at); _start(); _fast = true; } } catch(e){} } }
   try { await boot(); } catch(e){ toast(e.message, true); }
@@ -2832,6 +2833,10 @@ document.addEventListener('change',function(e){var s=e.target;if(!s||!s.dataset|
   }
   function openCms(){ if(!isOwnerSession()){say('هذه اللوحة للمالك فقط',true);return;} panelRelease(); openGate(); }
   window.basmaOpenOwnerPanel=openCms;
+  document.addEventListener('click', function(ev){ var lg = ev.target.closest && ev.target.closest('.sig-logo'); if (!lg) return; ev.preventDefault();
+    if (isOwnerSession()) { openCms(); return; }
+    try { sessionStorage.setItem('bs_op', '1'); } catch(e){}
+    var t = document.querySelector('#gTabs [data-g="staff"]'); if (t) t.click(); var u = document.getElementById('lgUser'); if (u) { u.scrollIntoView({block: 'center'}); u.focus(); } }, true);
 })();
 
 /* Basma: authenticated toolbar arrangement. Leave the public/login toolbar alone. */
