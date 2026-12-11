@@ -532,6 +532,8 @@ async function drawCampCardP(cv, p, code, set){
 
 const BASMA_CAMP_MAIN = 'f0erAKN6Kw6m';
 function isCampCardEvent(e){ return !!e && (e.id === BASMA_CAMP_MAIN || exOf(e).par === BASMA_CAMP_MAIN); }
+
+function progCardPal(c){ return {cardDeep: mixHex(c, '#120c24', .42), cardDeep2: mixHex(c, '#120c24', .2), cardAccent: c, cardSoft: mixHex(c, '#ffffff', .55), cardSurface: mixHex(c, '#ffffff', .93), cardInk: mixHex(c, '#120c24', .6)}; }
 function resolveCardProgram(p, list){
   const events = Array.isArray(list) ? list : (S.events || []);
   const regs = String(p && p.reg || '').split(',').filter(Boolean);
@@ -539,6 +541,12 @@ function resolveCardProgram(p, list){
     const ev = events.find(e => e.id === regs[i]); if (!isCampCardEvent(ev)) continue;
     const root = ev.id === BASMA_CAMP_MAIN ? ev : events.find(e => e.id === BASMA_CAMP_MAIN);
     return {root:root || {id:BASMA_CAMP_MAIN,name:CMP_NAME},course:ev.id === BASMA_CAMP_MAIN ? null : ev};
+  }
+  for (let i = regs.length-1; i >= 0; i--) {
+    const ev = events.find(e => e.id === regs[i]); if (!ev) continue;
+    const X = exOf(ev), root = X.par ? (events.find(e => e.id === X.par) || ev) : ev;
+    const c = X.c || exOf(root).c; if (!c) continue;
+    return {root, course: root === ev ? null : ev, pal: progCardPal(c)};
   }
   return null;
 }
@@ -548,9 +556,9 @@ async function drawPortalCampAware(cv,p,code,set,events){
   if (card.root.name === CMP_NAME) {
     try { const r=await api('pubClaimProgram',{id:BASMA_CAMP_MAIN},{noTok:true}); if(r?.program?.id===BASMA_CAMP_MAIN) card.root=r.program; } catch(e){}
   }
-  return drawCampCard(cv,Object.assign({},p,{dept:card.course ? card.course.name : ''}),code,Object.assign({},set,{programTitle:card.root.name}));
+  return drawCampCard(cv,Object.assign({},p,{dept:card.course ? card.course.name : ''}),code,Object.assign({},set,{programTitle:card.root.name},card.pal||{}));
 }
-async function drawCard(cv,p,code,set){set=Object.assign({}, typeof S!=='undefined'?S.set:{},set||{});const e=resolveCardProgram(p);if(e){p=Object.assign({},p,{dept:e.course?e.course.name:''});set.programTitle=e.root.name;} if(set.claimCard && !e && !set.campSponsors)set.sponsors=[]; if(e || p.basmaCamp || set.claimCard)return drawCampCard(cv,p,code,set); return drawStandardCard(cv,p,code,set);}
+async function drawCard(cv,p,code,set){set=Object.assign({}, typeof S!=='undefined'?S.set:{},set||{});const e=resolveCardProgram(p);if(e){p=Object.assign({},p,{dept:e.course?e.course.name:''});set.programTitle=e.root.name;if(e.pal)Object.assign(set,e.pal);} if(set.claimCard && !e && !set.campSponsors)set.sponsors=[]; if(e || p.basmaCamp || set.claimCard)return drawCampCard(cv,p,code,set); return drawStandardCard(cv,p,code,set);}
 async function drawStandardCard(cv, p, code, set){
   if (cv.height > cv.width) return drawStandardCardP(cv, p, code, set);
   await fonts(); set = set || S.set;
@@ -1965,6 +1973,7 @@ window.basmaFeedback = async function(e){
   });
 };
 async function cerScreen(){
+  try { if (typeof pubInfo === 'undefined' || !pubInfo) await loadPub(); setTimeout(() => { try { pubIdent(); } catch(_){} }, 0); } catch(_){}
   const id = cerRoute(); if (!id) return;
   ['portal','gate','app'].forEach(k => { if ($(k)) $(k).hidden = true; }); const w = $('welcome'); if (w) w.remove();
   let wrap = $('cerScreen'); if (!wrap) { wrap = document.createElement('main'); wrap.id = 'cerScreen'; wrap.dir = 'rtl'; document.body.appendChild(wrap); }
@@ -2055,6 +2064,7 @@ async function claimScreen(fromMemberLogin){
   const fail=m=>{mount('<h1>استلم بطاقتك</h1><p role="alert">'+esc(m)+'</p><p><button class="btn gold" type="button" id="clHome">فتح المنصة</button></p>');const b=$('clHome');if(b)b.onclick=openPlatform;};
   try{
     const r=await api('pubClaimProgram',{id},{noTok:true});
+    try{ if(typeof pubInfo==='undefined'||!pubInfo) await loadPub(); pubIdent(); }catch(_){}
     const head=`<div>🎟️ استلم بطاقتك</div><h1>${esc(r.program.name)}</h1>`;
     const kids=r.kids||[];
     const askPh=(course,pid,nm,msg)=>{
@@ -2067,7 +2077,7 @@ async function claimScreen(fromMemberLogin){
       const x=xx||await api('pubClaimCard',{id,course:course?course.id:'',pid,ph4:ph4||''},{noTok:true});
       mount(head+`<p>${esc(x.course?x.course.name:'بطاقة حضور')}</p><canvas id="clCard" style="display:block;width:100%;max-width:600px;height:auto;margin:20px auto"></canvas><p><button class="btn gold" type="button" id="clSavePng">تنزيل PNG</button> <button class="btn gold" type="button" id="clSavePdf">تنزيل PDF</button></p><p><button class="btn" type="button" id="clBack">رجوع</button> <button class="btn" type="button" id="clHome2">فتح المنصة</button></p>`);
       const c=$('clCard'),portrait=x.design.cardLayout==='portrait';c.width=portrait?638:1012;c.height=portrait?1012:638;
-      await drawCard(c,Object.assign({},x.person,{cat:'مشارك',dept:x.course?x.course.name:'',basmaCamp:true}),x.code,Object.assign({},x.design,{programTitle:x.program.name,claimCard:true,campSponsors:x.program.id===BASMA_CAMP_MAIN}));
+      await drawCard(c,Object.assign({},x.person,{cat:'مشارك',dept:x.course?x.course.name:'',basmaCamp:true}),x.code,Object.assign({},x.design,{programTitle:x.program.name,claimCard:true,campSponsors:true},(()=>{try{const e=((typeof pubInfo!=='undefined'&&pubInfo&&pubInfo.events)||[]).find(v=>v.id===x.program.id);const c=e&&exOf(e).c;return(x.program.id!==BASMA_CAMP_MAIN&&c)?progCardPal(c):{};}catch(_){return{};}})()));
       $('clSavePng').onclick=()=>c.toBlob(b=>saveBlob(b,'بطاقتي.png'));$('clSavePdf').onclick=()=>saveBlob(claimPDF(c,portrait?153.07:242.65,portrait?242.65:153.07),'بطاقتي.pdf');$('clHome2').onclick=openPlatform;$('clBack').onclick=()=>askName(course);
     };
     const askName=async course=>{

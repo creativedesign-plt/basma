@@ -1276,3 +1276,18 @@ html body.pub-id .gate-card a,html body.pub-id .gate-card .linkish{color:var(--p
 html body.pub-id #pubFx{z-index:0}
 html body.pub-id .gate>.gate-card{z-index:2}
 html body.pub-id #cdbar{border-bottom-color:var(--pc)!important;box-shadow:0 2px 0 color-mix(in srgb,var(--pc) 60%,transparent)!important}
+/* هوية البرنامج: الاستلام والحفل */
+body.pub-id #claimScreen section{background:radial-gradient(500px 300px at 90% 0%,color-mix(in srgb,var(--pc) 22%,transparent),transparent 70%),linear-gradient(165deg,var(--pb),var(--pa) 75%)!important;border-color:color-mix(in srgb,var(--pc) 45%,transparent)!important;box-shadow:0 30px 70px -30px color-mix(in srgb,var(--pa) 70%,transparent)!important}
+body.pub-id #claimScreen h1{font-family:var(--display);color:var(--pc);font-weight:400;font-size:clamp(34px,7vw,52px);margin:.2em 0}
+body.pub-id #claimScreen .btn.gold{background:linear-gradient(135deg,var(--pc),color-mix(in srgb,var(--pc) 70%,#b07d2a))!important;color:var(--pa)!important;border:0!important}
+body.pub-id #claimScreen .in{background:#fff!important;color:var(--pa)!important}
+body.pub-id{background:linear-gradient(160deg,#F6F2FD,#FBF8F3)}
+body.pub-id #cerScreen{background:radial-gradient(900px 500px at 50% -10%,color-mix(in srgb,var(--pc) 30%,transparent),transparent 70%),linear-gradient(160deg,#F6F2FD,#FBF8F3)!important}
+body.pub-id .cer-card{border-color:color-mix(in srgb,var(--pb) 18%,#fff)!important}
+body.pub-id #cerScreen h1{color:var(--pa)}
+body.pub-id #fbIntro{background:radial-gradient(circle at 15% 15%,color-mix(in srgb,var(--pb) 18%,#fff) 0,transparent 45%),radial-gradient(circle at 85% 85%,color-mix(in srgb,var(--pc) 30%,#fff) 0,transparent 45%),#fbf9fe!important}
+body.pub-id .fi-h{color:var(--pb)}body.pub-id .fi-h2{color:color-mix(in srgb,var(--pc) 70%,#7a5a1c)}body.pub-id .fi-go{color:var(--pb);border-color:color-mix(in srgb,var(--pb) 25%,#fff)}
+body.pub-id .fb-chip.on{background:color-mix(in srgb,var(--pb) 12%,#fff);color:var(--pa);border-color:color-mix(in srgb,var(--pb) 45%,#fff)}
+body.pub-id .fb-send{background:linear-gradient(135deg,var(--pb),var(--pa))!important;color:#fff!important;border:0!important}
+body.pub-id .fbd-h{color:var(--pa)}body.pub-id .fbd-p b{color:var(--pb)}body.pub-id .fbd-hi{color:var(--pb)}
+body.pub-id .fbd-blob.b1{background:color-mix(in srgb,var(--pb) 22%,#fff)}body.pub-id .fbd-blob.b2{background:color-mix(in srgb,var(--pc) 30%,#fff)}
