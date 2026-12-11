@@ -311,12 +311,11 @@ function cdSponsors(g, spI, x0, x1, top, bot, col){
     x -= w + gap * k; });
   g.restore();
 }
-function cdBrand(g, x, y, al, size){ g.save(); g.fillStyle = '#1F4A56'; g.strokeStyle = '#1F4A56'; g.font = cf('700 ' + size + 'px', AM); g.direction = 'rtl'; const tw = g.measureText('بصمة').width, ic = size * .95, gap = 8, tot = tw + ic + gap;
+try { const _l = new Image(); _l.onload = () => { window.__cdLogo = _l; }; _l.src = 'icons/cd-logo.png'; } catch(_){}
+function cdBrand(g, x, y, al, size){ g.save(); g.fillStyle = '#1F4A56'; const fs = Math.round(size * .8); g.font = '600 ' + fs + 'px Arial, sans-serif'; g.direction = 'ltr'; const T = 'Creative Design', tw = g.measureText(T).width, ic = size * 1.05, gap = 8, lg = window.__cdLogo, tot = tw + (lg ? ic + gap : 0);
   let L = al === 'left' ? x : al === 'center' ? x - tot / 2 : x - tot;
-  g.textAlign = 'left'; g.fillText('بصمة', L + ic + gap, y);
-  const cx = L + ic / 2, cy = y - size * .30; g.lineWidth = Math.max(1.6, size * .075); g.lineCap = 'round';
-  for (let i = 1; i <= 4; i++) { g.beginPath(); g.arc(cx, cy + ic * .12, ic * .12 * i, Math.PI * (i % 2 ? 1.05 : 1.15), Math.PI * (i % 2 ? 1.95 : 1.85)); g.stroke(); }
-  g.beginPath(); g.moveTo(cx, cy + ic * .12); g.lineTo(cx, cy + ic * .5); g.stroke();
+  g.textAlign = 'left'; g.fillText(T, L, y);
+  if (lg) g.drawImage(lg, L + tw + gap, y - ic * .78, ic, ic);
   g.restore(); }
 function cdFrame(g, W, H, acc){ g.save(); g.strokeStyle = acc; g.globalAlpha = .55; g.lineWidth = 2; g.beginPath(); g.roundRect(12, 12, W - 24, H - 24, 24); g.stroke(); g.restore(); }
 
