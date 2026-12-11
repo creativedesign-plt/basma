@@ -871,6 +871,7 @@ function helloBar(){
 }
 
 function roleLbl(u){ u = u || {}; return (u.r === 'owner' || u.role === 'owner' || /مالك/.test(u.rl || '')) ? 'مدير المركز' : (u.rl || ''); }
+document.addEventListener('click', async ev => { const b = ev.target.closest && ev.target.closest('#sRepNow'); if (!b) return; b.disabled = true; const t0 = b.textContent; b.textContent = 'جارٍ الإرسال…'; try { await api('reportNow', {}); toast('أُرسل التقرير إلى ' + ((S.set && S.set.adminMail) || 'بريد الأدمن')); } catch(e){ toast(e.message, true); } finally { b.disabled = false; b.textContent = t0; } });
 function staffWelcome(){
   try { if (sessionStorage.getItem('bs_hi')) return; sessionStorage.setItem('bs_hi', '1'); } catch(_){}
   const u = S.user || {}, nm = String(u.n || '').trim(), first = nm, role = roleLbl(u);
@@ -1715,7 +1716,7 @@ function resetUser(){ uEdit = ''; $('userForm').reset(); $('uActive').checked = 
 /* ---------------- الإعدادات ---------------- */
 let sLogo;
 function renderSettings(){
-  try { const H = window.BASMA_HELP || {}, z = v => String(v || '').replace(/^966/, '0'); if ($('sAdminWa')) { $('sAdminWa').value = z(S.set.adminWa || '966558551119'); $('sAdminMail').value = S.set.adminMail || 'Samaalgodrat@gmail.com'; $('sSupWa').value = z(S.set.supWa || H.wa); $('sSupMail').value = S.set.supMail || H.mail || ''; $('sSupName').value = S.set.supName || ''; } } catch(_){}
+  try { const H = window.BASMA_HELP || {}, z = v => String(v || '').replace(/^966/, '0'); if ($('sAdminWa')) { $('sAdminWa').value = z(S.set.adminWa || '966558551119'); $('sAdminMail').value = S.set.adminMail || 'Samaalgodrat@gmail.com'; if ($('sRepHour')) { $('sRepHour').value = String(S.set.reportHour != null && S.set.reportHour !== '' ? S.set.reportHour : 21); $('sRepOn').checked = String(S.set.reportOn) !== '0'; } $('sSupWa').value = z(S.set.supWa || H.wa); $('sSupMail').value = S.set.supMail || H.mail || ''; $('sSupName').value = S.set.supName || ''; } } catch(_){}
   const st = S.set;
   $('sOrg').value = st.org || ''; $('sSub').value = st.sub || ''; $('sStart').value = st.start || '07:00'; $('sGrace').value = st.grace != null ? st.grace : 10; $('sEnd').value = st.end || '13:30';
   $('sColor').value = /^#[0-9a-f]{6}$/i.test(st.color || '') ? st.color : '#0F3B3A'; window.basmaFontsFill && window.basmaFontsFill(st); $('sIdle').value = String(st.idle || 30); $('sMask').value = String(+st.mask === 0 ? 0 : 1); $('sMsg').value = st.msg || '';
@@ -1736,7 +1737,7 @@ async function saveSettings(e){
   const catTimes = {}; qa('#sCatTimes .cat-t').forEach(r => { const o = {}; qa('input', r).forEach(i => { if (i.value !== '') o[i.dataset.k] = i.dataset.k === 'grace' ? +i.value : i.value; }); if (Object.keys(o).length) catTimes[r.dataset.c] = o; });
   const d = {org: $('sOrg').value.trim(), sub: $('sSub').value.trim(), start: $('sStart').value, grace: +$('sGrace').value, end: $('sEnd').value, workdays: qa('#sDays input:checked').map(i => +i.value), color: $('sColor').value, idle: +$('sIdle').value, mask: $('sMask').value === '1', msg: $('sMsg').value, catTimes,
     maxAbs: +$('sMaxAbs').value, certFrom: $('sCertFrom').value, certTitle: $('sCertTitle').value.trim(), allowPortal: $('sPortal').checked, allowReg: $('sReg').checked};
-  ['sAdminWa:adminWa','sAdminMail:adminMail','sSupWa:supWa','sSupMail:supMail','sSupName:supName'].forEach(x => { const [id, k] = x.split(':'); if ($(id)) d[k] = $(id).value.trim(); });
+  ['sAdminWa:adminWa','sAdminMail:adminMail','sSupWa:supWa','sSupMail:supMail','sSupName:supName'].forEach(x => { const [id, k] = x.split(':'); if ($(id)) d[k] = $(id).value.trim(); }); if ($('sRepHour')) { d.reportHour = $('sRepHour').value; d.reportOn = $('sRepOn').checked ? 1 : 0; }
   Object.assign(d, window.basmaFontsRead ? window.basmaFontsRead() : {});
   if (sLogo !== undefined) d.logo = sLogo; else d.logo = (S.set.logo === window.BASMA_ORGLOGO ? '' : S.set.logo) || '';
   try { const r = await api('settingsSave', d); S.set = r.settings; brand(); renderSettings(); toast('حُفظت الإعدادات'); } catch(x){ toast(x.message, true); }
@@ -2358,7 +2359,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
   /* شريط الأعلى */
   var bar = document.createElement('div'); bar.id = 'cdbar';
   bar.innerHTML = '<div class="cb-r"><div class="cb-brand"><svg class="cb-mk" viewBox="0 0 40 40" width="30" height="30"><rect width="40" height="40" rx="11" fill="#1F5C66"/><g fill="none" stroke="#9FE0D4" stroke-width="1.7" stroke-linecap="round"><path d="M12 25c0-6 3.6-10 8-10s8 4 8 10"/><path d="M15.5 27c0-4.3 2-7 4.5-7s4.5 2.700 4.500 7"/><path d="M19.500 29.500c0-2.500.2-4 .5-4s.5 1.500.5 4"/><path d="M9 21c1-6 5.500-10 11-10s10 4 11 10"/></g></svg><span class="cb-wm">بصمة</span></div></div>' +
-    '<div class="cb-l"><button type="button" id="cbAdmin" class="ib" title="لوحة الإدارة" aria-label="لوحة الإدارة"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><circle cx="12" cy="10" r="2.2"/><path d="M8.5 16c.8-1.6 2-2.3 3.5-2.3s2.7.7 3.5 2.3"/></svg></button><button type="button" id="cbSrv" class="ib" title="الخادم" aria-label="الخادم"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="7" cy="7" r="1.05"/><circle cx="7" cy="12" r="1.05"/><circle cx="7" cy="17" r="1.05"/><circle cx="12" cy="7" r="1.05"/><circle cx="12" cy="12" r="1.05"/><circle cx="12" cy="17" r="1.05"/><circle cx="17" cy="7" r="1.05"/><circle cx="17" cy="12" r="1.05"/><circle cx="17" cy="17" r="1.05"/></svg></button>' +
+    '<div class="cb-l"><button type="button" id="cbAdmin" class="ib" title="لوحة الإدارة" aria-label="لوحة الإدارة"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><circle cx="12" cy="10" r="2.2"/><path d="M8.5 16c.8-1.6 2-2.3 3.5-2.3s2.7.7 3.5 2.3"/></svg></button>' +
     '<span class="zwrap" id="zWrap"><button type="button" class="ib" id="cbZoom" title="التكبير والتصغير" aria-label="التكبير والتصغير"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M20 20l-4.800-4.800M10.500 8v5M8 10.500h5"/></svg></button><span class="zpan"><button type="button" id="zOut" aria-label="تصغير">−</button><span class="zv" id="zv">100%</span><button type="button" id="zIn" aria-label="تكبير">+</button></span></span></div>';
   document.body.insertBefore(bar, document.body.firstChild);
   document.getElementById('zOut').onclick = function(){ z = Math.max(20, z - 10); applyZoom(); };
@@ -2372,7 +2373,6 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
     if (app && !app.hidden) { var b = document.querySelector('#nav [data-go="settings"]') || document.querySelector('#nav [data-go="home"]'); if (b) b.click(); window.scrollTo(0, 0); return; }
     if (gate && !gate.hidden) { var t = document.querySelector('#gTabs [data-g="staff"]'); if (t) t.click(); var u = document.getElementById('lgUser'); if (u) { u.scrollIntoView({block:'center'}); u.focus(); } }
   };
-  document.getElementById('cbSrv').onclick=function(){ if(window.basmaOpenOwnerPanel)window.basmaOpenOwnerPanel(); };
   /* شاشة الترحيب */
   var qs = (window.BASMA_CONFIG && window.BASMA_CONFIG.qs) || location.search || '';
   var hasSession = !!(LS.g('basma_t') && LS.g('basma_u'));
@@ -2833,7 +2833,7 @@ document.addEventListener('change',function(e){var s=e.target;if(!s||!s.dataset|
   }
   function openCms(){ if(!isOwnerSession()){say('هذه اللوحة للمالك فقط',true);return;} panelRelease(); openGate(); }
   window.basmaOpenOwnerPanel=openCms;
-  document.addEventListener('click', function(ev){ var lg = ev.target.closest && ev.target.closest('.sig-logo'); if (!lg) return; ev.preventDefault();
+  document.addEventListener('click', function(ev){ var lg = ev.target.closest && ev.target.closest('.sig-logo'); if (!lg) return; var appEl = document.getElementById('app'); if (appEl && !appEl.hidden) return; ev.preventDefault();
     if (isOwnerSession()) { openCms(); return; }
     try { sessionStorage.setItem('bs_op', '1'); } catch(e){}
     var t = document.querySelector('#gTabs [data-g="staff"]'); if (t) t.click(); var u = document.getElementById('lgUser'); if (u) { u.scrollIntoView({block: 'center'}); u.focus(); } }, true);
