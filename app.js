@@ -570,7 +570,7 @@ async function drawStandardCard(cv, p, code, set){ if (noSpFor(p)) set = spOff(s
   g.save(); g.beginPath(); g.roundRect(0, 0, W, H, 34); g.clip();
   g.fillStyle = '#F4F7F6'; g.fillRect(0, 0, W, H);
   const HH = 148; cdHeader(g, W, HH, col, acc); cdSlot(g, W / 2, 18, 96);
-  const lg = await getLogo(set.logo); cdLogo(g, lg, W - 40 - 48, HH / 2, 48, acc, col);
+  const lg = await getLogo(set.logo || window.BASMA_ORGLOGO); cdLogo(g, lg, W - 40 - 48, HH / 2, 48, acc, col);
   g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = cf('700 42px', AM); g.fillText(fit(g, set.org || 'المؤسسة', 520), W - 40 - 96 - 22, 72);
   g.fillStyle = 'rgba(255,255,255,.82)'; g.font = cf('400 23px', NK); g.fillText(fit(g, set.sub || 'بطاقة الحضور', 520), W - 40 - 96 - 22, 112);
   if (p.cat) cdChip(g, p.cat, 44, HH / 2, 46, cf('700 25px', NK), '#1E3340', acc, 240, true);
@@ -601,7 +601,7 @@ async function drawStandardCardP(cv, p, code, set){ if (noSpFor(p)) set = spOff(
   g.save(); g.beginPath(); g.roundRect(0, 0, W, H, 34); g.clip();
   g.fillStyle = '#F4F7F6'; g.fillRect(0, 0, W, H);
   const HH = 216; cdHeader(g, W, HH, col, acc); cdSlot(g, W / 2, 18, 84);
-  const lg = await getLogo(set.logo); cdLogo(g, lg, W / 2, 84, 40, acc, col);
+  const lg = await getLogo(set.logo || window.BASMA_ORGLOGO); cdLogo(g, lg, W / 2, 84, 40, acc, col);
   g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = cf('700 35px', AM); g.fillText(fit(g, set.org || 'المؤسسة', 560), W / 2, 158);
   g.fillStyle = 'rgba(255,255,255,.82)'; g.font = cf('400 20px', NK); g.fillText(fit(g, set.sub || 'بطاقة الحضور', 560), W / 2, 192);
   const spI = set.noSp ? [] : await spItems(set), FH = spI.length ? 186 : 84, ft = H - FH;
