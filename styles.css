@@ -1242,3 +1242,37 @@ body.kiosk .k-welcome:not(.grand) .kw-hi{background:linear-gradient(100deg,var(-
 @media (prefers-reduced-motion:reduce){.fbd-pic{clip-path:none;animation:none}.fbd-pic img,.fbd-blob,.fbd-ring,.fbd-sp,.fbd-hi{animation:none;opacity:1}}
 .vthanks{text-align:center;padding:28px 12px}.vth-ic{width:74px;height:74px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:38px;color:#fff;background:linear-gradient(135deg,#7A63C0,#4b3590);box-shadow:0 12px 30px rgba(91,63,158,.25);animation:shPopIn .6s cubic-bezier(.2,1.3,.4,1)}
 .vthanks h3{font-family:var(--display);font-size:30px;color:#3d2c6e;margin:6px 0}.vth-ev{font-weight:700;color:#5b3f9e}.vth-msg{font-size:18px;line-height:1.8;color:#4a4060}.vth-n{font-family:var(--display);font-size:22px;color:#b08a3e}
+/* هوية البرنامج على الصفحات العامة */
+body.pub-id .gate{background:radial-gradient(800px 600px at 90% 0%,color-mix(in srgb,var(--pb) 22%,transparent),transparent 65%),radial-gradient(700px 600px at 0% 100%,color-mix(in srgb,var(--pc) 22%,transparent),transparent 60%),linear-gradient(160deg,#F7F3FD,#FBF8F2)!important}
+body.pub-id .gside{background:radial-gradient(300px 300px at 88% 6%,color-mix(in srgb,var(--pc) 38%,transparent),transparent 70%),linear-gradient(165deg,var(--pb),var(--pa) 70%)!important;color:#F4EEFF}
+body.pub-id .gs-art{color:#E4D8FF}
+body.pub-id .gs-title{font-family:var(--display);font-size:30px!important;line-height:1.3;color:#fff}
+body.pub-id .gs-hello{color:var(--pc);opacity:1}
+body.pub-id .gs-steps li.on b{background:var(--pc)!important;color:var(--pa)!important}
+body.pub-id #cdbar{background:linear-gradient(90deg,var(--pa),var(--pb))!important}
+body.pub-id .gate-card{border-color:color-mix(in srgb,var(--pb) 18%,#fff)!important;box-shadow:0 30px 70px -30px color-mix(in srgb,var(--pa) 55%,transparent)!important}
+body.pub-id .vcard{border-color:color-mix(in srgb,var(--pb) 20%,#fff)!important}
+body.pub-id .vcard:hover,body.pub-id .vcard.on{border-color:var(--pb)!important;box-shadow:0 10px 24px -12px color-mix(in srgb,var(--pb) 60%,transparent)!important}
+body.pub-id #vGo,body.pub-id .btn.primary{background:linear-gradient(135deg,var(--pb),var(--pa))!important;border-color:transparent!important;color:#fff!important}
+body.pub-id .in:focus{border-color:var(--pb)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--pb) 20%,transparent)!important}
+body.pub-id .vf-h,body.pub-id .vth-ev{color:var(--pb)}
+body.pub-id .vth-ic{background:linear-gradient(135deg,var(--pb),var(--pa))}
+#pubFx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#pubFx i{position:absolute;bottom:-80px;left:var(--x);width:var(--s);height:calc(var(--s) * 1.4);animation:pubRise var(--t) var(--d) linear infinite;opacity:0}
+#pubFx i.d{height:var(--s);background:color-mix(in srgb,var(--pb) 35%,#fff);transform:rotate(45deg);border-radius:2px}
+#pubFx i svg{width:100%;height:100%;animation:pubSway 4s ease-in-out infinite;transform-origin:50% 0}
+@keyframes pubRise{0%{transform:translateY(0) rotate(-6deg);opacity:0}10%{opacity:.9}85%{opacity:.7}100%{transform:translateY(-110vh) rotate(8deg);opacity:0}}
+@keyframes pubSway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+body.pub-id .gate-card{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){#pubFx{display:none}}
+html body.pub-id #gate.gate,html body.pub-id .gate{background:radial-gradient(800px 600px at 90% 0%,color-mix(in srgb,var(--pb) 20%,transparent),transparent 65%),radial-gradient(700px 600px at 0% 100%,color-mix(in srgb,var(--pc) 26%,transparent),transparent 60%),linear-gradient(160deg,#F6F2FD,#FBF8F3)!important}
+html body.pub-id .gate-art{opacity:.35;filter:hue-rotate(200deg) saturate(.6)}
+html body.pub-id .gate-card h1{color:var(--pa)!important;font-family:var(--display)}
+html body.pub-id .gtabs{background:color-mix(in srgb,var(--pb) 7%,#fff)!important;border-color:color-mix(in srgb,var(--pb) 16%,#fff)!important}
+html body.pub-id .gtabs button.on{background:linear-gradient(135deg,var(--pb),var(--pa))!important;color:#fff!important}
+html body.pub-id .vdate{background:color-mix(in srgb,var(--pc) 28%,#fff)!important;color:var(--pa)!important}
+html body.pub-id #gSub{color:var(--pb)}
+html body.pub-id .gate-card a,html body.pub-id .gate-card .linkish{color:var(--pb)}
+html body.pub-id #pubFx{z-index:0}
+html body.pub-id .gate>.gate-card{z-index:2}
+html body.pub-id #cdbar{border-bottom-color:var(--pc)!important;box-shadow:0 2px 0 color-mix(in srgb,var(--pc) 60%,transparent)!important}

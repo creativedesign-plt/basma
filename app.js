@@ -675,7 +675,35 @@ async function loadPub(){
     if (gMode === 'visit') renderPubEvents();
   } catch(e){}
 }
+
+/* ===== هوية البرنامج على الصفحات العامة (التسجيل/الاستلام/الحفل) ===== */
+function pubProgram(){
+  const evs = (pubInfo && pubInfo.events) || [], q = qsP();
+  let id = q.get('join') || q.get('claim') || q.get('cer') || q.get('ev') || ((location.hash.match(/#ev-([A-Za-z0-9_-]+)/) || [])[1]) || '';
+  let e = evs.find(x => x.id === id) || (S.events || []).find(x => x.id === id);
+  if (e && exOf(e).par) e = evs.find(x => x.id === exOf(e).par) || e;
+  return e || (id === BASMA_CAMP_MAIN ? {id, name: 'معسكر الذكاء الاصطناعي', desc: ''} : null);
+}
+function pubIdent(){
+  const prog = pubProgram(); if (!prog) return;
+  const X = exOf(prog), camp = prog.id === BASMA_CAMP_MAIN;
+  const pa = camp ? '#2E2152' : mixHex(X.c || '#5b3f9e', '#120c24', .42), pb = camp ? '#5B45A0' : (X.c || '#5b3f9e'), pc = camp ? '#F8D990' : (X.c2 || '#F8D990');
+  const b = document.body; b.classList.add('pub-id'); b.style.setProperty('--pa', pa); b.style.setProperty('--pb', pb); b.style.setProperty('--pc', pc);
+  const side = document.querySelector('.gside');
+  if (side && !side.dataset.pid) { side.dataset.pid = prog.id;
+    const t = side.querySelector('.gs-title'), h = side.querySelector('.gs-hello'), st = side.querySelector('.gs-steps'), tip = side.querySelector('.gs-tip');
+    if (h) h.textContent = 'يا هلا ومرحبا 🌿'; if (t) t.textContent = prog.name;
+    if (st) st.innerHTML = '<li class="on"><b>١</b><span><i>اختر دورتك</i><em>من دورات البرنامج</em></span></li><li><b>٢</b><span><i>سجّل بياناتك</i><em>الاسم والهوية والجوال</em></span></li><li><b>٣</b><span><i>تصلك بطاقتك</i><em>نتواصل معك ونرسل بطاقة العضوية</em></span></li>';
+    if (tip) tip.textContent = 'بياناتك محفوظة لدى المركز فقط';
+  }
+  const gate = document.getElementById('gate');
+  if (gate && !document.getElementById('pubFx')) { const fx = document.createElement('div'); fx.id = 'pubFx'; fx.setAttribute('aria-hidden', 'true');
+    const kite = (c) => `<svg viewBox="0 0 40 56"><path d="M20 2 36 22 20 40 4 22Z" fill="${c}" fill-opacity=".55"/><path d="M20 2v38M4 22h32" stroke="#fff" stroke-opacity=".5" stroke-width="1.2"/><path d="M20 40c-3 4 3 7 0 11s3 5 0 7" fill="none" stroke="${c}" stroke-opacity=".5" stroke-width="1.2"/></svg>`;
+    let h = ''; for (let i = 0; i < 9; i++) { const k = i % 3 === 0; h += `<i class="${k ? 'k' : 'd'}" style="--x:${(i * 11 + 5) % 96}%;--d:${(i * 1.7).toFixed(1)}s;--t:${(16 + (i % 4) * 5)}s;--s:${k ? 34 + (i % 3) * 10 : 10 + (i % 3) * 5}px">${k ? kite(i % 2 ? pb : '#B9A5E0') : ''}</i>`; }
+    fx.innerHTML = h; gate.insertBefore(fx, gate.firstChild); }
+}
 function renderPubEvents(){
+  setTimeout(() => { try { pubIdent(); } catch(_){} }, 0);
   const box = $('vEvents');
   if (!S.srv) { box.innerHTML = '<p class="gate-hint">افتح رابط المؤسسة الصحيح للتسجيل.</p>'; return; }
   if (!pubInfo) { box.innerHTML = '<p class="gate-hint">جارٍ تحميل الفعاليات…</p>'; return; }
