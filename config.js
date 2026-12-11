@@ -4,3 +4,5 @@ window.BASMA_CONFIG = Object.freeze({
   org: 'مركز سما القدرات للتدريب',
   lockServer: false
 });
+/* الدعم الفني للمركز (زر المساعدة في كل الصفحات) — wa: رقم واتساب دولي بدون + ، mail: بريد الاستقبال */
+window.BASMA_HELP = {wa: '', mail: '', name: 'الدعم الفني — مركز سما القدرات'};

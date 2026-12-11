@@ -1336,3 +1336,16 @@ body.pub-id .fbd-blob.b1{background:color-mix(in srgb,var(--pb) 22%,#fff)}body.p
 .pg:nth-child(2),.pr:nth-child(2){animation-delay:.05s}.pg:nth-child(3),.pr:nth-child(3){animation-delay:.1s}.pg:nth-child(4),.pr:nth-child(4){animation-delay:.15s}.pr:nth-child(n+5){animation-delay:.2s}
 @keyframes inRise{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){.hub-t,.pg,.pr{animation:none}}
+/* زر المساعدة */
+#helpFab{position:fixed;z-index:400;bottom:max(18px,env(safe-area-inset-bottom));left:max(18px,env(safe-area-inset-left));display:flex;align-items:center;gap:8px;padding:10px 16px 10px 14px;border:0;border-radius:999px;font:inherit;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--pb,var(--deep2)),var(--pa,var(--deep)));box-shadow:0 12px 30px -10px rgba(11,42,44,.55);cursor:pointer;animation:hpIn .6s 1s both}
+#helpFab:hover{transform:translateY(-2px)}#helpFab svg{flex:none}
+#helpBox{position:fixed;inset:0;z-index:401;display:flex;align-items:flex-end;justify-content:flex-start;padding:16px;background:rgba(10,20,25,.25);backdrop-filter:blur(2px)}
+#helpBox[hidden]{display:none!important}
+.hp-card{position:relative;width:min(380px,100%);background:#fff;color:#1d2a2c;border-radius:22px;padding:22px 20px 18px;box-shadow:0 30px 60px -20px rgba(0,0,0,.35);text-align:right;animation:hpUp .35s cubic-bezier(.2,1.1,.4,1)}
+.hp-card h3{margin:6px 0 2px;font-family:var(--display);font-weight:400;font-size:26px;color:var(--pa,var(--deep2))}.hp-s{margin:0 0 12px;color:#6b7a7c;font-size:13px}
+.hp-card label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;margin-top:8px}
+.hp-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--pc,var(--gold)) 25%,#fff)}
+.hp-x{position:absolute;top:12px;left:12px;border:0;background:#f1f3f3;width:32px;height:32px;border-radius:50%;cursor:pointer}
+.hp-acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.hp-acts .btn{flex:1}.hp-err{color:#c2412f;font-size:13px;min-height:1em;margin:6px 0 0}
+@keyframes hpIn{from{opacity:0;transform:translateY(16px)}}@keyframes hpUp{from{opacity:0;transform:translateY(20px)}}
+@media print{#helpFab,#helpBox{display:none!important}}

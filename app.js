@@ -684,6 +684,35 @@ async function loadPub(){
   } catch(e){}
 }
 
+
+/* ===== زر المساعدة في كل الصفحات ===== */
+(function helpWidget(){
+  function ctx(){ const q = new URLSearchParams(location.search + '&' + location.hash.replace(/^#/, ''));
+    let where = q.get('join') ? 'التسجيل في برنامج' : q.get('claim') ? 'استلام البطاقة' : q.get('cer') ? 'الحفل الختامي' : (document.getElementById('app') && !document.getElementById('app').hidden ? 'داخل المنصة' : 'صفحة الدخول');
+    let prog = ''; try { const p = typeof pubProgram === 'function' ? pubProgram() : null; if (p) prog = p.name; } catch(_){}
+    return {where, prog}; }
+  function build(){
+    const H = window.BASMA_HELP || {}; if (!H.wa && !H.mail) return; if (document.getElementById('helpFab')) return;
+    const b = document.createElement('button'); b.id = 'helpFab'; b.type = 'button'; b.setAttribute('aria-label', 'المساعدة والدعم');
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.6-2.4 2.1-2.4 3.4M12 16.6h.01"/></svg><span>مساعدة</span>';
+    document.body.appendChild(b);
+    const m = document.createElement('div'); m.id = 'helpBox'; m.hidden = true;
+    m.innerHTML = `<div class="hp-card" role="dialog" aria-label="المساعدة"><button type="button" class="hp-x" aria-label="إغلاق">✕</button>
+      <div class="hp-ic">💬</div><h3>كيف نقدر نساعدك؟</h3><p class="hp-s">${esc(H.name || 'الدعم الفني')} — نرد عليك في أقرب وقت</p>
+      <label>اسمك<input class="in" id="hpName" maxlength="60" placeholder="اسمك الكريم"></label>
+      <label>اكتب استفسارك أو المشكلة<textarea class="in" id="hpMsg" rows="4" maxlength="800" placeholder="مثال: ما قدرت أستلم بطاقتي…"></textarea></label>
+      <div class="hp-acts">${H.wa ? '<button type="button" class="btn gold" id="hpWa">إرسال عبر واتساب</button>' : ''}${H.mail ? '<button type="button" class="btn" id="hpMail">إرسال بالبريد</button>' : ''}</div><p class="hp-err" id="hpErr"></p></div>`;
+    document.body.appendChild(m);
+    const open = () => { m.hidden = false; setTimeout(() => document.getElementById('hpMsg').focus(), 50); }, close = () => { m.hidden = true; };
+    b.onclick = open; m.querySelector('.hp-x').onclick = close; m.addEventListener('click', e => { if (e.target === m) close(); });
+    const text = () => { const c = ctx(), n = document.getElementById('hpName').value.trim(), t = document.getElementById('hpMsg').value.trim(); if (!t) { document.getElementById('hpErr').textContent = 'اكتب رسالتك أولًا'; return ''; }
+      return `السلام عليكم، معكم ${n || 'زائر'}\n${t}\n—\nالصفحة: ${c.where}${c.prog ? ' · ' + c.prog : ''}\nمنصة بصمة · ${(window.BASMA_CONFIG && BASMA_CONFIG.org) || ''}`; };
+    const wa = document.getElementById('hpWa'); if (wa) wa.onclick = () => { const t = text(); if (t) { window.open('https://wa.me/' + String(H.wa).replace(/\D/g, '') + '?text=' + encodeURIComponent(t), '_blank'); close(); } };
+    const ml = document.getElementById('hpMail'); if (ml) ml.onclick = () => { const t = text(); if (t) { location.href = 'mailto:' + H.mail + '?subject=' + encodeURIComponent('طلب مساعدة — منصة بصمة') + '&body=' + encodeURIComponent(t); close(); } };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+  setTimeout(build, 1500);
+})();
 /* ===== هوية البرنامج على الصفحات العامة (التسجيل/الاستلام/الحفل) ===== */
 function pubProgram(){
   const evs = (pubInfo && pubInfo.events) || [], q = qsP();
