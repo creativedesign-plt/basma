@@ -1366,3 +1366,9 @@ body.pub-id .fbd-blob.b1{background:color-mix(in srgb,var(--pb) 22%,#fff)}body.p
 .sth-l{margin:18px auto 0;width:140px;height:3px;border-radius:3px;background:var(--line);overflow:hidden}.sth-l i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--gold),var(--deep2));transform-origin:right;animation:sthBar 3.2s linear forwards}
 @keyframes sthDraw{to{stroke-dashoffset:0}}@keyframes sthBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){.sth-card,.sth-mark path,.sth-h,.sth-n,.sth-r,.sth-k{animation:none;stroke-dashoffset:0}}
+.spch{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(10,30,28,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:16px}
+.spch-c{background:#fff;border-radius:22px;padding:24px 26px;max-width:360px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.spch-h{font-family:Panorama,"Lateef",serif;font-size:30px;color:var(--deep2,#0B4440)}
+.spch-s{font-family:"Lateef",serif;font-size:22px;color:#555;margin:6px 0 16px}
+.spch-b{display:flex;gap:10px;justify-content:center}.spch-b .btn{flex:1;font-family:"Lateef",serif;font-size:20px}
+.spch-x{margin-top:12px;background:none;border:0;color:#888;font-family:"Lateef",serif;font-size:18px;cursor:pointer}

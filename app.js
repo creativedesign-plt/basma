@@ -336,7 +336,11 @@ const CP_DEEP = '#2E2152', CP_DEEP2 = '#3B2A66', CP_LAV = '#F2EDFA', CP_MID = '#
 const CMP_NAME = 'معسكر الذكاء الاصطناعي للابتكار الثقافي';
 const SP_ORDER = [['jrds', 'sama', 'maktaba'], ['badar', 'fada', 'tyai_full']];
 const SP_CACHE = {};
-function cmpSponsorKeys(set){const defaults=SP_ORDER.flat();return Array.isArray(set&&set.sponsors)?[...new Set(set.sponsors.filter(k=>defaults.includes(k)))].slice(0,6):defaults;}
+function noSpFor(p){ try{ return !!window.BASMA_NOSP || !resolveCardProgram(p); }catch(_){ return !!window.BASMA_NOSP; } }
+function spOff(set){ return Object.assign({}, set, {sponsors: [], strip: null, spn: [], noSp: 1, campSponsors: false}); }
+function spChoice(){ return new Promise(res => { const w = document.createElement('div'); w.className = 'spch'; w.innerHTML = '<div class="spch-c"><div class="spch-h">طباعة البطاقات</div><div class="spch-s">تظهر الرعاة على البطاقة؟</div><div class="spch-b"><button class="btn primary" data-v="1">مع الرعاة</button><button class="btn" data-v="0">بدون رعاة</button></div><button class="spch-x" data-v="x">إلغاء</button></div>'; document.body.appendChild(w); w.onclick = ev => { const b = ev.target.closest('[data-v]'); if (!b && ev.target !== w) return; const v = b ? b.dataset.v : 'x'; w.remove(); res(v === 'x' ? null : v === '1'); }; }); }
+async function withSp(fn, need){ if (need === false) { const o = window.BASMA_NOSP; window.BASMA_NOSP = true; try { return await fn(); } finally { window.BASMA_NOSP = o; } } const c = await spChoice(); if (c === null) return; const o = window.BASMA_NOSP; window.BASMA_NOSP = !c; try { return await fn(); } finally { window.BASMA_NOSP = o; } }
+function cmpSponsorKeys(set){if(set&&set.noSp)return [];const defaults=SP_ORDER.flat();return Array.isArray(set&&set.sponsors)?[...new Set(set.sponsors.filter(k=>defaults.includes(k)))].slice(0,6):defaults;}
 async function spLoadAll(keys){ await Promise.all((keys||SP_ORDER.flat()).map(k => SP_CACHE[k] ? 0 : new Promise(r => { const i = new Image(); i.onload = () => { SP_CACHE[k] = i; r(); }; i.onerror = () => r(); i.src = SP_IMGS[k]; }))); }
 function cmpKite(g, cx, cy, s, col, rot){
   g.save(); g.translate(cx, cy); g.rotate(rot || 0);
@@ -451,7 +455,7 @@ async function cmpSponsorsColor(g, W, H, ft, SBH){
   ims.forEach((im, i) => { const k = Math.min((cw - 22) / im.width, (h - 18) / im.height), w = im.width * k, hh = im.height * k, cx = x1 - 12 - cw * i - cw / 2; g.drawImage(im, cx - w / 2, y0 + (h - hh) / 2, w, hh); if (i) { g.fillStyle = 'rgba(46,33,82,.12)'; g.fillRect(x1 - 12 - cw * i - 1, y0 + 12, 1.5, h - 24); } });
   g.restore();
 }
-async function drawCampCard(cv, p, code, set){
+async function drawCampCard(cv, p, code, set){ if (noSpFor(p)) set = spOff(set);
   if (cv.height > cv.width) return drawCampCardP(cv, p, code, set);
   await fonts(); await cardPanorama(); await document.fonts.load('700 28px Lateef','صناعة المحتوى بالذكاء الاصطناعي'); await document.fonts.load('400 56px Panorama, Amiri, serif','ناصر صالح السالم'); await spLoadAll(); set = set || S.set;
   const P = cmpPalette(set);
@@ -501,7 +505,7 @@ async function drawCampCard(cv, p, code, set){
   g.globalAlpha=.30;g.lineWidth=1;g.beginPath();g.roundRect(17,17,W-34,H-34,20);g.stroke();g.restore();
   g.restore();
 }
-async function drawCampCardP(cv, p, code, set){
+async function drawCampCardP(cv, p, code, set){ if (noSpFor(p)) set = spOff(set);
   await fonts(); await cardPanorama(); await document.fonts.load('700 28px Lateef','صناعة المحتوى بالذكاء الاصطناعي'); await document.fonts.load('400 56px Panorama, Amiri, serif','ناصر صالح السالم'); await spLoadAll(); set = set || S.set;
   const P = cmpPalette(set);
   const g = cv.getContext('2d'), W = cv.width, H = cv.height;
@@ -559,7 +563,7 @@ async function drawPortalCampAware(cv,p,code,set,events){
   return drawCampCard(cv,Object.assign({},p,{dept:card.course ? card.course.name : ''}),code,Object.assign({},set,{programTitle:card.root.name},card.pal||{}));
 }
 async function drawCard(cv,p,code,set){set=Object.assign({}, typeof S!=='undefined'?S.set:{},set||{});const e=resolveCardProgram(p);if(e){p=Object.assign({},p,{dept:e.course?e.course.name:''});set.programTitle=e.root.name;if(e.pal)Object.assign(set,e.pal);} if(set.claimCard && !e && !set.campSponsors)set.sponsors=[]; if(e || p.basmaCamp || set.claimCard)return drawCampCard(cv,p,code,set); return drawStandardCard(cv,p,code,set);}
-async function drawStandardCard(cv, p, code, set){
+async function drawStandardCard(cv, p, code, set){ if (noSpFor(p)) set = spOff(set);
   if (cv.height > cv.width) return drawStandardCardP(cv, p, code, set);
   await fonts(); set = set || S.set;
   const g = cv.getContext('2d'), W = cv.width, H = cv.height, pl = cdPal(set), col = pl.col, acc = pl.acc;
@@ -571,7 +575,7 @@ async function drawStandardCard(cv, p, code, set){
   g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = cf('700 42px', AM); g.fillText(fit(g, set.org || 'المؤسسة', 520), W - 40 - 96 - 22, 72);
   g.fillStyle = 'rgba(255,255,255,.82)'; g.font = cf('400 23px', NK); g.fillText(fit(g, set.sub || 'بطاقة الحضور', 520), W - 40 - 96 - 22, 112);
   if (p.cat) cdChip(g, p.cat, 44, HH / 2, 46, cf('700 25px', NK), '#1E3340', acc, 240, true);
-  const spI = await spItems(set), FH = spI.length ? 158 : 64, ft = H - FH;
+  const spI = set.noSp ? [] : await spItems(set), FH = spI.length ? 158 : 64, ft = H - FH;
   // الصورة
   const pw = 186, ph = 232, px = W - 48 - pw, py = HH + 44;
   await cdPhoto(g, p, px, py, pw, ph, 28, col);
@@ -591,7 +595,7 @@ async function drawStandardCard(cv, p, code, set){
   else { g.textAlign = 'right'; g.fillStyle = '#586C76'; g.font = cf('400 20px', NK); g.fillText('بطاقة شخصية مؤمّنة بتوقيع رقمي، لا يجوز إعارتها', W - 52, H - 26); cdBrand(g, 52, H - 24, 'left', 28); }
   cdFrame(g, W, H, acc); g.restore();
 }
-async function drawStandardCardP(cv, p, code, set){
+async function drawStandardCardP(cv, p, code, set){ if (noSpFor(p)) set = spOff(set);
   await fonts(); set = set || S.set;
   const g = cv.getContext('2d'), W = cv.width, H = cv.height, pl = cdPal(set), col = pl.col, acc = pl.acc;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.direction = 'rtl'; cdNoShadow(g);
@@ -601,7 +605,7 @@ async function drawStandardCardP(cv, p, code, set){
   const lg = await getLogo(set.logo); cdLogo(g, lg, W / 2, 84, 40, acc, col);
   g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = cf('700 35px', AM); g.fillText(fit(g, set.org || 'المؤسسة', 560), W / 2, 158);
   g.fillStyle = 'rgba(255,255,255,.82)'; g.font = cf('400 20px', NK); g.fillText(fit(g, set.sub || 'بطاقة الحضور', 560), W / 2, 192);
-  const spI = await spItems(set), FH = spI.length ? 186 : 84, ft = H - FH;
+  const spI = set.noSp ? [] : await spItems(set), FH = spI.length ? 186 : 84, ft = H - FH;
   const pw = 150, ph = 176, px = (W - pw) / 2, py = HH + 30;
   await cdPhoto(g, p, px, py, pw, ph, 26, col);
   let y = py + ph + 58; g.textAlign = 'center'; g.fillStyle = '#1E3340'; g.font = cf('700 44px', AM);
@@ -856,7 +860,7 @@ async function getMyCert(){
 
 function helloBar(){
   let b = document.getElementById('helloBar'); if (b) b.remove();
-  const nm = String((S.user && S.user.n) || '').trim(), first = nm.split(/\s+/)[0] || '', hr = new Date().getHours();
+  const nm = String((S.user && S.user.n) || '').trim(), first = nm, hr = new Date().getHours();
   const tod = hr < 12 ? 'صباح الخير' : hr < 17 ? 'مساء الخير' : 'مساء النور';
   b = document.createElement('div'); b.id = 'helloBar';
   b.innerHTML = `<span class="hb-wave" aria-hidden="true">👋</span><span class="hb-t">مرحبًا بك يا <b>${esc(first || nm)}</b> <small>· ${esc(tod)} · ${esc((S.user && S.user.rl) || '')}</small></span><span class="hb-sp"></span><button type="button" class="hb-fs" title="ملء الشاشة">⛶</button>`;
@@ -864,9 +868,10 @@ function helloBar(){
   b.querySelector('.hb-fs').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch(_){} };
 }
 
+function roleLbl(u){ u = u || {}; return (u.r === 'owner' || u.role === 'owner' || /مالك/.test(u.rl || '')) ? 'مدير المركز' : (u.rl || ''); }
 function staffWelcome(){
   try { if (sessionStorage.getItem('bs_hi')) return; sessionStorage.setItem('bs_hi', '1'); } catch(_){}
-  const u = S.user || {}, nm = String(u.n || '').trim(), first = nm.split(/\s+/)[0] || nm, role = u.rl || '';
+  const u = S.user || {}, nm = String(u.n || '').trim(), first = nm, role = roleLbl(u);
   const hr = new Date().getHours(), tod = hr < 12 ? 'صباح الخير' : hr < 17 ? 'يسعد مساك' : 'مساء النور';
   const w = document.createElement('div'); w.id = 'stHi';
   w.innerHTML = `<div class="sth-card"><div class="sth-mark"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M14 9.5A17 17 0 0 1 40 20"/><path d="M9 16a17 17 0 0 0-1 6.5c0 4 1 7.5 2.6 10.5"/><path d="M15 38a14 14 0 0 1-3-8.5c0-7 5.4-12.5 12-12.5s12 5.5 12 12.5"/><path d="M20 41c-1.6-2.6-2.5-5.6-2.5-9 0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5c0 2 .3 4 .9 5.8"/><path d="M24 31.5c0 3.8 1 7.2 2.8 10"/></svg></div>
@@ -877,7 +882,7 @@ function staffWelcome(){
 }
 async function startApp(){
   $('gate').hidden = true; $('portal').hidden = true; $('app').hidden = false;
-  $('whoName').textContent = S.user.n; $('whoRole').textContent = S.user.rl; $('whoAv').textContent = (S.user.n || '؟').trim()[0];
+  $('whoName').textContent = S.user.n; $('whoRole').textContent = roleLbl(S.user); $('whoAv').textContent = (S.user.n || '؟').trim()[0];
   buildNav(); applyNeeds();
   helloBar(); try { staffWelcome(); } catch(_){}
   const _start = () => { const h = location.hash.replace('#',''); go(PAGES.some(p => p.k === h) ? h : (rank() === 2 ? 'scan' : 'home')); };
@@ -1234,7 +1239,7 @@ function cardTemplateMenu(mode, isCamp){
   $('cardTemplate').value = mode;
 }
 async function openCard(p, code, mode){
-  if (!p) return;
+  if (!p) return; if (!cardP || p.id !== cardP.id) window.cardNoSp = false;
   const stamp = ++cardRequest;
   const camp = (S.events || []).find(e => e.id === BASMA_CAMP_MAIN), reg = resolveCardProgram(p);
   mode = camp && (mode === 'camp' || (!mode && reg)) ? 'camp' : 'standard';
@@ -1244,18 +1249,21 @@ async function openCard(p, code, mode){
   const cv = document.createElement('canvas'), por = mode !== 'camp' && !!S.portrait;
   cv.width = por ? 638 : 1012; cv.height = por ? 1012 : 638;
   try {
-    const set = Object.assign({}, S.set, await evSetFor(p));
+    const set = Object.assign({}, S.set, await evSetFor(p)); window.BASMA_NOSP = !!window.cardNoSp;
     if (mode === 'camp') await drawCampCard(cv, Object.assign({}, p, {dept: reg && reg.course ? reg.course.name : ''}), token, Object.assign(set,{programTitle:camp.name}));
     else await drawStandardCard(cv, p, token, set);
-  } catch(e) { if (stamp === cardRequest) toast(e.message, true); return; }
+  } catch(e) { window.BASMA_NOSP = false; if (stamp === cardRequest) toast(e.message, true); return; }
+  window.BASMA_NOSP = false;
   if (stamp !== cardRequest) return;
+  { let sb = $('cardSp'); if (!sb && $('cardOri')) { sb = document.createElement('button'); sb.className = 'btn'; sb.id = 'cardSp'; $('cardOri').after(sb); sb.onclick = () => { window.cardNoSp = !window.cardNoSp; openCard(cardP, cardCode, cardTemplate).catch(e => toast(e.message, true)); }; } if (sb) { sb.hidden = !reg; sb.textContent = window.cardNoSp ? 'إظهار الرعاة' : 'إخفاء الرعاة'; } }
   cardP = p; cardCode = token; cardTemplate = mode;
   const cc = $('cardCanvas'); cc.width = cv.width; cc.height = cv.height; cc.classList.toggle('por', por); cc.getContext('2d').drawImage(cv,0,0);
   cardTemplateMenu(mode,!!camp);
   if ($('cardOri')) { $('cardOri').hidden = mode === 'camp'; $('cardOri').textContent = por ? 'اتجاه: رأسي ⟲ أفقي' : 'اتجاه: أفقي ⟲ رأسي'; }
   openModal('mCard');
 }
-async function bulkCards(kind){
+async function bulkCards(kind){ const L0 = filt(S.people, $('bulkCat').value, $('bulkDept').value); return withSp(() => bulkCards0(kind), L0.some(p => { try { return !!resolveCardProgram(p); } catch(_){ return false; } }) ? undefined : false); }
+async function bulkCards0(kind){
   const list = filt(S.people, $('bulkCat').value, $('bulkDept').value).sort((a,b) => (a.dept||'').localeCompare(b.dept||'','ar') || a.name.localeCompare(b.name,'ar'));
   if (!list.length) return toast('لا يوجد أشخاص في هذا الاختيار', true);
   if (list.length > 600 && !await ask('عدد كبير', list.length + ' بطاقة قد تستغرق وقتًا. متابعة؟', [])) return;
@@ -1923,8 +1931,8 @@ async function progCard(e, url, mode){
   g.fillStyle = 'rgba(255,255,255,.9)'; g.font = '400 56px "Lateef", sans-serif'; g.fillText('امسح الرمز بكاميرا الجوال', W / 2, by + bs + 66);
   // الرعاة
   const sy = 1360, sh = 230; g.fillStyle = '#F7F4FC'; g.beginPath(); g.roundRect(90, sy, W - 180, sh, 30); g.fill();
-  let ims = []; if (!isCampCardEvent(e)) try { const em = await evMedia(main.id); const it = await spItems({strip: (em && em.strip) || em, spn: spNames(exOf(main).spr)}); ims = it.filter(x => x.im).map(x => x.im); } catch(_){}
-  if (!ims.length) ims = await spColorAll();
+  let ims = []; if (!window.BASMA_NOSP && !isCampCardEvent(e)) try { const em = await evMedia(main.id); const it = await spItems({strip: (em && em.strip) || em, spn: spNames(exOf(main).spr)}); ims = it.filter(x => x.im).map(x => x.im); } catch(_){}
+  if (!ims.length && !window.BASMA_NOSP) ims = await spColorAll();
   if (ims.length) { const n = ims.length, cw = (W - 240) / n; ims.forEach((im, i) => { const k = Math.min((cw - 30) / im.width, (sh - 70) / im.height), w = im.width * k, h = im.height * k, cx = W - 120 - cw * i - cw / 2; g.drawImage(im, cx - w / 2, sy + (sh - h) / 2, w, h); if (i) { g.fillStyle = 'rgba(46,33,82,.12)'; g.fillRect(W - 120 - cw * i - 1, sy + 40, 2, sh - 80); } }); }
   else { g.fillStyle = P.deep; g.font = '700 62px "Lateef", sans-serif'; g.fillText((S.set && S.set.org) || '', W / 2, sy + sh / 2 + 14); }
   // التذييل
@@ -1933,12 +1941,14 @@ async function progCard(e, url, mode){
   g.fillStyle = '#fff'; g.font = '500 40px Arial, sans-serif'; g.direction = 'ltr'; g.fillText('Creative Design', W / 2 - 30, 1762); g.direction = 'rtl';
   return c;
 }
-async function progCardSave(e, url, mode, kind){
+async function progCardSave(e, url, mode, kind){ return withSp(() => progCardSave0(e, url, mode, kind)); }
+async function progCardSave0(e, url, mode, kind){
   const c = await progCard(e, url, mode), nm = ({register: 'انضم', pickup: 'استلم بطاقتك', ceremony: 'شاركنا برأيك'}[mode] || mode) + ' - ' + e.name;
   if (kind === 'pdf') { const A = document.createElement('canvas'); A.width = 2480; A.height = 3508; const g = A.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, A.width, A.height); const k = Math.min(2200 / c.width, 3300 / c.height), w = c.width * k, h = c.height * k; g.drawImage(c, (A.width - w) / 2, (A.height - h) / 2, w, h); return saveBlob(claimPDF(A, 595.28, 841.89), nm + ' - A4.pdf'); }
   return c.toBlob(b => saveBlob(b, nm + '.png'));
 }
-async function progTrioSave(e, kind){
+async function progTrioSave(e, kind){ return withSp(() => progTrioSave0(e, kind)); }
+async function progTrioSave0(e, kind){
   const U = trioUrls(e), cs = await Promise.all(['register', 'pickup', 'ceremony'].map(m => progCard(e, U[m], m)));
   const A = document.createElement('canvas'); A.width = 3508; A.height = 2480; const g = A.getContext('2d'); g.fillStyle = '#F5F2FA'; g.fillRect(0, 0, A.width, A.height);
   const k = Math.min(1060 / 1200, 2200 / 1880), w = 1200 * k, h = 1880 * k, gap = (A.width - 3 * w) / 4;
@@ -2249,7 +2259,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
       for (let j = 0; j < c.per && i + j < items.length; j++) {
         const it = items[i + j], col = j % c.cols, row = Math.floor(j / c.cols); await new Promise(r => setTimeout(r, 0));
         if (st.cardImage) { base.getContext('2d').clearRect(0,0,base.width,base.height); base.getContext('2d').drawImage(st.cardImage,0,0,base.width,base.height); }
-        else await drawCard(base, it.p, it.code, Object.assign({}, set, await window.__bs.evSetFor(it.p)));
+        else { const o0 = window.BASMA_NOSP; window.BASMA_NOSP = !!st.noSp; try { await drawCard(base, it.p, it.code, Object.assign({}, set, await window.__bs.evSetFor(it.p))); } finally { window.BASMA_NOSP = o0; } }
         const x = (gx + col * (c.w + c.gap)) * MM * k, y = (c.m + row * (c.h + c.gap)) * MM * k, w = c.w * MM * k, h = c.h * MM * k;
         g.drawImage(base, x, y, w, h);
         if (c.cut) { g.strokeStyle = '#9aa'; g.lineWidth = Math.max(1, .25 * MM * k / 3); g.setLineDash([6 * k, 6 * k]); g.strokeRect(x - 1, y - 1, w + 2, h + 2); g.setLineDash([]); }
@@ -2319,6 +2329,8 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
         st.list = list; for (let i = 0; i < list.length; i += 400) Object.assign(st.codes, (await api('cardCodes', {ids: list.slice(i, i + 400).map(p => p.id)})).codes);
       }
     } catch(e){ return toast(e.message, true); }
+    st.noSp = false;
+    if (!st.cardImage) { const ps = st.single ? [st.single] : st.list; const hasProg = ps.some(p => { try { return !!resolveCardProgram(p); } catch(_){ return false; } }); if (hasProg) { const c = await spChoice(); if (c === null) return; st.noSp = !c; } }
     $$('mPrint').classList.add('on'); refresh();
   };
   function hook(){
