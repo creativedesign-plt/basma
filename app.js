@@ -1166,7 +1166,7 @@ function setPhotoPrev(src){ $('fPhotoPrev').innerHTML = src ? `<img src="${esc(s
 async function onPhoto(f){ if (!f) return; try { fPhoto = await shrinkImg(f, 260, 44000); setPhotoPrev(fPhoto); } catch(e){ toast(e.message, true); } }
 async function savePerson(e){
   e.preventDefault(); const p = editId ? S.byId[editId] : null, nid = $('fNid').value.trim();
-  const d = {id: editId || undefined, name: $('fName').value.trim(), cat: catPick('fCat','fCatOther'), dept: $('fDept').value.trim(), emp: $('fEmp').value.trim(), phone: $('fPhone').value.trim(), email: $('fMail').value.trim(), note: $('fNote').value.trim(), place: $('fPlace').value.trim(), country: $('fCountry').value.trim(), extra: [$('fDob').value, $('fGender').value, $('fQual').value, $('fInt').value.trim().replace(/\|/g, ' '), $('fAge').value].join('|')};
+  const d = {id: editId || undefined, name: $('fName').value.trim(), cat: catPick('fCat','fCatOther'), dept: $('fDept').value.trim(), emp: $('fEmp').value.trim(), phone: $('fPhone').value.trim(), email: $('fMail').value.trim(), note: $('fNote').value.trim(), place: $('fPlace').value.trim(), country: $('fCountry').value.trim(), extra: [$('fDob').value, $('fGender').value, $('fQual').value, $('fInt').value.trim().replace(/\|/g, ' '), $('fAge').value, (p ? exInfo(p).st : '')].join('|')};
   if (!d.cat) { toast('اختر الصفة أو اكتبها في خانة «أخرى»', true); return; }
   if (/•/.test(nid)) d.keepNid = 1; else d.nid = nid;
   if (fPhoto !== null) d.photo = fPhoto; else if (p) d.keepPhoto = 1;
@@ -1407,24 +1407,31 @@ function evStatus(e){ const X = exOf(e), t = (S.today || new Date().toISOString(
 function evColors(e){ const X = exOf(e), par = X.par ? S.events.find(x => x.id === X.par) : null, P = par ? exOf(par) : {}; return [X.c || P.c || '#5b3f9e', X.c2 || P.c2 || '#c9a227']; }
 function waNum(p){ let n = String(p || '').replace(/\D/g, ''); if (/^05\d{8}$/.test(n)) n = '966' + n.slice(1); else if (/^5\d{8}$/.test(n)) n = '966' + n; return n.length >= 9 ? n : ''; }
 function regOf(p){ return String(p.reg || '').split(',').filter(Boolean); }
-function exInfo(p){ const a = String(p.extra || '').split('|'); return {dob: a[0] || '', gender: a[1] || '', qual: a[2] || '', interest: a[3] || '', age: a[4] || ''}; }
+function exInfo(p){ const a = String(p.extra || '').split('|'); return {dob: a[0] || '', gender: a[1] || '', qual: a[2] || '', interest: a[3] || '', age: a[4] || '', st: a[5] || ''}; }
 function personRow(p){
   const evs = regOf(p).map(id => S.events.find(e => e.id === id)).filter(Boolean), wa = waNum(p.phone), I = exInfo(p);
   const tags = evs.slice(0, 3).map(e => { const [c] = evColors(e); return `<span class="pr-tag" style="--c:${c}">${esc(e.name)}</span>`; }).join('') + (evs.length > 3 ? `<span class="pr-tag">+${evs.length - 3}</span>` : '');
   const meta = [p.cat, p.dept, p.country, I.age && (I.age + ' سنة'), I.qual].filter(Boolean).map(esc).join(' · ');
-  return `<div class="pr" data-id="${esc(p.id)}"><label class="pr-ck"><input type="checkbox" data-ck="${esc(p.id)}" ${HUB.sel.has(p.id) ? 'checked' : ''}></label>${av(p)}
-    <div class="pr-main"><b>${esc(p.name)}</b><small>${meta}</small><div class="pr-tags">${tags}</div></div>
+  const pend = I.st === 'pending';
+  return `<div class="pr${pend ? ' pend' : ''}" data-id="${esc(p.id)}"><label class="pr-ck"><input type="checkbox" data-ck="${esc(p.id)}" ${HUB.sel.has(p.id) ? 'checked' : ''}></label>${av(p)}
+    <div class="pr-main"><b>${esc(p.name)}${pend ? ' <span class="pr-pend">⏳ بانتظار الاعتماد</span>' : ''}</b><small>${meta}</small><div class="pr-tags">${tags}</div></div>
     <div class="pr-ct">${p.phone ? `<span class="num" dir="ltr">${esc(p.phone)}</span>` : '<span class="muted">—</span>'}${p.email ? `<small dir="ltr">${esc(p.email)}</small>` : ''}</div>
     ${p.note ? `<div class="pr-note" title="ملاحظة">📝 ${esc(p.note)}</div>` : '<div class="pr-note muted"></div>'}
-    <div class="pr-acts">${wa ? `<a class="pr-b wa" target="_blank" rel="noopener" href="https://wa.me/${wa}" title="واتساب">💬</a>` : ''}${p.email ? `<a class="pr-b" href="mailto:${esc(p.email)}" title="بريد">✉️</a>` : ''}<button class="pr-b" data-card="${esc(p.id)}" title="البطاقة">🎟️</button>${can(3) ? `<button class="pr-b" data-edit="${esc(p.id)}" title="تعديل">✏️</button>` : ''}</div></div>`;
+    <div class="pr-acts">${wa ? `<a class="pr-b wa" target="_blank" rel="noopener" href="https://wa.me/${wa}" title="واتساب">💬</a>` : ''}${p.email ? `<a class="pr-b" href="mailto:${esc(p.email)}" title="بريد">✉️</a>` : ''}${pend && can(3) ? `<button class="pr-b ok" data-appr="${esc(p.id)}" title="اعتماد العضوية">✅</button>` : ''}<button class="pr-b" data-card="${esc(p.id)}" title="البطاقة">🎟️</button>${can(3) ? `<button class="pr-b" data-edit="${esc(p.id)}" title="تعديل">✏️</button>` : ''}</div></div>`;
 }
 function msgBar(list){
   const n = HUB.sel.size;
-  return `<div class="msgbar ${n ? 'on' : ''}"><div class="mb-top"><b>✅ ${n} محدد</b><button class="btn sm" data-mb="all">تحديد الكل (${list.length})</button><button class="btn sm" data-mb="none">إلغاء التحديد</button></div>
+  return `<div class="msgbar ${n ? 'on' : ''}"><div class="mb-top"><b>✅ ${n} محدد</b><button class="btn sm" data-mb="all">تحديد الكل (${list.length})</button><button class="btn sm" data-mb="none">إلغاء التحديد</button>${n && can(3) ? '<button class="btn sm gold" data-mb="appr">✅ اعتماد المحددين</button>' : ''}${list.some(p => exInfo(p).st === 'pending') ? `<button class="btn sm" data-mb="pend">⏳ المنتظرون (${list.filter(p => exInfo(p).st === 'pending').length})</button>` : ''}</div>
     ${n ? `<div class="mb-body"><textarea class="in" id="mbText" rows="3" placeholder="اكتب الرسالة… يمكنك استخدام {الاسم} و{الدورة} و{ملاحظة} لتتخصص لكل شخص">${esc(HUB.msg || '')}</textarea>
     <div class="mb-acts"><button class="btn gold sm" data-mb="wa">💬 واتساب</button><button class="btn sm" data-mb="mail">✉️ بريد موحّد</button><button class="btn sm" data-mb="each">✍️ رسالة مختلفة لكل شخص</button></div><div id="mbOut"></div></div>` : ''}</div>`;
 }
 function fillMsg(t, p, ev){ return String(t || '').replace(/\{الاسم\}/g, String(p.name || '').split(' ')[0]).replace(/\{الاسم الكامل\}/g, p.name || '').replace(/\{الدورة\}/g, ev ? ev.name : '').replace(/\{ملاحظة\}/g, p.note || ''); }
+
+async function approveIds(ids){
+  if (!ids.length) return;
+  try { const r = await api('personApprove', {ids}); ids.forEach(id => { const p = S.people.find(x => x.id === id); if (p) { const a = String(p.extra || '').split('|'); while (a.length < 6) a.push(''); a[5] = ''; p.extra = a.join('|'); } }); HUB.sel.clear(); renderHub(); toast(`✅ تم اعتماد ${r.done || ids.length} — يقدر الآن يستلم بطاقته`); }
+  catch(e){ toast(/غير معروفة/.test(e.message) ? 'الاعتماد يحتاج تحديث الخادم — سيُفعَّل قريبًا' : e.message, true); }
+}
 function renderHub(){
   const host = document.getElementById('hub'); if (!host || !S.people) return;
   const evs = (S.events || []).filter(e => String(e.active) !== '0'), mains = evs.filter(e => !exOf(e).par);
@@ -1455,12 +1462,13 @@ function renderHub(){
   if (!host.dataset.w) { host.dataset.w = 1; host.addEventListener('click', hubClick); host.addEventListener('change', ev => { const c = ev.target.closest('[data-ck]'); if (c) { c.checked ? HUB.sel.add(c.dataset.ck) : HUB.sel.delete(c.dataset.ck); renderHub(); } }); }
 }
 function hubClick(ev){
-  const t = ev.target.closest('[data-tab],[data-prog],[data-back],[data-sub],[data-card],[data-edit],[data-mb],[data-ea],[data-addp]'); if (!t) return;
+  const t = ev.target.closest('[data-tab],[data-prog],[data-back],[data-sub],[data-card],[data-edit],[data-mb],[data-ea],[data-addp],[data-appr]'); if (!t) return;
   const d = t.dataset, P = id => S.people.find(p => p.id === id);
   if (d.tab) { HUB.tab = HUB.tab === d.tab && !HUB.prog ? '' : d.tab; HUB.prog = ''; HUB.sub = ''; HUB.sel.clear(); return renderHub(); }
   if (d.prog) { HUB.prog = d.prog; HUB.sub = ''; HUB.sel.clear(); renderHub(); document.getElementById('hub').scrollIntoView({behavior: 'smooth'}); return; }
   if (d.back) { HUB.prog = ''; HUB.sub = ''; return renderHub(); }
   if (d.sub !== undefined && t.classList.contains('fb-chip')) { HUB.sub = d.sub; return renderHub(); }
+  if (d.appr) { approveIds([d.appr]); return; }
   if (d.card) { const p = P(d.card); if (p) openCard(p); return; }
   if (d.edit) { const p = P(d.edit); if (p) { go('people'); editPerson(p); } return; }
   if (d.addp) { go('people'); editPerson(null); const ev = HUB.sub || HUB.prog; if (ev && $('fEv')) $('fEv').value = ev; return; }
@@ -1469,6 +1477,8 @@ function hubClick(ev){
     const shown = HUB._shown || [];
     if (d.mb === 'all') { shown.forEach(p => HUB.sel.add(p.id)); return renderHub(); }
     if (d.mb === 'none') { HUB.sel.clear(); return renderHub(); }
+    if (d.mb === 'appr') { approveIds([...HUB.sel]); return; }
+    if (d.mb === 'pend') { HUB.sel.clear(); shown.filter(p => exInfo(p).st === 'pending').forEach(p => HUB.sel.add(p.id)); return renderHub(); }
     const sel = S.people.filter(p => HUB.sel.has(p.id)), txt = (document.getElementById('mbText') || {}).value || '', ev = HUB.prog ? S.events.find(e => e.id === (HUB.sub || HUB.prog)) : null, out = document.getElementById('mbOut');
     if (!txt.trim() && d.mb !== 'each') { toast('اكتب نص الرسالة أولًا', true); return; }
     if (d.mb === 'wa') { out.innerHTML = `<div class="mb-q"><small>اضغط على كل اسم لفتح واتساب برسالته الجاهزة:</small>${sel.map(p => { const w = waNum(p.phone); return w ? `<a class="mb-l" target="_blank" rel="noopener" href="https://wa.me/${w}?text=${encodeURIComponent(fillMsg(txt, p, ev))}" onclick="this.classList.add('done')">💬 ${esc(p.name)}</a>` : `<span class="mb-l off">⚠️ ${esc(p.name)} — بلا جوال</span>`; }).join('')}</div>`; return; }
@@ -1915,7 +1925,15 @@ function fbForm(host, ev, prog, course){
     if (mode === 'done') {
       const left = Math.max(0, (saved && saved.until || 0) - Date.now());
       const SAY = ['الله يحييك ويبيّك، وعساك على القوة','يا هلا ومسهلا، حيّاك الله في كل وقت','عساك دوم بخير، والله يعطيك العافية','نوّرتنا والبيت بيتك'];
-      host.innerHTML = `<div class="fb-done"><div class="fbd-h">نوّرتنا يا بعد حيّي!</div><div class="fbd-man"><span class="fbd-blob b1"></span><span class="fbd-blob b2"></span><span class="fbd-ring"></span><span class="fbd-ring r2"></span><div class="fbd-pic"><img src="${FB_WAVE}" alt=""></div><span class="fbd-hi">مرحبا</span><span class="fbd-sp s1">✦</span><span class="fbd-sp s2">✦</span><span class="fbd-sp s3">✧</span><span class="fbd-sp s4">✦</span></div><p class="fbd-p">يعطيك العافية يا <b>${esc(String(data.name || '').split(' ')[0])}</b>، وشكرًا لحضورك ومشاركتنا رأيك.</p><p class="fbd-say">«${SAY[Math.floor(Math.random() * SAY.length)]}»</p>${left > 0 ? `<p>تقدر تعدّل ردّك خلال <b class="num" id="fbLeft"></b> — بعدها يُعتمد تلقائيًا ✅</p><button class="btn" id="fbEdit">✏️ تعديل ردّي</button>` : '<p>تم اعتماد ردّك ✅</p>'}</div>`;
+      host.innerHTML = `<div class="fb-done"><div class="fbd-h">نوّرتنا يا بعد حيّي!</div><div class="fbd-man fbd-art"><span class="fbd-blob b1"></span><span class="fbd-blob b2"></span><span class="fbd-ring"></span><span class="fbd-ring r2"></span>
+        <svg class="fbd-kites" viewBox="0 0 300 260" aria-hidden="true">
+          <path class="ks s1" d="M150 250 C 140 200, 110 170, 96 112" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.6" stroke-dasharray="4 5"/>
+          <path class="ks s2" d="M150 250 C 165 210, 200 175, 214 92" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.6" stroke-dasharray="4 5"/>
+          <g class="kt k1"><path d="M96 46 126 84 96 118 66 84Z" fill="var(--kb,#7A63C0)"/><path d="M96 46v72M66 84h60" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><path d="M96 118c-6 8 6 12 0 20s6 10 0 16" fill="none" stroke="var(--kb,#7A63C0)" stroke-width="2"/></g>
+          <g class="kt k2"><path d="M214 30 238 62 214 92 190 62Z" fill="var(--kc,#E8B954)"/><path d="M214 30v62M190 62h48" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><path d="M214 92c5 7-5 10 0 17s-5 9 0 14" fill="none" stroke="var(--kc,#E8B954)" stroke-width="2"/></g>
+          <circle cx="150" cy="250" r="6" fill="var(--kb,#7A63C0)"/>
+        </svg>
+        <span class="fbd-hi">مرحبا مليون</span><span class="fbd-sp s1">✦</span><span class="fbd-sp s2">✦</span><span class="fbd-sp s3">✧</span><span class="fbd-sp s4">✦</span></div><p class="fbd-p">يعطيك العافية يا <b>${esc(String(data.name || '').split(' ')[0])}</b>، وشكرًا لحضورك ومشاركتنا رأيك.</p><p class="fbd-say">«${SAY[Math.floor(Math.random() * SAY.length)]}»</p>${left > 0 ? `<p>تقدر تعدّل ردّك خلال <b class="num" id="fbLeft"></b> — بعدها يُعتمد تلقائيًا ✅</p><button class="btn" id="fbEdit">✏️ تعديل ردّي</button>` : '<p>تم اعتماد ردّك ✅</p>'}</div>`;
       if (left > 0) { const tick = () => { const l = Math.max(0, saved.until - Date.now()), el = $('fbLeft'); if (!el) return; if (l <= 0) return draw(data, 'done'); el.textContent = Math.floor(l / 60000) + ':' + String(Math.floor(l / 1000) % 60).padStart(2, '0'); setTimeout(tick, 1000); }; tick(); $('fbEdit').onclick = () => draw(data, 'edit'); }
       return;
     }
