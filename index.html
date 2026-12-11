@@ -258,21 +258,28 @@
         </div>
       </div>
       <div class="stack">
-        <label class="f">الاسم الكامل<input class="in" id="fName" required minlength="3" maxlength="80"></label>
+        <label class="f">الاسم الرباعي<input class="in" id="fName" required minlength="3" maxlength="80"></label>
         <div class="grid2">
           <label class="f">الصفة<select class="in" id="fCat" data-other="fCatOther"></select><input class="in" id="fCatOther" placeholder="اكتب الصفة بنفسك…" maxlength="30" hidden style="margin-top:6px"></label>
           <label class="f">الصف أو القسم أو الدورة<input class="in" id="fDept" maxlength="40" list="deptList" placeholder="ثالث ابتدائي / أ"></label>
         </div>
         <div class="grid2">
-          <label class="f">رقم الطالب أو الموظف<input class="in" id="fEmp" maxlength="24" dir="ltr"></label>
+          <label class="f">الرقم التسلسلي (يُعطى تلقائيًا)<input class="in" id="fEmp" maxlength="24" dir="ltr"></label>
           <label class="f">رقم الهوية (اختياري)<input class="in" id="fNid" maxlength="10" inputmode="numeric" dir="ltr" pattern="[0-9]{10}" title="10 أرقام"></label>
           <label class="f">مكان الإقامة / المدينة (اختياري)<input class="in" id="fPlace" maxlength="60" autocomplete="off" placeholder="مثال: جازان…"></label>
-          <label class="f">الدولة / الجنسية (اختياري)<input class="in" id="fCountry" maxlength="40" autocomplete="off" placeholder="مثال: السعودية…"></label>
+          <label class="f">الجنسية (اختياري)<input class="in" id="fCountry" maxlength="40" autocomplete="off" placeholder="مثال: السعودية…"></label>
         </div>
         <div class="grid2">
           <label class="f">الجوال (لولي الأمر للطالب)<input class="in" id="fPhone" maxlength="15" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx"></label>
           <label class="f">البريد الإلكتروني<input class="in" id="fMail" type="email" maxlength="120" dir="ltr"></label>
         </div>
+        <div class="grid2">
+          <label class="f">تاريخ الميلاد (اختياري)<input class="in" id="fDob" type="date"></label>
+          <label class="f">العمر (اختياري)<input class="in" id="fAge" type="number" min="3" max="99" placeholder="يُحسب من تاريخ الميلاد"></label>
+          <label class="f">الجنس (اختياري)<select class="in" id="fGender"><option value="">—</option><option>ذكر</option><option>أنثى</option></select></label>
+          <label class="f">المؤهل (اختياري)<select class="in" id="fQual"><option value="">—</option><option>ابتدائي</option><option>متوسط</option><option>ثانوي</option><option>دبلوم</option><option>بكالوريوس</option><option>ماجستير</option><option>دكتوراه</option><option>أخرى</option></select></label>
+        </div>
+        <label class="f">مجال الاهتمام (اختياري)<input class="in" id="fInt" maxlength="60" list="vIntList" placeholder="مثال: الذكاء الاصطناعي"></label>
         <label class="f">ملاحظات<input class="in" id="fNote" maxlength="120"></label>
       </div>
       <div class="row" style="margin-top:18px">
@@ -505,6 +512,6 @@
 <script defer src="config.js"></script>
 <script defer src="vendor/jszip.min.js"></script>
 <script defer src="vendor/qrgen.js"></script>
-<script defer src="app.js?v=76"></script>
+<script defer src="app.js?v=77"></script>
 </body>
 </html>
