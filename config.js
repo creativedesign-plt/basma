@@ -5,4 +5,4 @@ window.BASMA_CONFIG = Object.freeze({
   lockServer: false
 });
 /* الدعم الفني للمركز (زر المساعدة في كل الصفحات) — wa: رقم واتساب دولي بدون + ، mail: بريد الاستقبال */
-window.BASMA_HELP = {wa: '', mail: '', name: 'الدعم الفني — مركز سما القدرات'};
+window.BASMA_HELP = {wa: '966558551119', mail: 'Samaalgodrat@gmail.com', name: 'الدعم الفني — مركز سما القدرات'};

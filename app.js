@@ -692,7 +692,10 @@ async function loadPub(){
     let prog = ''; try { const p = typeof pubProgram === 'function' ? pubProgram() : null; if (p) prog = p.name; } catch(_){}
     return {where, prog}; }
   function build(){
-    const H = window.BASMA_HELP || {}; if (!H.wa && !H.mail) return; if (document.getElementById('helpFab')) return;
+    const H0 = window.BASMA_HELP || {}, sv = (typeof S !== 'undefined' && S.set) || {}, pu = (typeof pubInfo !== 'undefined' && pubInfo && pubInfo.sup) || {};
+    const H = {wa: sv.supWa || pu.wa || H0.wa, mail: sv.supMail || pu.mail || H0.mail, name: sv.supName || pu.name || H0.name};
+    if (!H.wa && !H.mail) return; if (document.getElementById('helpFab')) return;
+    const curH = () => { const s2 = (typeof S !== 'undefined' && S.set) || {}, p2 = (typeof pubInfo !== 'undefined' && pubInfo && pubInfo.sup) || {}; return {wa: s2.supWa || p2.wa || H0.wa, mail: s2.supMail || p2.mail || H0.mail}; };
     const b = document.createElement('button'); b.id = 'helpFab'; b.type = 'button'; b.setAttribute('aria-label', 'المساعدة والدعم');
     b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.6-2.4 2.1-2.4 3.4M12 16.6h.01"/></svg><span>مساعدة</span>';
     document.body.appendChild(b);
@@ -707,8 +710,8 @@ async function loadPub(){
     b.onclick = open; m.querySelector('.hp-x').onclick = close; m.addEventListener('click', e => { if (e.target === m) close(); });
     const text = () => { const c = ctx(), n = document.getElementById('hpName').value.trim(), t = document.getElementById('hpMsg').value.trim(); if (!t) { document.getElementById('hpErr').textContent = 'اكتب رسالتك أولًا'; return ''; }
       return `السلام عليكم، معكم ${n || 'زائر'}\n${t}\n—\nالصفحة: ${c.where}${c.prog ? ' · ' + c.prog : ''}\nمنصة بصمة · ${(window.BASMA_CONFIG && BASMA_CONFIG.org) || ''}`; };
-    const wa = document.getElementById('hpWa'); if (wa) wa.onclick = () => { const t = text(); if (t) { window.open('https://wa.me/' + String(H.wa).replace(/\D/g, '') + '?text=' + encodeURIComponent(t), '_blank'); close(); } };
-    const ml = document.getElementById('hpMail'); if (ml) ml.onclick = () => { const t = text(); if (t) { location.href = 'mailto:' + H.mail + '?subject=' + encodeURIComponent('طلب مساعدة — منصة بصمة') + '&body=' + encodeURIComponent(t); close(); } };
+    const wa = document.getElementById('hpWa'); if (wa) wa.onclick = () => { const t = text(); if (t) { window.open('https://wa.me/' + String(curH().wa).replace(/\D/g, '').replace(/^05/, '9665') + '?text=' + encodeURIComponent(t), '_blank'); close(); } };
+    const ml = document.getElementById('hpMail'); if (ml) ml.onclick = () => { const t = text(); if (t) { location.href = 'mailto:' + curH().mail + '?subject=' + encodeURIComponent('طلب مساعدة — منصة بصمة') + '&body=' + encodeURIComponent(t); close(); } };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
   setTimeout(build, 1500);
@@ -1687,6 +1690,7 @@ function resetUser(){ uEdit = ''; $('userForm').reset(); $('uActive').checked = 
 /* ---------------- الإعدادات ---------------- */
 let sLogo;
 function renderSettings(){
+  try { const H = window.BASMA_HELP || {}, z = v => String(v || '').replace(/^966/, '0'); if ($('sAdminWa')) { $('sAdminWa').value = z(S.set.adminWa || '966558551119'); $('sAdminMail').value = S.set.adminMail || 'Samaalgodrat@gmail.com'; $('sSupWa').value = z(S.set.supWa || H.wa); $('sSupMail').value = S.set.supMail || H.mail || ''; $('sSupName').value = S.set.supName || ''; } } catch(_){}
   const st = S.set;
   $('sOrg').value = st.org || ''; $('sSub').value = st.sub || ''; $('sStart').value = st.start || '07:00'; $('sGrace').value = st.grace != null ? st.grace : 10; $('sEnd').value = st.end || '13:30';
   $('sColor').value = /^#[0-9a-f]{6}$/i.test(st.color || '') ? st.color : '#0F3B3A'; window.basmaFontsFill && window.basmaFontsFill(st); $('sIdle').value = String(st.idle || 30); $('sMask').value = String(+st.mask === 0 ? 0 : 1); $('sMsg').value = st.msg || '';
@@ -1707,6 +1711,7 @@ async function saveSettings(e){
   const catTimes = {}; qa('#sCatTimes .cat-t').forEach(r => { const o = {}; qa('input', r).forEach(i => { if (i.value !== '') o[i.dataset.k] = i.dataset.k === 'grace' ? +i.value : i.value; }); if (Object.keys(o).length) catTimes[r.dataset.c] = o; });
   const d = {org: $('sOrg').value.trim(), sub: $('sSub').value.trim(), start: $('sStart').value, grace: +$('sGrace').value, end: $('sEnd').value, workdays: qa('#sDays input:checked').map(i => +i.value), color: $('sColor').value, idle: +$('sIdle').value, mask: $('sMask').value === '1', msg: $('sMsg').value, catTimes,
     maxAbs: +$('sMaxAbs').value, certFrom: $('sCertFrom').value, certTitle: $('sCertTitle').value.trim(), allowPortal: $('sPortal').checked, allowReg: $('sReg').checked};
+  ['sAdminWa:adminWa','sAdminMail:adminMail','sSupWa:supWa','sSupMail:supMail','sSupName:supName'].forEach(x => { const [id, k] = x.split(':'); if ($(id)) d[k] = $(id).value.trim(); });
   Object.assign(d, window.basmaFontsRead ? window.basmaFontsRead() : {});
   if (sLogo !== undefined) d.logo = sLogo; else d.logo = (S.set.logo === window.BASMA_ORGLOGO ? '' : S.set.logo) || '';
   try { const r = await api('settingsSave', d); S.set = r.settings; brand(); renderSettings(); toast('حُفظت الإعدادات'); } catch(x){ toast(x.message, true); }

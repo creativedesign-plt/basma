@@ -1349,3 +1349,4 @@ body.pub-id .fbd-blob.b1{background:color-mix(in srgb,var(--pb) 22%,#fff)}body.p
 .hp-acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.hp-acts .btn{flex:1}.hp-err{color:#c2412f;font-size:13px;min-height:1em;margin:6px 0 0}
 @keyframes hpIn{from{opacity:0;transform:translateY(16px)}}@keyframes hpUp{from{opacity:0;transform:translateY(20px)}}
 @media print{#helpFab,#helpBox{display:none!important}}
+.set-sup{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0;background:color-mix(in srgb,var(--gold) 6%,var(--surface))}.set-h{font-family:var(--display);font-size:20px;color:var(--deep2);margin-bottom:6px}
