@@ -1920,8 +1920,8 @@ async function progCard(e, url, mode){
   g.fillStyle = 'rgba(255,255,255,.4)'; for (let i = 0; i < 11; i++) g.fillRect(W / 2 - 300 + i * 60, 335, 22, 5);
   // العنوان الذهبي
   const isCamp = isCampCardEvent(e);
-  const HL = {register: course ? 'انضم للدورة' : (isCamp ? 'انضم للمعسكر' : 'انضم للبرنامج'), pickup: 'استلم بطاقتك', ceremony: 'شاركنا برأيك'}[mode] || 'انضم الآن';
-  const SUB = {register: 'افتح نموذج الانضمام', pickup: 'ابحث عن بطاقة مشاركتك', ceremony: 'افتح تقييم الحفل الختامي'}[mode] || '';
+  const HL = {register: course ? 'انضم للدورة' : 'انضم للبرنامج', pickup: 'استلم بطاقتك', ceremony: 'شاركنا برأيك'}[mode] || 'انضم الآن';
+  const SUB = {register: 'سجّل بياناتك', pickup: 'ابحث عن بطاقة مشاركتك', ceremony: 'افتح تقييم الحفل الختامي'}[mode] || '';
   g.fillStyle = P.acc; g.font = '400 132px Panorama, Lateef, serif'; g.fillText(HL, W / 2, 500, W - 160);
   g.fillStyle = '#fff'; g.font = '400 62px "Lateef", sans-serif'; g.fillText(SUB, W / 2, 580);
   // QR
