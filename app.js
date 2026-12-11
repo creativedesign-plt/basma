@@ -584,6 +584,7 @@ async function drawStandardCard(cv, p, code, set){ if (noSpFor(p)) set = spOff(s
   let y = py + 52 + (nm.length - 1) * 62 + 44;
   const sub = p.dept || ''; if (sub) { g.fillStyle = shade(col, -.1); g.font = cf('600 27px', NK); g.fillText(fit(g, sub, 400), tx, y); y += 42; }
   if (p.emp) serialPill(g, p.emp, tx - 110, y + 4, col, '#FFFFFF');
+  if (p._lu || p._lp) { g.save(); g.textAlign = 'right'; g.direction = 'rtl'; let yy = y + (p.emp ? 84 : 26); const L2 = [['اسم المستخدم', p._lu], ['كلمة المرور', p._lp]].filter(x => x[1]); L2.forEach(([k, v]) => { g.font = cf('400 22px', NK); g.fillStyle = '#586C76'; g.direction = 'rtl'; g.textAlign = 'right'; const lb = k + ':'; g.fillText(lb, tx, yy); const lw = g.measureText(lb).width; g.font = '600 21px Arial, sans-serif'; g.fillStyle = '#1F4A56'; g.direction = 'ltr'; g.textAlign = 'right'; g.fillText(v, tx - lw - 10, yy); yy += 34; }); g.restore(); }
   // QR
   const qs = Math.min(214, ft - HH - 110), qt = Math.round(qs * 1.18), qx = 52, qy = HH + 36;
   cdQR(g, code, qx, qy, qs, col);
@@ -680,7 +681,8 @@ function gTab(m){
   if (m === 'visit') renderPubEvents();
 }
 async function loadPub(){
-  try { pubInfo = await api('pubInfo', {}, {noTok:true}); if (pubInfo && !pubInfo.logo && window.BASMA_ORGLOGO) pubInfo.logo = window.BASMA_ORGLOGO;
+  try { const c = JSON.parse(ls.get('basma_pub') || 'null'); if (c && c.events && !pubInfo) { pubInfo = c; if (!pubInfo.logo && window.BASMA_ORGLOGO) pubInfo.logo = window.BASMA_ORGLOGO; if (gMode === 'visit') renderPubEvents(); } } catch(_){}
+  try { pubInfo = await api('pubInfo', {}, {noTok:true}); try { const sv = Object.assign({}, pubInfo); if (String(sv.logo || '').length > 200000) delete sv.logo; ls.set('basma_pub', JSON.stringify(sv)); } catch(_){} if (pubInfo && !pubInfo.logo && window.BASMA_ORGLOGO) pubInfo.logo = window.BASMA_ORGLOGO;
     if (pubInfo.org) { $('gateOrg').textContent = pubInfo.org; ls.set('basma_org', pubInfo.org); }
     if (pubInfo.logo) $('gateSeal').innerHTML = `<img src="${esc(pubInfo.logo)}" alt="">`;
     if (gMode === 'visit') renderPubEvents();
@@ -759,6 +761,7 @@ function renderPubEvents(){
     <span class="vt"><b>${esc(e.name)}</b><small>${esc([[e.place, exOf(e).hall].filter(Boolean).join(' · '), rangeTxt(e), (() => { const H = evHoursOf(e); return H && H.total ? '⏱️ ' + hrsTxt(H.total) + ' تدريبية' : ''; })()].filter(Boolean).join(' · '))}</small>${e.desc ? `<small>${esc(e.desc)}</small>` : ''}${e._sp ? `<small>برعاية: ${esc(e._sp)}</small>` : ''}</span>
     <span class="vleft">${e.left === 0 ? 'مكتمل' : e.left != null ? 'متبقٍ ' + e.left : 'مفتوح'}${e.cert ? '<i>شهادة</i>' : ''}</span></button>`; }).join('');
   qa('.vcard', box).forEach(b => b.onclick = () => pickEvent(b.dataset.id));
+  if (jn && evs.length === 1 && !pickEv && evs[0].left !== 0) pickEvent(evs[0].id);
   const want = new URLSearchParams(location.search).get('ev') || (location.hash.match(/^#ev-([\w]+)/) || [])[1];
   if (want && evs.some(e => e.id === want) && !pickEv) pickEvent(want);
 }
@@ -2226,13 +2229,13 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
       + '<label class="f pone">الاسم<input class="in slim" id="prNm"></label>'
       + '<label class="f pone">الصفة<input class="in slim" id="prCat"></label>'
       + '<label class="f pone">الجهة/القسم<input class="in slim" id="prDept"></label>'
-      + '<label class="f pone">الرقم<input class="in slim" id="prEmp"></label></div>'
+      + '<label class="f pone">الرقم<input class="in slim" id="prEmp"></label><label class="f pone">اسم المستخدم (اختياري)<input class="in slim" id="prLu" autocomplete="off"></label><label class="f pone">كلمة المرور (اختياري)<input class="in slim" id="prLp" autocomplete="off"></label></div>'
       + '<div class="pvw"><canvas id="prPrev"></canvas><div class="small" id="prPages" style="margin-top:8px"></div></div>'
       + '<div class="row" style="margin-top:14px"><button class="btn primary" id="prPrint">طباعة</button><button class="btn gold" id="prPdf">حفظ PDF</button><button class="btn" id="prImg">حفظ صورة</button><button class="btn" id="prRefresh">تحديث المعاينة</button><span class="spacer"></span><button class="btn" id="prClose">إغلاق</button></div></div>';
     document.body.appendChild(d);
     $$('prClose').onclick = () => d.classList.remove('on');
     $$('prSize').onchange = () => { $$('prCwBox').style.display = $$('prSize').value === 'custom' ? '' : 'none'; refresh(); };
-    ['prOri','prCw','prMar','prGap','prCop','prCut','prOrg','prSub','prCol','prAcc','prNm','prCat','prDept','prEmp'].forEach(i => $$(i).addEventListener('change', refresh));
+    ['prOri','prCw','prMar','prGap','prCop','prCut','prOrg','prSub','prCol','prAcc','prNm','prCat','prDept','prEmp','prLu','prLp'].forEach(i => $$(i).addEventListener('change', refresh));
     $$('prRefresh').onclick = refresh;
     $$('prPrint').onclick = () => out('print'); $$('prPdf').onclick = () => out('pdf'); $$('prImg').onclick = () => out('img');
   }
@@ -2245,7 +2248,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
   }
   function setOf(){ return Object.assign({}, S.set, {org: $$('prOrg').value || S.set.org, sub: $$('prSub').value || S.set.sub, color: $$('prCol').value, accent: $$('prAcc').value}); }
   function itemList(){
-    if (st.single) { const p = Object.assign({}, st.single, {name: $$('prNm').value, cat: $$('prCat').value, dept: $$('prDept').value, emp: $$('prEmp').value}); const n = cfg().cop; return Array.from({length: n}, () => ({p, code: st.codes[st.single.id]})); }
+    if (st.single) { const p = Object.assign({}, st.single, {name: $$('prNm').value, cat: $$('prCat').value, dept: $$('prDept').value, emp: $$('prEmp').value, _lu: $$('prLu').value.trim(), _lp: $$('prLp').value}); const n = cfg().cop; return Array.from({length: n}, () => ({p, code: st.codes[st.single.id]})); }
     return st.list.filter(p => st.codes[p.id]).map(p => ({p, code: st.codes[p.id]}));
   }
   async function buildPages(scale){
@@ -2323,7 +2326,7 @@ document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded'
     try {
       if (opts.person) {
         const p = opts.person; st.single = p; const cd = opts.code || (await api('cardCodes', {ids: [p.id]})).codes[p.id]; st.codes[p.id] = cd;
-        $$('prNm').value = p.name || ''; $$('prCat').value = p.cat || ''; $$('prDept').value = p.dept || ''; $$('prEmp').value = p.emp || '';
+        $$('prNm').value = p.name || ''; $$('prCat').value = p.cat || ''; $$('prDept').value = p.dept || ''; $$('prEmp').value = p.emp || ''; $$('prLu').value = ''; $$('prLp').value = ''; try { if (can(4)) { const us = (await api('usersList', {})).users || []; const dg = x => String(x || '').replace(/\D/g, '').slice(-9); const m = us.find(u => (p.phone && u.phone && dg(u.phone) === dg(p.phone)) || (p.email && u.email && String(u.email).toLowerCase() === String(p.email).toLowerCase())); if (m) $$('prLu').value = m.u || m.username || ''; } } catch(_){}
       } else {
         const list = filt(S.people, $$('bulkCat').value, $$('bulkDept').value).sort((a, b) => (a.dept || '').localeCompare(b.dept || '', 'ar') || a.name.localeCompare(b.name, 'ar'));
         if (!list.length) return toast('لا يوجد أشخاص في هذا الاختيار', true);
