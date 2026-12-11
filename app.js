@@ -1458,7 +1458,7 @@ function evStatus(e){ const X = exOf(e), t = (S.today || new Date().toISOString(
 function evColors(e){ const X = exOf(e), par = X.par ? S.events.find(x => x.id === X.par) : null, P = par ? exOf(par) : {}; return [X.c || P.c || '#5b3f9e', X.c2 || P.c2 || '#c9a227']; }
 function waNum(p){ let n = String(p || '').replace(/\D/g, ''); if (/^05\d{8}$/.test(n)) n = '966' + n.slice(1); else if (/^5\d{8}$/.test(n)) n = '966' + n; return n.length >= 9 ? n : ''; }
 function regOf(p){ return String(p.reg || '').split(',').filter(Boolean); }
-function exInfo(p){ const a = String(p.extra || '').split('|'); return {dob: a[0] || '', gender: a[1] || '', qual: a[2] || '', interest: a[3] || '', age: a[4] || '', st: a[5] || ''}; }
+function exInfo(p){ const a = String(p.extra || '').split('|'); return {dob: a[0] || '', gender: a[1] || '', qual: a[2] || '', interest: a[3] || '', age: a[4] || '', st: ''}; }
 function personRow(p){
   const evs = regOf(p).map(id => S.events.find(e => e.id === id)).filter(Boolean), wa = waNum(p.phone), I = exInfo(p);
   const tags = evs.slice(0, 3).map(e => { const [c] = evColors(e); return `<span class="pr-tag" style="--c:${c}">${esc(e.name)}</span>`; }).join('') + (evs.length > 3 ? `<span class="pr-tag">+${evs.length - 3}</span>` : '');
@@ -1472,7 +1472,7 @@ function personRow(p){
 }
 function msgBar(list){
   const n = HUB.sel.size;
-  return `<div class="msgbar ${n ? 'on' : ''}"><div class="mb-top"><b>✅ ${n} محدد</b><button class="btn sm" data-mb="all">تحديد الكل (${list.length})</button><button class="btn sm" data-mb="none">إلغاء التحديد</button>${n && can(3) ? '<button class="btn sm gold" data-mb="appr">✅ اعتماد المحددين</button>' : ''}${list.some(p => exInfo(p).st === 'pending') ? `<button class="btn sm" data-mb="pend">⏳ المنتظرون (${list.filter(p => exInfo(p).st === 'pending').length})</button>` : ''}</div>
+  return `<div class="msgbar ${n ? 'on' : ''}"><div class="mb-top"><b>✅ ${n} محدد</b><button class="btn sm" data-mb="all">تحديد الكل (${list.length})</button><button class="btn sm" data-mb="none">إلغاء التحديد</button></div>
     ${n ? `<div class="mb-body"><textarea class="in" id="mbText" rows="3" placeholder="اكتب الرسالة… يمكنك استخدام {الاسم} و{الدورة} و{ملاحظة} لتتخصص لكل شخص">${esc(HUB.msg || '')}</textarea>
     <div class="mb-acts"><button class="btn gold sm" data-mb="wa">💬 واتساب</button><button class="btn sm" data-mb="mail">✉️ بريد موحّد</button><button class="btn sm" data-mb="each">✍️ رسالة مختلفة لكل شخص</button></div><div id="mbOut"></div></div>` : ''}</div>`;
 }
@@ -1486,7 +1486,7 @@ async function approveIds(ids){
 function renderHub(){
   const host = document.getElementById('hub'); if (!host || !S.people) return;
   const evs = (S.events || []).filter(e => String(e.active) !== '0'), mains = evs.filter(e => !exOf(e).par);
-  const tiles = `<div class="hub-tiles"><button class="hub-t ${HUB.tab === 'm' ? 'on' : ''}" data-tab="m"><span class="ht-ic"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-6 6.5-6s5.9 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2 .8 3.2 2.9 3.5 5.7"/></svg></span><span><b>الأعضاء</b><small>${S.people.length} عضو في المركز</small></span></button><button class="hub-t ${HUB.tab === 'p' ? 'on' : ''}" data-tab="p"><span class="ht-ic"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg></span><span><b>البرامج</b><small>${mains.length} برنامج · ${evs.length - mains.length} دورة فرعية</small></span></button></div>`;
+  const tiles = `<div class="hub-tiles"><button class="hub-t ${HUB.tab === 'm' ? 'on' : ''}" data-tab="m"><span class="ht-ic"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-6 6.5-6s5.9 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2 .8 3.2 2.9 3.5 5.7"/></svg></span><span><b>الأعضاء</b><small>${S.people.filter(p => !regOf(p).some(r => r && r !== '*')).length} عضو في المركز</small></span></button><button class="hub-t ${HUB.tab === 'p' ? 'on' : ''}" data-tab="p"><span class="ht-ic"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg></span><span><b>البرامج</b><small>${mains.length} برنامج · ${evs.length - mains.length} دورة فرعية</small></span></button></div>`;
   let body = '';
   if (HUB.tab === 'p' && !HUB.prog) {
     const order = {live: 0, soon: 1, done: 2};
@@ -1502,7 +1502,7 @@ function renderHub(){
       head = `<div class="pg-head" style="--a:${c1};--b:${c2}"><button class="btn sm" data-back="1">→ البرامج</button><div class="pgh-t"><span class="pg-st ${st[1]}">${st[0]}</span><h3>${esc(e.name)}</h3><small>${esc([rangeTxt(e), [e.place, X.hall].filter(Boolean).join(' · '), X.fac && '🧑‍🏫 ' + X.fac, H && H.total ? '⏱️ ' + hrsTxt(H.total) + ' تدريبية' : ''].filter(Boolean).join(' · '))}</small></div>
         <div class="pgh-acts"><button class="trio-b t5" data-ea="stats"><i>📊</i><small>الإحصائيات</small></button><button class="trio-b t1" data-ea="claim"><i>🎟️</i><small>البطاقات</small></button><button class="trio-b t2" data-ea="qr"><i>📝</i><small>الاشتراك</small></button><button class="trio-b t3" data-ea="cer"><i>🎓</i><small>الحفل</small></button><button class="trio-b t6" data-ea="fb"><i>💬</i><small>الردود</small></button></div></div>
         ${kids.length ? `<div class="sub-chips"><button class="fb-chip ${!HUB.sub ? 'on' : ''}" data-sub="">الكل</button>${kids.map(k => `<button class="fb-chip ${HUB.sub === k.id ? 'on' : ''}" data-sub="${esc(k.id)}">${esc(k.name)} · ${S.people.filter(p => regOf(p).includes(k.id)).length}</button>`).join('')}</div>` : ''}`;
-    } else head = `<div class="hub-h"><h3>أعضاء المركز</h3></div>`;
+    } else { list = S.people.filter(p => !regOf(p).some(r => r && r !== '*')); head = `<div class="hub-h"><h3>أعضاء المركز</h3></div>`; }
     const q = HUB.q.trim(); const shown = q ? list.filter(p => (p.name + ' ' + (p.phone || '') + ' ' + (p.cat || '')).includes(q)) : list;
     body = head + `<div class="hub-tools"><input class="in" id="hubQ" placeholder="🔎 ابحث بالاسم أو الجوال" value="${esc(HUB.q)}"><span class="muted">${shown.length} شخص</span>${can(3) ? '<button class="btn sm" data-addp="1">➕ إضافة عضو</button>' : ''}</div>` + msgBar(shown) + `<div class="pr-list">${shown.slice(0, 400).map(personRow).join('') || '<div class="cs-empty">لا يوجد أعضاء هنا بعد</div>'}</div>`;
     HUB._shown = shown;
