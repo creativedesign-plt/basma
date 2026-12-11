@@ -1356,20 +1356,40 @@ async function runImport(){
 
 /* ---------------- Excel ---------------- */
 function xcol(i){ let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
-async function xlsx(rows, name, title){
+async function xlsx(rows, name, title){ return xlsxBook([{name: 'بصمة', rows: rows, title: title}], name); }
+async function xlsxBook(sheets, name){
   const X = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
   const safe = v => { v = v == null ? '' : v; if (typeof v === 'number') return v; v = String(v); return /^[=+\-@\t\r]/.test(v) ? "'" + v : v; };
-  const all = title ? [[title]].concat([[]], rows) : rows, off = title ? 2 : 0;
-  const widths = (rows[0] || []).map((_, j) => Math.min(48, Math.max(10, ...rows.slice(0, 200).map(r => String(r[j] == null ? '' : r[j]).length + 2))));
-  const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="${off+1}" topLeftCell="A${off+2}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, j) => `<col min="${j+1}" max="${j+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${all.map((r, i) => `<row r="${i+1}">${r.map((v, j) => { v = safe(v); const ref = xcol(j) + (i+1), st = i === 0 && title ? 2 : i === off ? 1 : 0; return typeof v === 'number' ? `<c r="${ref}" s="${st}"><v>${v}</v></c>` : `<c r="${ref}" t="inlineStr" s="${st}"><is><t xml:space="preserve">${X(v)}</t></is></c>`; }).join('')}</row>`).join('')}</sheetData></worksheet>`;
+  const mk = (rows, title) => {
+    const all = title ? [[title]].concat([[]], rows) : rows, off = title ? 2 : 0;
+    const widths = (rows[0] || []).map((_, j) => Math.min(48, Math.max(10, ...rows.slice(0, 200).map(r => String(r[j] == null ? '' : r[j]).length + 2))));
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="${off+1}" topLeftCell="A${off+2}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, j) => `<col min="${j+1}" max="${j+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${all.map((r, i) => `<row r="${i+1}">${r.map((v, j) => { v = safe(v); const ref = xcol(j) + (i+1), st = i === 0 && title ? 2 : i === off ? 1 : 0; return typeof v === 'number' ? `<c r="${ref}" s="${st}"><v>${v}</v></c>` : `<c r="${ref}" t="inlineStr" s="${st}"><is><t xml:space="preserve">${X(v)}</t></is></c>`; }).join('')}</row>`).join('')}</sheetData></worksheet>`;
+  };
+  const used = {}; const nm = s => { let n = String(s || 'ورقة').replace(/[\[\]:*?\/\\]/g, ' ').trim().slice(0, 28) || 'ورقة'; let k = n, i = 2; while (used[k]) k = n.slice(0, 26) + ' ' + (i++); used[k] = 1; return k; };
+  const list = sheets.filter(x => x && x.rows && x.rows.length).map(x => ({n: nm(x.name), xml: mk(x.rows, x.title)}));
+  if (!list.length) list.push({n: 'بصمة', xml: mk([['لا توجد بيانات']], '')});
   const z = new JSZip();
-  z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>');
+  z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' + list.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>');
   z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
-  z.file('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="بصمة" sheetId="1" r:id="rId1"/></sheets></workbook>');
-  z.file('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  z.file('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + list.map((x, i) => `<sheet name="${X(x.n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('') + '</sheets></workbook>');
+  z.file('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + list.map((_, i) => `<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('') + `<Relationship Id="rId${list.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
   z.file('xl/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="14"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B2A2C"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf fontId="2" applyFont="1"/></cellXfs></styleSheet>');
-  z.file('xl/worksheets/sheet1.xml', sheet);
+  list.forEach((x, i) => z.file(`xl/worksheets/sheet${i+1}.xml`, x.xml));
   saveBlob(await z.generateAsync({type:'blob', mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), name + '.xlsx');
+}
+/* 📗 تنزيل بيانات الأعضاء كاملة — ورقة لكل تصنيف (متدربون، مدربون، …) + ورقة للجميع */
+async function peopleXlsx(list, label){
+  const evName = id => { const e = (S.events || []).find(x => x.id === id); return e ? e.name : ''; };
+  const head = ['#', 'الاسم', 'التصنيف', 'الصف / القسم / الدورة', 'الرقم التسلسلي', 'رقم الهوية', 'الجوال', 'البريد', 'الجنس', 'تاريخ الميلاد', 'العمر', 'المؤهل', 'الاهتمامات', 'المدينة', 'الدولة', 'البرامج والدورات المسجّل فيها', 'عدد البرامج', 'ملاحظات', 'صورة مرفقة', 'تاريخ الإضافة'];
+  const row = (p, i) => { const I = exInfo(p), regs = regOf(p).filter(r => r && r !== '*'); return [i + 1, p.name || '', p.cat || '', p.dept || '', p.emp || '', p.nid || '', String(p.phone || '').replace(/^966/, '0'), p.email || '', I.gender || '', I.dob || '', I.age ? (+I.age || I.age) : '', I.qual || '', I.interest || '', p.place || '', p.country || '', regOf(p).includes('*') ? 'جميع البرامج' : regs.map(evName).filter(Boolean).join('، '), regs.length, p.note || '', p.photo || p.hasPhoto ? 'نعم' : '', p.created ? String(p.created).slice(0, 10) : '']; };
+  const ord = list.slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+  const org = (S.set && S.set.org) || '', day = S.today || new Date().toISOString().slice(0, 10);
+  const groups = {}; ord.forEach(p => { const c = p.cat || 'بدون تصنيف'; (groups[c] = groups[c] || []).push(p); });
+  const pl = c => ({'متدرب': 'المتدربون', 'متدربة': 'المتدربات', 'مدرب': 'المدربون', 'مدربة': 'المدربات', 'طالب': 'الطلاب', 'طالبة': 'الطالبات', 'معلم': 'المعلمون', 'معلمة': 'المعلمات', 'موظف': 'الموظفون', 'موظفة': 'الموظفات', 'إداري': 'الإداريون', 'إدارية': 'الإداريات'}[c] || c);
+  const sheets = [{name: 'الجميع', rows: [head].concat(ord.map(row)), title: [org, label, 'جميع الأعضاء (' + ord.length + ')', day].filter(Boolean).join(' — ')}];
+  Object.keys(groups).sort((a, b) => groups[b].length - groups[a].length).forEach(c => sheets.push({name: pl(c), rows: [head].concat(groups[c].map(row)), title: [org, label, pl(c) + ' (' + groups[c].length + ')', day].filter(Boolean).join(' — ')}));
+  sheets.push({name: 'ملخص', rows: [['التصنيف', 'العدد']].concat(Object.keys(groups).map(c => [pl(c), groups[c].length]), [['الإجمالي', ord.length]]), title: [org, label, 'ملخص الأعداد'].filter(Boolean).join(' — ')});
+  await xlsxBook(sheets, ('بيانات-' + (label || 'الأعضاء') + '-' + day).replace(/[\\\/:*?"<>|]+/g, '-'));
 }
 
 /* ---------------- الفعاليات ---------------- */
@@ -1505,12 +1525,12 @@ function renderHub(){
       const kids = evs.filter(k => exOf(k).par === e.id), ids = HUB.sub ? [HUB.sub] : [e.id].concat(kids.map(k => k.id)), [c1, c2] = evColors(e), st = evStatus(e), X = exOf(e), H = evHoursOf(e);
       list = S.people.filter(p => regOf(p).some(r => ids.includes(r)));
       head = `<div class="pg-head" style="--a:${c1};--b:${c2}"><button class="btn sm" data-back="1">→ البرامج</button><div class="pgh-t"><span class="pg-st ${st[1]}">${st[0]}</span><h3>${esc(e.name)}</h3><small>${esc([rangeTxt(e), [e.place, X.hall].filter(Boolean).join(' · '), X.fac && '🧑‍🏫 ' + X.fac, H && H.total ? '⏱️ ' + hrsTxt(H.total) + ' تدريبية' : ''].filter(Boolean).join(' · '))}</small></div>
-        <div class="pgh-acts"><button class="trio-b t5" data-ea="stats"><i>📊</i><small>الإحصائيات</small></button><button class="trio-b t1" data-ea="claim"><i>🎟️</i><small>البطاقات</small></button><button class="trio-b t2" data-ea="qr"><i>📝</i><small>الاشتراك</small></button><button class="trio-b t3" data-ea="cer"><i>🎓</i><small>الحفل</small></button><button class="trio-b t6" data-ea="fb"><i>💬</i><small>الردود</small></button></div></div>
+        <div class="pgh-acts"><button class="trio-b t5" data-ea="stats"><i>📊</i><small>الإحصائيات</small></button><button class="trio-b t1" data-ea="claim"><i>🎟️</i><small>البطاقات</small></button><button class="trio-b t2" data-ea="qr"><i>📝</i><small>الاشتراك</small></button><button class="trio-b t3" data-ea="cer"><i>🎓</i><small>الحفل</small></button><button class="trio-b t6" data-ea="fb"><i>💬</i><small>الردود</small></button>${can(2) ? '<button class="trio-b t4" data-xls="1"><i>📗</i><small>إكسل</small></button>' : ''}</div></div>
         ${kids.length ? `<div class="sub-chips"><button class="fb-chip ${!HUB.sub ? 'on' : ''}" data-sub="">الكل</button>${kids.map(k => `<button class="fb-chip ${HUB.sub === k.id ? 'on' : ''}" data-sub="${esc(k.id)}">${esc(k.name)} · ${S.people.filter(p => regOf(p).includes(k.id)).length}</button>`).join('')}</div>` : ''}`;
     } else { list = S.people.filter(p => !regOf(p).some(r => r && r !== '*')); head = `<div class="hub-h"><h3>أعضاء المركز</h3></div>`; }
     const q = HUB.q.trim(); const shown = q ? list.filter(p => (p.name + ' ' + (p.phone || '') + ' ' + (p.cat || '')).includes(q)) : list;
-    body = head + `<div class="hub-tools"><input class="in" id="hubQ" placeholder="🔎 ابحث بالاسم أو الجوال" value="${esc(HUB.q)}"><span class="muted">${shown.length} شخص</span>${can(3) ? '<button class="btn sm" data-addp="1">➕ إضافة عضو</button><button class="btn sm" data-imp="1">📥 رفع ملف إكسل</button><button class="btn sm" data-bulk="1">📋 إضافة أسماء كثيرة</button>' : ''}</div>` + msgBar(shown) + `<div class="pr-list">${shown.slice(0, 400).map(personRow).join('') || '<div class="cs-empty">لا يوجد أعضاء هنا بعد</div>'}</div>`;
-    HUB._shown = shown;
+    body = head + `<div class="hub-tools"><input class="in" id="hubQ" placeholder="🔎 ابحث بالاسم أو الجوال" value="${esc(HUB.q)}"><span class="muted">${shown.length} شخص</span>${can(3) ? '<button class="btn sm" data-addp="1">➕ إضافة عضو</button><button class="btn sm" data-imp="1">📥 رفع ملف إكسل</button><button class="btn sm" data-bulk="1">📋 إضافة أسماء كثيرة</button>' : ''}${can(2) ? '<button class="btn sm gold" data-xls="1">📗 تنزيل البيانات إكسل</button>' : ''}</div>` + msgBar(shown) + `<div class="pr-list">${shown.slice(0, 400).map(personRow).join('') || '<div class="cs-empty">لا يوجد أعضاء هنا بعد</div>'}</div>`;
+    HUB._shown = shown; HUB._list = list; HUB._label = HUB.tab === 'p' ? ((evs.find(x => x.id === (HUB.sub || HUB.prog)) || {}).name || 'البرنامج') : 'أعضاء المركز';
   }
   host.innerHTML = tiles + body;
   const qi = document.getElementById('hubQ'); if (qi) qi.oninput = () => { HUB.q = qi.value; clearTimeout(renderHub.t); renderHub.t = setTimeout(() => { renderHub(); const n = document.getElementById('hubQ'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); };
@@ -1518,7 +1538,7 @@ function renderHub(){
   if (!host.dataset.w) { host.dataset.w = 1; host.addEventListener('click', hubClick); host.addEventListener('change', ev => { const c = ev.target.closest('[data-ck]'); if (c) { c.checked ? HUB.sel.add(c.dataset.ck) : HUB.sel.delete(c.dataset.ck); renderHub(); } }); }
 }
 function hubClick(ev){
-  const t = ev.target.closest('[data-tab],[data-prog],[data-back],[data-sub],[data-card],[data-edit],[data-mb],[data-ea],[data-addp],[data-appr],[data-imp],[data-bulk]'); if (!t) return;
+  const t = ev.target.closest('[data-tab],[data-prog],[data-back],[data-sub],[data-card],[data-edit],[data-mb],[data-ea],[data-addp],[data-appr],[data-imp],[data-bulk],[data-xls]'); if (!t) return;
   const d = t.dataset, P = id => S.people.find(p => p.id === id);
   if (d.tab) { HUB.tab = HUB.tab === d.tab && !HUB.prog ? '' : d.tab; HUB.prog = ''; HUB.sub = ''; HUB.sel.clear(); return renderHub(); }
   if (d.prog) { HUB.prog = d.prog; HUB.sub = ''; HUB.sel.clear(); renderHub(); document.getElementById('hub').scrollIntoView({behavior: 'smooth'}); return; }
@@ -1530,6 +1550,7 @@ function hubClick(ev){
   if (d.imp) { const fi = $('importInput'); if (fi) { fi.value = ''; fi.click(); } return; }
   if (d.bulk) { go('people'); setTimeout(() => { const b = document.getElementById('bulkAddBox'); if (b) { b.scrollIntoView({behavior: 'smooth', block: 'center'}); const t2 = document.getElementById('baText'); if (t2) t2.focus(); } }, 400); return; }
   if (d.addp) { go('people'); editPerson(null); const ev = HUB.sub || HUB.prog; if (ev && $('fEv')) $('fEv').value = ev; return; }
+  if (d.xls) { const l = HUB._list || []; if (!l.length) { toast('لا يوجد أعضاء لتنزيلهم', true); return; } busy(t, true); peopleXlsx(l, HUB._label).then(() => toast('تم تنزيل ملف الإكسل (' + l.length + ' شخص)')).catch(x => toast(x.message, true)).finally(() => busy(t, false)); return; }
   if (d.ea) { return evAct(HUB.sub || HUB.prog, d.ea); }
   if (d.mb) {
     const shown = HUB._shown || [];
