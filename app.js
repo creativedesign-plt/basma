@@ -1504,7 +1504,7 @@ function renderHub(){
         ${kids.length ? `<div class="sub-chips"><button class="fb-chip ${!HUB.sub ? 'on' : ''}" data-sub="">الكل</button>${kids.map(k => `<button class="fb-chip ${HUB.sub === k.id ? 'on' : ''}" data-sub="${esc(k.id)}">${esc(k.name)} · ${S.people.filter(p => regOf(p).includes(k.id)).length}</button>`).join('')}</div>` : ''}`;
     } else { list = S.people.filter(p => !regOf(p).some(r => r && r !== '*')); head = `<div class="hub-h"><h3>أعضاء المركز</h3></div>`; }
     const q = HUB.q.trim(); const shown = q ? list.filter(p => (p.name + ' ' + (p.phone || '') + ' ' + (p.cat || '')).includes(q)) : list;
-    body = head + `<div class="hub-tools"><input class="in" id="hubQ" placeholder="🔎 ابحث بالاسم أو الجوال" value="${esc(HUB.q)}"><span class="muted">${shown.length} شخص</span>${can(3) ? '<button class="btn sm" data-addp="1">➕ إضافة عضو</button>' : ''}</div>` + msgBar(shown) + `<div class="pr-list">${shown.slice(0, 400).map(personRow).join('') || '<div class="cs-empty">لا يوجد أعضاء هنا بعد</div>'}</div>`;
+    body = head + `<div class="hub-tools"><input class="in" id="hubQ" placeholder="🔎 ابحث بالاسم أو الجوال" value="${esc(HUB.q)}"><span class="muted">${shown.length} شخص</span>${can(3) ? '<button class="btn sm" data-addp="1">➕ إضافة عضو</button><button class="btn sm" data-imp="1">📥 رفع ملف إكسل</button><button class="btn sm" data-bulk="1">📋 إضافة أسماء كثيرة</button>' : ''}</div>` + msgBar(shown) + `<div class="pr-list">${shown.slice(0, 400).map(personRow).join('') || '<div class="cs-empty">لا يوجد أعضاء هنا بعد</div>'}</div>`;
     HUB._shown = shown;
   }
   host.innerHTML = tiles + body;
@@ -1513,7 +1513,7 @@ function renderHub(){
   if (!host.dataset.w) { host.dataset.w = 1; host.addEventListener('click', hubClick); host.addEventListener('change', ev => { const c = ev.target.closest('[data-ck]'); if (c) { c.checked ? HUB.sel.add(c.dataset.ck) : HUB.sel.delete(c.dataset.ck); renderHub(); } }); }
 }
 function hubClick(ev){
-  const t = ev.target.closest('[data-tab],[data-prog],[data-back],[data-sub],[data-card],[data-edit],[data-mb],[data-ea],[data-addp],[data-appr]'); if (!t) return;
+  const t = ev.target.closest('[data-tab],[data-prog],[data-back],[data-sub],[data-card],[data-edit],[data-mb],[data-ea],[data-addp],[data-appr],[data-imp],[data-bulk]'); if (!t) return;
   const d = t.dataset, P = id => S.people.find(p => p.id === id);
   if (d.tab) { HUB.tab = HUB.tab === d.tab && !HUB.prog ? '' : d.tab; HUB.prog = ''; HUB.sub = ''; HUB.sel.clear(); return renderHub(); }
   if (d.prog) { HUB.prog = d.prog; HUB.sub = ''; HUB.sel.clear(); renderHub(); document.getElementById('hub').scrollIntoView({behavior: 'smooth'}); return; }
@@ -1522,6 +1522,8 @@ function hubClick(ev){
   if (d.appr) { approveIds([d.appr]); return; }
   if (d.card) { const p = P(d.card); if (p) openCard(p); return; }
   if (d.edit) { const p = P(d.edit); if (p) { go('people'); editPerson(p); } return; }
+  if (d.imp) { const fi = $('importInput'); if (fi) { fi.value = ''; fi.click(); } return; }
+  if (d.bulk) { go('people'); setTimeout(() => { const b = document.getElementById('bulkAddBox'); if (b) { b.scrollIntoView({behavior: 'smooth', block: 'center'}); const t2 = document.getElementById('baText'); if (t2) t2.focus(); } }, 400); return; }
   if (d.addp) { go('people'); editPerson(null); const ev = HUB.sub || HUB.prog; if (ev && $('fEv')) $('fEv').value = ev; return; }
   if (d.ea) { return evAct(HUB.sub || HUB.prog, d.ea); }
   if (d.mb) {
