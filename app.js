@@ -2548,7 +2548,7 @@ document.addEventListener('change',function(e){var s=e.target;if(!s||!s.dataset|
 
 /* ===== font library + per-area font settings ===== */
 (function(){
-  var LIB={"Panorama": "embedded", "Sakkal Majalla": "local", "Arial": "local", "Cairo": "400;500;600;700;800", Cairo: "400;700", "Scheherazade New": "400;500;600;700", "Lateef": "400;500;600;700", "Kufam": "400;500;600;700", "Marhey": "400;500;600;700", "Mirza": "400;500;600;700", "Rakkas": "400", "Katibeh": "400", Cairo: "400;500;600;700", Panorama: "400;500;600;700", "Tajawal": "400;500;700", "Almarai": "400;700", "IBM Plex Sans Arabic": "400;500;600;700", "Changa": "400;500;600;700", Cairo: "400;500;600;700", "Rubik": "400;500;600;700", "Alexandria": "400;500;600;700", "Vazirmatn": "400;500;600;700", Cairo: "400;500;600;700", "Reem Kufi": "400;500;600;700", "Aref Ruqaa": "400;700", "Lalezar": "400", "Lemonada": "400;500;600;700", "Mada": "400;500;600;700", "Baloo Bhaijaan 2": "400;500;600;700", "Harmattan": "400;500;600;700", "Markazi Text": "400;500;600;700", Cairo: "400;500;600;700"};
+  var LIB={"Panorama": "embedded", "Sakkal Majalla": "local", "Arial": "local", "Cairo": "400;500;600;700;800"};
   var AREAS=[['fontHead','عناوين الصفحات والواجهة','--display'],['fontBody','النصوص والمحتوى','--body'],['fontNum','الأرقام والساعة','--num'],['fontCard','البطاقات والشهادات والمطبوعات','']];
   var loaded={};
   function load(n){ if(n==='Panorama'){ try{ cardPanorama(); }catch(e){} return; } if(!n||loaded[n]||!LIB[n]||LIB[n]==='local'||LIB[n]==='embedded')return; loaded[n]=1; var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(n).replace(/%20/g,'+')+':wght@'+LIB[n]+'&display=swap'; document.head.appendChild(l); }
