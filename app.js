@@ -863,11 +863,23 @@ function helloBar(){
   const app = document.getElementById('app'); if (!app) return; app.insertBefore(b, app.firstChild);
   b.querySelector('.hb-fs').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch(_){} };
 }
+
+function staffWelcome(){
+  try { if (sessionStorage.getItem('bs_hi')) return; sessionStorage.setItem('bs_hi', '1'); } catch(_){}
+  const u = S.user || {}, nm = String(u.n || '').trim(), first = nm.split(/\s+/)[0] || nm, role = u.rl || '';
+  const hr = new Date().getHours(), tod = hr < 12 ? 'صباح الخير' : hr < 17 ? 'يسعد مساك' : 'مساء النور';
+  const w = document.createElement('div'); w.id = 'stHi';
+  w.innerHTML = `<div class="sth-card"><div class="sth-mark"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M14 9.5A17 17 0 0 1 40 20"/><path d="M9 16a17 17 0 0 0-1 6.5c0 4 1 7.5 2.6 10.5"/><path d="M15 38a14 14 0 0 1-3-8.5c0-7 5.4-12.5 12-12.5s12 5.5 12 12.5"/><path d="M20 41c-1.6-2.6-2.5-5.6-2.5-9 0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5c0 2 .3 4 .9 5.8"/><path d="M24 31.5c0 3.8 1 7.2 2.8 10"/></svg></div>
+    <div class="sth-k">${esc(tod)}</div><div class="sth-h">مرحبًا مليون</div><div class="sth-n">${esc(first)}</div><div class="sth-r">${esc(role)}${(S.set && S.set.org) ? ' · ' + esc(S.set.org) : ''}</div><div class="sth-l"><i></i></div></div>`;
+  document.body.appendChild(w);
+  const close = () => { w.classList.add('bye'); setTimeout(() => w.remove(), 600); };
+  w.addEventListener('click', close); setTimeout(close, 3400);
+}
 async function startApp(){
   $('gate').hidden = true; $('portal').hidden = true; $('app').hidden = false;
   $('whoName').textContent = S.user.n; $('whoRole').textContent = S.user.rl; $('whoAv').textContent = (S.user.n || '؟').trim()[0];
   buildNav(); applyNeeds();
-  helloBar();
+  helloBar(); try { staffWelcome(); } catch(_){}
   const _start = () => { const h = location.hash.replace('#',''); go(PAGES.some(p => p.k === h) ? h : (rank() === 2 ? 'scan' : 'home')); };
   let _fast = false; { const _bc = ls.get('bootCache'); if (_bc) { try { const _j = JSON.parse(_bc); if (_j && _j.r && _j.r.settings) { applyBoot(_j.r, _j.at); _start(); _fast = true; } } catch(e){} } }
   try { await boot(); } catch(e){ toast(e.message, true); }
